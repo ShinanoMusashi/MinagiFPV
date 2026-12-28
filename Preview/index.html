@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>水凪駅　·　FPV 02 画面对照</title>
+<link rel="stylesheet" href="lake.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="arr" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="pop" viewBox="0 0 24 24"><path d="M12 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7M10 14 20 4m-7 0h7v7"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm9-3v20"/></symbol>
+</svg>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#ec7554" d="M2 5q17 5 36 0l-2.5 4Q20 12.2 4.5 9zM8 10l3 .3-1.5 18h-3zm24 0-3 .3 1.5 18h3zM5 15h30v2.5H5zm13.7-5h2.6v6h-2.6z"/><path fill="none" stroke="#b9cfc3" stroke-width="1.4" stroke-linecap="round" d="M3 29c6-2 7 2 15 0s11 2 19 0M10 34c7 1 11-2 20 0"/></svg>
+  <div><h1>水凪駅</h1><small>MINAGI <b>/</b> FPV 02</small></div>
+ </div>
+ <nav aria-label="浏览方式">
+  <button data-tab="match" aria-pressed="true">同机位对照</button>
+  <button data-tab="film" aria-pressed="false">试飞录像</button>
+  <button data-tab="flight" aria-pressed="false">图传画面</button>
+ </nav>
+ <div class="build">UE 5.9 <i></i> METAL</div>
+</header>
+<main>
+ <section class="viewer" aria-label="实时画面">
+  <div id="stage" class="stage">
+    <div id="scene">
+      <img id="result" draggable="false" alt="第二版游戏窗口实拍">
+      <img id="source" draggable="false" alt="对照画面">
+      <div class="flag left" id="before"></div>
+      <div class="flag right" id="after">UE 02</div>
+      <div id="seam"><span><svg class="back"><use href="#arr"/></svg><svg><use href="#arr"/></svg></span></div>
+      <input id="divider" type="range" min="0" max="1000" aria-label="拖动分界线比较画面">
+    </div>
+    <video id="video" controls playsinline preload="metadata" hidden></video>
+    <button class="expand" title="放大查看" aria-label="放大查看" id="full"><svg><use href="#zoom"/></svg></button>
+  </div>
+  <div class="toolbar">
+    <div class="toggle" id="choice">
+     <button data-mode="Old" aria-pressed="true">首版对比</button>
+     <button data-mode="Base" aria-pressed="false">Blender 对比</button>
+     <button data-mode="New" aria-pressed="false">新版全图</button>
+    </div>
+    <span id="movieinfo" hidden>固定步长录制</span>
+    <span class="hint" id="hint">拖动画面比较</span>
+    <a id="original" target="_blank" rel="noopener">打开原图<svg><use href="#pop"/></svg></a>
+  </div>
+ </section>
+ <section class="index" aria-label="镜头">
+  <div class="intro">
+   <div class="where"><span id="count"></span><div class="step">
+     <button id="prev" aria-label="上一项" title="上一项"><svg class="back"><use href="#arr"/></svg></button>
+     <button id="next" aria-label="下一项" title="下一项"><svg><use href="#arr"/></svg></button>
+   </div></div>
+   <div aria-live="polite"><h2 id="name"></h2><p id="note"></p></div>
+  </div>
+  <div class="rail" id="rail"></div>
+ </section>
+</main>
+<details id="stats">
+ <summary><strong>飞行实测</strong><span id="framerate"></span><span class="opener">查看数据</span><svg><use href="#arr"/></svg></summary>
+ <div class="record">
+  <p id="method"></p>
+  <div class="scroll"><table><thead><tr><th>测试路线</th><th>版本</th><th>平均 FPS</th><th>P95 帧时</th><th>P99 帧时</th><th>最慢帧</th><th>超过 33.4 ms</th><th>数据</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="recap"></p>
+ </div>
+</details>
+<footer><span id="caption">水凪駅　/　初夏雨后</span><span>←　→　切换镜头</span></footer>
+<script src="numbers.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
