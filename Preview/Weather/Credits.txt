@@ -1,0 +1,34 @@
+MINAGI FPV 02.6 · Assets and field recording
+
+Crefollet — Full moon on night sky (23 November 2018), CC0 1.0
+https://commons.wikimedia.org/wiki/File:Full_moon_on_night_sky.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The moon in the game is an optical image sampled from this photograph. The source
+is preserved as SourceArt/Weather/Luna.jpg. Engine import, extraction using texture
+coordinates, mip filtering, exposure, colour and halo are by the project.
+
+NASA/Goddard Space Flight Center Scientific Visualization Studio — Deep Star Maps 2020
+Ernie Wright, Laurence Schuler, Ian Jones. Gaia DR2 by ESA/Gaia/DPAC. The plate
+is available under an attribution grant for all uses including derivative works.
+https://commons.wikimedia.org/wiki/File:Deep_Star_Maps_2020_%E2%80%93_Milkyway_2020_64k.jpg
+https://svs.gsfc.nasa.gov/4851/
+SourceArt/Weather/Gaia.jpg is a distribution resolution of the sky map. Reduced and
+reprojected in the material, with adjusted exposure and additional bright points.
+
+Sdkb — Ala Moana Beach sunset photosphere (2025), CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Ala_Moana_Beach_sunset_photosphere.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+SourceArt/Weather/Squall.jpg, Tools/Weather/Squall.png and the converted T_Squall
+texture retain CC BY-SA 4.0. The material uses the cloud layer above the shore.
+The resized, reprojected and colour-adjusted sky image is also offered under
+CC BY-SA 4.0. No endorsement by any source is implied.
+
+kvgarlic — Light Rain Distant Thunder July 5th 2016 (2016), CC0 1.0
+https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+https://freesound.org/people/kvgarlic/
+https://creativecommons.org/publicdomain/zero/1.0/
+The stereo field recording is SourceArt/Weather/Canopy.wav. Rain.bin uses a 41.3 s
+excerpt after the loop overlap, filtering, peak control and conversion to 24 kHz.
+It plays on the nature bus. Preview/Weather/UnderEaves.wav isolates 13 s of the
+rain bus with simulated roof filtering. The existing music and rotor sources are unchanged.
+

@@ -1,10 +1,11 @@
 #include "MinagiPilot.h"
 #include "MinagiHull.h"
+#include "MinagiWash.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
 #include "ShaderCompiler.h"
-#include "RenderingThread.h"
 #endif
+#include "RenderingThread.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -19,6 +20,7 @@
 #include "Engine/GameViewportClient.h"
 #include "UnrealClient.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialRenderProxy.h"
 #include "Misc/FileHelper.h"
 #include "ProceduralMeshComponent.h"
 
@@ -58,6 +60,41 @@ UProceduralMeshComponent* AddSurface(AActor* Outer,FProcMeshSection& Mesh,UMater
 
     return C;
 }
+// Preserve the unwrapped Tripo highlights after reducing the silhouette. A world-axis
+// tangent would rotate the relief at every turn around the bark or a rock edge.
+void ChartBasis(FProcMeshSection& Mesh)
+{
+    auto& Points=Mesh.ProcVertexBuffer;
+    auto& Ix=Mesh.ProcIndexBuffer;
+    TArray<FVector> Along,Across;
+    Along.SetNumZeroed(Points.Num());
+    Across.SetNumZeroed(Points.Num());
+    for(int32 I=0;I<Ix.Num();I+=3)
+    {
+        const auto& A=Points[Ix[I]];
+        const auto& B=Points[Ix[I+1]];
+        const auto& C=Points[Ix[I+2]];
+        const FVector E=B.Position-A.Position,F=C.Position-A.Position;
+        const FVector2D T=B.UV0-A.UV0,U=C.UV0-A.UV0;
+        const double D=T.X*U.Y-T.Y*U.X;
+        if(FMath::Abs(D)<1.e-11)continue;
+        // Normalise before accumulating, so degenerate slivers don't dominate at a seam.
+        const double S=D<0.?-1.:1.;
+        const FVector X=(E*U.Y-F*T.Y).GetSafeNormal(1.e-18)*S;
+        const FVector Y=(F*T.X-E*U.X).GetSafeNormal(1.e-18)*S;
+        for (int32 J=I;J<I+3;++J)
+        {
+            Along[Ix[J]]+=X; Across[Ix[J]]+=Y;
+        }
+    }
+    for(int32 I=0;I<Points.Num();++I)
+    {
+        auto& P=Points[I];
+        const FVector N=P.Normal.GetSafeNormal();
+        const FVector X=(Along[I]-N*(Along[I]|N)).GetSafeNormal();
+        if(!X.IsNearlyZero())P.Tangent=FProcMeshTangent(X,((N^X)|Across[I])<0.);
+    }
+}
 void PutVertex(FProcMeshSection& Mesh,FVector P,FVector N,FVector2D UV)
 {
     FProcMeshVertex V;
@@ -72,7 +109,13 @@ bool AMinagiPilot::BuildLake()
     using namespace MinagiScene;
     const double Start=FPlatformTime::Seconds();
     Hull=MakeShared<FMinagiHull>();
-    Hull->Tris.Reserve(1650000);
+    Wash=MakeShared<FMinagiWash>();
+    UTexture2D* Grass=nullptr;
+    UTexture2D* Patches=nullptr;
+    Wash->Prepare(Grass,Patches);
+    StemField=Grass;WakeField=Patches;
+    Hull->Tris.Reserve(2190000);
+    Hull->Surfaces.Reserve(2190000);
     Station=GetWorld()->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Station);
     Station->SetRootComponent(Root);
@@ -83,6 +126,8 @@ bool AMinagiPilot::BuildLake()
     auto* Dome=GetMat(TEXT("M_Sky"));
     auto* Water=GetMat(TEXT("M_Lake"));
     Link=GetMat(TEXT("M_Link"));
+    WorldSky=MakeShared<FMinagiWeather>();
+    if(Link) CameraGlass=UMaterialInstanceDynamic::Create(Link,this);
     TArray<uint8> Bytes;
     if (!Base||!Grove||!Dome||!Water||!Link||!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("Flight/Minagi.bin")))) return false;
     if (Bytes.Num()<8||FMemory::Memcmp(Bytes.GetData(),"MNG1",4)!=0)return false;
@@ -114,6 +159,11 @@ bool AMinagiPilot::BuildLake()
         const uint8* Illumination=SunBytes.GetData()+SunCursor;
         SunCursor+=2ll*G.Vertices;
         FString Key(ANSI_TO_TCHAR(G.Tile));
+        // Shadow-casting Blade packets are the crown and woody canopy.
+        // The station's non-casting Blade packets are its grass ribbons.
+        const bool bReed=Key==TEXT("Blade~") && !(G.Flags&2);
+        const bool bSward=Key==TEXT("Sward~Clump");
+        if(bReed)Key=TEXT("Reed~");
         UMaterialInstanceDynamic*& MID=Palette.FindOrAdd(Key);
         if (!MID)
         {
@@ -125,6 +175,13 @@ bool AMinagiPilot::BuildLake()
             if(!Surface){ UE_LOG(LogTemp,Error,TEXT("MINAGI missing surface %s"),*Tag);return false; }
             Surfaces.Add(Surface);
             MID=UMaterialInstanceDynamic::Create(Surface,Station);
+            WorldSky->Surfaces.Add(MID);
+            if(Tag==TEXT("Apron")||Tag==TEXT("Court")||Tag==TEXT("Paving"))
+            {
+                if(!(G.Flags&4))return false; // never allow a mirror read/write feedback loop
+                WorldSky->Decks.Add(MID);
+            }
+            if(bReed||bSward)MID->SetTextureParameterValue(TEXT("StemField"),StemField);
             if(!bFoliage&&!Image.IsEmpty())
             {
                 FString File=FString::Printf(TEXT("/Game/Textures/T_%s.T_%s"),*Image,*Image);
@@ -155,8 +212,27 @@ bool AMinagiPilot::BuildLake()
         FMemory::Memcpy(Section.ProcIndexBuffer.GetData(),Bytes.GetData()+Cursor,4*G.Indices);
         Cursor+=4ll*G.Indices;
         for(auto Idx:Section.ProcIndexBuffer)if(Idx>=G.Vertices)return false;
+        if(Key==TEXT("Ajisai~TP06")||Key==TEXT("Reef~TP09")||Key==TEXT("Lacquer~TP10")||Key==TEXT("Fern~"))
+            ChartBasis(Section);
+        if(bReed||bSward)Wash->IndexRoots(Section,bSward);
         Faces+=G.Indices/3;
-        if(G.Flags&1){HitFaces+=G.Indices/3;Hull->Include(Section);}
+        // The Tripo pole (07) is only one of the timber packets. The other
+        // stems, braces and wires were previously exported as decoration.
+        const bool Visible=(G.Flags&(8|16))==0;
+        const bool Bark=Key==TEXT("Bole~Bark");
+        if(Visible&&((G.Flags&1)||Bark))
+        {
+            const FBox& Box=Section.SectionLocalBox;
+            const bool OnLine=Bark&&Box.Min.Y>-445&&Box.Max.Y<-200&&Box.Min.X>-3010&&Box.Max.X<3010;
+            const EMinagiSurface Type=(Key==TEXT("Pole")||OnLine)?EMinagiSurface::Pole:
+                Bark?EMinagiSurface::Tree:Key==TEXT("Lacquer~TP10")?EMinagiSurface::Gate:
+                (Key.StartsWith(TEXT("Reef~"))||Key.StartsWith(TEXT("Crag~"))||Key.StartsWith(TEXT("Shale~")))?
+                EMinagiSurface::Rock:EMinagiSurface::Structure;
+            Hull->Include(Section,Type);
+        }
+        else if(Visible&&(Key.IsEmpty()||Key==TEXT("Track~Rust")))
+            Hull->Include(Section,Key.IsEmpty()?EMinagiSurface::Line:EMinagiSurface::Pole,true);
+        HitFaces=Hull->Tris.Num();
         auto* Piece=AddSurface(Station,Section,MID,(G.Flags&2)!=0);
         if(G.Flags&4)Hidden.Add(Piece);
         if(G.Flags&8)Piece->SetVisibleInSceneCaptureOnly(true);
@@ -169,25 +245,28 @@ bool AMinagiPilot::BuildLake()
         if(G.Flags>>8)Piece->SetCullDistance(float(G.Flags>>8)*100.f);
     }
     if(Cursor!=Bytes.Num()||SunCursor!=SunBytes.Num())return false;
+    Wash->FinishRoots();
     SunBytes.Empty();
     UE_LOG(LogTemp,Display,TEXT("MINAGI HULL %d solid faces in %d cells"),Hull->Tris.Num(),Hull->Bins.Num());
     Bytes.Empty();
     // The equirectangular image is the original upper hemisphere from the Blender sky.
-    FProcMeshSection Sky;
+    FProcMeshSection SkyMesh;
     constexpr int Sides=128, Rows=44;
     for(int j=0;j<=Rows;j++)for(int i=0;i<=Sides;i++)
     {
         const double U=double(i)/Sides, V=double(j)/Rows;
         const double Lon=(U-.5)*2*PI, Lat=(V-.5)*PI;
         const FVector Dir(FMath::Sin(Lon)*FMath::Cos(Lat), FMath::Cos(Lon)*FMath::Cos(Lat),FMath::Sin(Lat));
-        PutVertex(Sky,Dir*190000.,-Dir,FVector2D(U,FMath::Min(1.,2.-2.*V)));
+        PutVertex(SkyMesh,Dir*190000.,-Dir,FVector2D(U,FMath::Min(1.,2.-2.*V)));
         if(i<Sides&&j<Rows)
         {
             uint32 A=j*(Sides+1)+i,B=A+Sides+1;
-            Sky.ProcIndexBuffer.Append({A,B,A+1,B,B+1,A+1});
+            SkyMesh.ProcIndexBuffer.Append({A,B,A+1,B,B+1,A+1});
         }
     }
-    AddSurface(Station,Sky,Dome,false);
+    auto* SkyMat=UMaterialInstanceDynamic::Create(Dome,Station);
+    WorldSky->Surfaces.Add(SkyMat);
+    AddSurface(Station,SkyMesh,SkyMat,false);
     WaterRT=NewObject<UTextureRenderTarget2D>(this);
     WaterRT->RenderTargetFormat=RTF_RGBA16f;
     WaterRT->ClearColor=FLinearColor(.11f,.23f,.31f);
@@ -195,6 +274,9 @@ bool AMinagiPilot::BuildLake()
     WaterRT->UpdateResourceImmediate(true);
     auto* Lake=UMaterialInstanceDynamic::Create(Water,Station);
     LakeShader=Lake;
+    WorldSky->Surfaces.Add(Lake);
+    for(auto M:WorldSky->Decks)if(M.IsValid())M->SetTextureParameterValue(TEXT("LakeView"),WaterRT);
+    Lake->SetTextureParameterValue(TEXT("RotorMap"),WakeField);
     Lake->SetTextureParameterValue(TEXT("LakeView"),WaterRT);
     FProcMeshSection Sheet;
     for(int j=0;j<=1;j++)for(int i=0;i<=1;i++)
@@ -236,14 +318,11 @@ bool AMinagiPilot::BuildLake()
     Air->GetComponent()->SetFogInscatteringColor(FLinearColor(.36f,.52f,.65f));
     Air->GetComponent()->SetStartDistance(2460.f);
     Air->GetComponent()->SetFogMaxOpacity(.19f);
-    auto* Ambient=GetWorld()->SpawnActor<ASkyLight>();
-    auto* Fill=Ambient->GetLightComponent();
-    Fill->SetMobility(EComponentMobility::Movable);
-    Ambient->SetActorLocation(FVector(0,1000,2400));
-    Fill->SetIntensity(.892f);
-    Fill->SkyDistanceThreshold=135000.f;
-    Fill->bLowerHemisphereIsBlack=false;
-    Fill->SetLightColor(FLinearColor(.981f,.942f,.805f));
+    // A six-face GPU readback during a flight costs 2-4 frames on Metal.
+    // Capture each preset once here, while the station is still loading.
+    WorldSky->Beam=SunLight;
+    WorldSky->Fog=Air->GetComponent();
+    if(!CreateWeather(Surfaces))return false;
 #if WITH_EDITOR
     // Standalone -game runs against uncooked assets. Avoid capturing the fallback
     // material in the skylight or the lake while cold shaders are still compiling.
@@ -256,16 +335,64 @@ bool AMinagiPilot::BuildLake()
         UE_LOG(LogTemp,Display,TEXT("MINAGI SHADERS %d parent materials prepared"),Surfaces.Num());
     }
 #endif
-    Fill->RecaptureSky();
     UE_LOG(LogTemp,Display,TEXT("MINAGI WORLD %u groups %lld triangles %lld collision %d materials built in %.2fs"),Count,Faces,HitFaces,Palette.Num(),FPlatformTime::Seconds()-Start);
     return true;
+}
+
+// The first world tick follows the loading-phase update of sky captures.
+// Sampling during BeginPlay can leave nine incomplete probes queued together,
+// all resampled against the opening time of day by the first viewport draw.
+void AMinagiPilot::PrimeSkylights()
+{
+    const double ProbeStart=FPlatformTime::Seconds();
+    const auto DefaultSky=Atmos;
+    // Lens glare is a camera preference, not a change of radiant power.
+    Atmos.Glare=1.f;
+#if WITH_EDITOR
+    if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling())GShaderCompilingManager->FinishAllCompilation();
+    FAssetCompilingManager::Get().FinishAllCompilation();
+#endif
+    int Ready=0;
+    for(int I=0;I<9;++I)
+    {
+        // Create the lights one by one. New components enqueue their own first
+        // capture and must not see a different preset before it has finished.
+        if(WorldSky->Fill.IsValid())WorldSky->Fill->SetVisibility(false);
+        auto* Ambient=GetWorld()->SpawnActor<ASkyLight>();
+        auto* Fill=Ambient->GetLightComponent();
+        Fill->SetMobility(EComponentMobility::Movable);
+        Ambient->SetActorLocation(FVector(0,1000,2400));
+        Fill->SkyDistanceThreshold=135000.f;
+        Fill->bLowerHemisphereIsBlack=false;
+        WorldSky->Skylights[I]=WorldSky->Fill=Fill;
+        Atmos.Weather=I/3;Atmos.Hour=I%3;
+        ApplyWeather(false,true);
+        // There is no viewport draw between the nine captures. Publish the
+        // dome's updated MID uniforms before sampling the next atmosphere.
+        GetWorld()->SendAllEndOfFrameUpdates();
+        FlushRenderingCommands();
+        ENQUEUE_RENDER_COMMAND(MinagiSkyDome)([](FRHICommandListImmediate& Cmd)
+        {
+            FMaterialRenderProxy::UpdateDeferredCachedUniformExpressions(Cmd);
+        });
+        USkyLightComponent::UpdateSkyCaptureContents(GetWorld());
+        FlushRenderingCommands();
+        if(Fill->GetProcessedSkyTexture())++Ready;
+        const auto LightSH=Fill->GetIrradianceEnvironmentMap();
+        UE_LOG(LogTemp,Verbose,TEXT("MINAGI WEATHER sky %d %.6f %.6f %.6f"),I,
+            LightSH.R.V[0],LightSH.G.V[0],LightSH.B.V[0]);
+    }
+    UE_LOG(LogTemp,Display,TEXT("MINAGI WEATHER probes ready=%d load=%.3fs"),Ready,FPlatformTime::Seconds()-ProbeStart);
+    Atmos=DefaultSky;
+    WorldSky->CurrentWeather=WorldSky->CurrentHour=-1;
+    ApplyWeather();
 }
 
 void AMinagiPilot::UpdateMirror(float Dt,bool bForce)
 {
     if(!Mirror)return;
     const FVector Pos=GetActorLocation();
-    const FRotator R=GetActorRotation();
+    const FRotator R=Rx.Active()?Cam->GetComponentRotation():GetActorRotation();
     MirrorDelay-=Dt;
     int32 W=864,H=486;
     if(auto* Client=GetWorld()->GetGameViewport(); Client&&Client->Viewport)
@@ -280,18 +407,24 @@ void AMinagiPilot::UpdateMirror(float Dt,bool bForce)
     if(!bForce && MirrorDelay>0 && LastView.Rotator().Equals(R,5.0))return;
     if(!bForce && TimeAir>2 && LastView.GetLocation().Equals(Pos,.025)&&LastView.Rotator().Equals(R,.08))return;
     LastView=GetActorTransform();
+    if(Rx.Active())LastView.SetRotation(R.Quaternion());
     MirrorDelay=1.f/32.f;
     const FVector Origin(Pos.X,Pos.Y,-Pos.Z);
     const FRotator View(-R.Pitch,R.Yaw,-R.Roll);
     const FRotationMatrix Basis(View);
     const double Span=1.07*FMath::Tan(FMath::DegreesToRadians(Cam->FieldOfView*.5));
     const double Scale=0.5/Span;
-    const auto Set=[&](FName Name,FVector V){LakeShader->SetVectorParameterValue(Name,FLinearColor(V.X,V.Y,V.Z,1));};
+    const auto Set=[&](FName Name,FVector V){
+        const FLinearColor Value(V.X,V.Y,V.Z,1);
+        LakeShader->SetVectorParameterValue(Name,Value);
+        if(Atmos.Rain())for(auto D:WorldSky->Decks)if(D.IsValid())D->SetVectorParameterValue(Name,Value);
+    };
     Set(TEXT("RefCentre"),Origin);
     Set(TEXT("RefForward"),Basis.GetUnitAxis(EAxis::X));
     Set(TEXT("RefAcross"),Basis.GetUnitAxis(EAxis::Y)*Scale);
     Set(TEXT("RefDown"),Basis.GetUnitAxis(EAxis::Z)*(-Scale*W/double(H)));
     Mirror->FOVAngle=float(FMath::RadiansToDegrees(2.*FMath::Atan(Span)));
     Mirror->SetWorldLocationAndRotation(Origin,View);
+    if(bForce)Mirror->bCameraCutThisFrame=true;
     Mirror->CaptureScene();
 }

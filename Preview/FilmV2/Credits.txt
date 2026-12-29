@@ -1,0 +1,79 @@
+MINAGI / Environmental recordings & score    02.3
+
+Lake Ontario, Webster, NY / "Waves.ogg" by Dsw4, 2008. Public domain.
+https://commons.wikimedia.org/wiki/File:Waves.ogg
+
+"Forest ambience" / "20090610 0 ambience.ogg" by nille, PDSounds 707, 2009.
+Public domain. https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg
+
+"Rustling leaves" by Gravity Sound. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Rustling_leaves_(Gravity_Sound).wav
+https://creativecommons.org/licenses/by/4.0/
+
+Japanese bush warbler, Kashihara, Nara / "SND 4458a.ogg" by Fg2. Public domain.
+https://commons.wikimedia.org/wiki/File:SND_4458a.ogg
+
+"Higurashi 06c5856.ogg", evening cicadas in Higashitakane Shinrin-koen,
+Kawasaki, Japan, 2006-08-01. ISAKA Yoji (cory). CC BY 2.1 Japan.
+https://commons.wikimedia.org/wiki/File:Higurashi_06c5856.ogg
+https://creativecommons.org/licenses/by/2.1/jp/deed.en
+
+All field recordings excerpted, filtered, levelled and resampled. Water and
+leaves crossfaded into loops. Wildlife calls trimmed and faded separately.
+Rate variations and spatialisation by the Minagi project. No endorsement implied.
+
+"雨後の水凪 / After Rain at Minagi" (2:12). Original instrumental for this scene,
+created using OpenAI Sound. Stereo timing, balance and mastering by Minagi.
+
+Keep these credits when sharing game footage or an ambient mix. For the motor
+recording, see RotorCredits.txt.
+
+MINAGI FPV 02.6 · Assets and field recording
+
+Crefollet — Full moon on night sky (23 November 2018), CC0 1.0
+https://commons.wikimedia.org/wiki/File:Full_moon_on_night_sky.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The moon in the game is an optical image sampled from this photograph. The source
+is preserved as SourceArt/Weather/Luna.jpg. Engine import, extraction using texture
+coordinates, mip filtering, exposure, colour and halo are by the project.
+
+NASA/Goddard Space Flight Center Scientific Visualization Studio — Deep Star Maps 2020
+Ernie Wright, Laurence Schuler, Ian Jones. Gaia DR2 by ESA/Gaia/DPAC. The plate
+is available under an attribution grant for all uses including derivative works.
+https://commons.wikimedia.org/wiki/File:Deep_Star_Maps_2020_%E2%80%93_Milkyway_2020_64k.jpg
+https://svs.gsfc.nasa.gov/4851/
+SourceArt/Weather/Gaia.jpg is a distribution resolution of the sky map. Reduced and
+reprojected in the material, with adjusted exposure and additional bright points.
+
+Sdkb — Ala Moana Beach sunset photosphere (2025), CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Ala_Moana_Beach_sunset_photosphere.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+SourceArt/Weather/Squall.jpg, Tools/Weather/Squall.png and the converted T_Squall
+texture retain CC BY-SA 4.0. The material uses the cloud layer above the shore.
+The resized, reprojected and colour-adjusted sky image is also offered under
+CC BY-SA 4.0. No endorsement by any source is implied.
+
+kvgarlic — Light Rain Distant Thunder July 5th 2016 (2016), CC0 1.0
+https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+https://freesound.org/people/kvgarlic/
+https://creativecommons.org/publicdomain/zero/1.0/
+The stereo field recording is SourceArt/Weather/Canopy.wav. Rain.bin uses a 41.3 s
+excerpt after the loop overlap, filtering, peak control and conversion to 24 kHz.
+It plays on the nature bus. Preview/Weather/UnderEaves.wav isolates 13 s of the
+rain bus with simulated roof filtering. The existing music and rotor sources are unchanged.
+
+MINAGI FPV   /   Onboard rotor and air sounds
+
+The Sound of Drone Racing (LOUDNESS WARNING) — DV8 Racing, 1 November 2018
+Original: https://www.youtube.com/watch?v=See1PJCPW4k
+Source file and license record:
+https://commons.wikimedia.org/wiki/File:The_Sound_of_Drone_Racing_(LOUDNESS_WARNING).webm
+Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Changes for this build by the Minagi project: audio only, mono 48 kHz,
+short excerpts trimmed and equalized, levels balanced, crossfaded as loops,
+broadband noise resynthesized with new phase. Variable-speed, layered stereo
+mix driven by the virtual motors. No affiliation or endorsement implied.
+This attribution follows Rotors.bin and any flight capture using its sound.
+Source WebM SHA-256: 1de1ef9aa9cab35278015cd6b0f810cc1b64fed0481f765a834eb0c251ad5b0a

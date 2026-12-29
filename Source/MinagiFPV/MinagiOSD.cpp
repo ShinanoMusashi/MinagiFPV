@@ -1,5 +1,6 @@
 #include "MinagiPilot.h"
 #include "CanvasItem.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -11,7 +12,8 @@ void AMinagiOSD::DrawHUD()
     AMinagiPilot* Drone=PlayerOwner?Cast<AMinagiPilot>(PlayerOwner->GetPawn()):nullptr;
     if(!Canvas||!Drone)return;
     auto& D=*Drone;
-    if(!D.bShowOSD&&!D.bGuide&&D.bReady)return;
+    const bool Waiting=D.Rx.Active()&&!D.Rx.Flying();
+    if(!D.bShowOSD&&!D.bGuide&&!D.Fall.Active()&&D.bReady&&!Waiting)return;
     if(!Mono)Mono=LoadObject<UFont>(nullptr,TEXT("/Engine/EngineFonts/DroidSansMono.DroidSansMono"));
     if(!Mono)Mono=GEngine->GetMediumFont();
     const float Scale=FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
@@ -44,19 +46,40 @@ void AMinagiOSD::DrawHUD()
         }
     };
     if(!D.bReady){Word(TEXT("MINAGI   /   CHECK  FLIGHT  DATA"),X,Y,26);return;}
-    if(D.bGuide)
+    const auto SoundInfo=[&D]() {
+        if(!D.bAudible)return FString(TEXT("SOUND OFFLINE"));
+        if(D.bHush)return FString(TEXT("ALL MUTED    /    0 TO RESTORE"));
+        auto Meter=[](bool Off,float V)->FString
+        {return Off||V<.001f?FString(TEXT("OFF")):FString::Printf(TEXT("%d%%"),FMath::RoundToInt(V*100));};
+        return FString::Printf(TEXT("MOTOR %s    NATURE %s    MUSIC %s    WASH %s"),
+            *Meter(D.bMuted,D.Level),*Meter(D.bNoNature||!D.bFieldAvailable,D.Ambience),
+            *Meter(D.bNoMusic||!D.bFieldAvailable,D.Music),D.bWash?TEXT("ON"):TEXT("OFF"));
+    };
+    const bool Teach=D.bHints&&D.HintTime>0&&!D.bMotors&&D.bShowOSD;
+    if(D.bGuide||D.Fall.Active()||Teach||D.Rx.Active())
     {
-        DrawRect(FLinearColor(.009,.019,.026,.78),0,0,Canvas->SizeX,Canvas->SizeY);
-        Word(TEXT("M I N A G I    /    F L I G H T    0 1"),X,Y-238,22);
-        const FString Rows[]={
-            TEXT("W A S D       MOVE  /  STRAFE"),TEXT("MOUSE  ARROWS TURN  /  LOOK  "),
-            TEXT("SPACE  CTRL   RISE  /  SINK  "),TEXT("SHIFT         BOOST         "),
-            TEXT("1 2 3 4 5     LAUNCH POINT  "),TEXT("R             RESET         "),
-            TEXT("M             LEVEL  /  DIVE"),TEXT("F  H  T       LINK HUD MOTOR"),
-            TEXT("ESC           EXIT          ")};
-        for(int i=0;i<9;i++)Word(Rows[i],X,Y-160+i*39,19);
-        Word(TEXT("TAB    /    RESUME"),X,Y+244,17);return;
+        if(!Sans)Sans=LoadObject<UFont>(nullptr,TEXT("/Engine/EngineFonts/Roboto.Roboto"));
+        if(!Sans)Sans=GEngine->GetMediumFont();
     }
+    if(D.bGuide){DrawPanel(D,Scale,W,H);return;}
+    if(D.Fall.Active()||D.HitTime>0||Teach)DrawAlerts(D,Scale,W,H);
+    if(D.Rx.Active()&&!D.Fall.Active())DrawTransmitter(D,Scale,W,H);
+    if(!D.bShowOSD)return;
+    if(!D.Fall.Active()&&!Waiting&&!D.bMotors&&!Teach&&(D.Atmos.Notice>0||D.bOnRoad))
+    {
+        const auto& A=D.Atmos;
+        const TCHAR* State=A.Weather==1?TEXT("RAIN"):A.Weather==2?TEXT("SNOW"):TEXT("CLEAR");
+        const TCHAR* ClockName=A.Hour==1?TEXT("DUSK"):A.Hour==2?TEXT("NIGHT"):TEXT("MORNING");
+        const FString Key=D.Rx.Active()?FString::Printf(TEXT("THR %d%%"),FMath::CeilToInt(D.LiftAt()*100)):
+            TEXT("SPACE");
+        const FString Title=D.bOnRoad?FString::Printf(TEXT("ON GROUND   /   %s  LIFT"),*Key):
+            FString::Printf(TEXT("%s   /   %s"),State,ClockName);
+        Word(Title,X,Y+218,17,.944f);
+        if(D.bOnRoad)Word(FString::Printf(TEXT("Y  %s     O  %s"),State,ClockName),X,Y+243,14,.832f);
+    }
+    if(!D.Fall.Active()&&D.ModeNotice>0)
+        Word(D.Rx.Active()?(D.bSports?TEXT("ACRO   /   BODY RATES"):TEXT("ANGLE   /   STABILIZED")):D.bSports?TEXT("SPORTS   /   Z ROLL   X INVERT   G FLIP   C LEVEL"):TEXT("NORMAL   /   STABILIZED"),X,Y-150,17,FMath::Min(1.f,D.ModeNotice*3.f));
+    if(D.LabelTime>0&&!D.Fall.Active())Word(SoundInfo(),X,Y-126,17,FMath::Min(1.f,D.LabelTime*4));
     const auto P=D.GetActorLocation(), Delta=D.Home-P;
     const float Yaw=FMath::Fmod(D.Heading+450.f,360.f);
     const int Elapsed=int(D.TimeAir);
@@ -68,7 +91,24 @@ void AMinagiOSD::DrawHUD()
     for(int j=0;j<4;j++)L(A+6*j,T+8,A+6*j,T+4-j*4.5f,3.6f);
     Word(FString::Printf(TEXT("MINAGI  %02d"),D.Spot),A+107,T,21);
     Word(D.bFiltered?TEXT("FPV"):TEXT("RAW"),A+29,T+37,16,.88f);
-    Word(D.bBoost?TEXT("BOOST"):D.bCourse?TEXT("DIVE"):TEXT("LEVEL"),A+112,T+37,16,.88f);
+    Word(D.Rx.Active()?(D.bSports?TEXT("ACRO"):D.Rx.Map.HoldHeight?TEXT("ALT H"):TEXT("ANGLE")):D.bBoost?TEXT("BOOST"):D.bCourse?TEXT("DIVE"):TEXT("LEVEL"),A+111,T+37,16,.88f);
+    Word(D.bSports?TEXT("SPORTS"):TEXT("NORMAL"),A+240,T,18);
+    if(!D.Fall.Active())
+    {
+        const TCHAR* Mark=TEXT("TAB MENU");
+        if(D.bSports)
+        {
+            if(D.Acro.Move==EMinagiMove::Invert)Mark=TEXT("INVERT");
+            else if(D.Acro.Move==EMinagiMove::Flip)Mark=TEXT("FLIP");
+            else if(D.Acro.Move==EMinagiMove::Level||D.Acro.Brake>0)Mark=TEXT("RECOVER");
+            else if(D.Acro.Move==EMinagiMove::Roll||FMath::Abs(D.Acro.RollRate)>48)Mark=TEXT("ROLL");
+            else if(D.Acro.Punch)Mark=TEXT("PUNCH");
+            else if(D.GetActorUpVector().Z<-.62)Mark=TEXT("INVERT");
+        }
+        if(D.Rx.Active())Mark=D.Rx.VirtualInput()?TEXT("SIM STICKS"):D.Rx.TestSignal()?TEXT("TEST RC2"):D.Rx.Flying()?D.bBoost?TEXT("RC BOOST"):TEXT("RX   /   2"):TEXT("RC HOLD");
+        Word(Mark,A+240,T+37,15,.84f);
+    }
+    else Word(TEXT("DISARM"),A+240,T+37,15,.84f);
     // Stopwatch + virtual 6S voltage.
     Arc(B-135,T,10);L(B-135,T-13,B-135,T-16);L(B-135,T,B-135,T-6);L(B-135,T,B-131,T+2);
     Word(FString::Printf(TEXT("%02d:%02d"),Elapsed/60,Elapsed%60),B-51,T,25);
@@ -101,7 +141,7 @@ void AMinagiOSD::DrawHUD()
     {
         L(X+Side*8,Y,X+Side*20,Y,1.9f,.84f);L(X,Y+Side*8,X,Y+Side*17,1.9f,.84f);
         const float Rot=FMath::DegreesToRadians(-D.Bank);
-        const float RH=FMath::Clamp(D.Pitch*4.f,-115.f,115.f);
+        const float RH=FMath::Clamp(float(D.Rx.Active()?PlayerOwner->PlayerCameraManager->GetCameraRotation().Pitch:D.Pitch)*4.f,-115.f,115.f);
         auto Bar=[&](float x,float y){return FVector2D(X+x*FMath::Cos(Rot)-y*FMath::Sin(Rot),Y+y*FMath::Cos(Rot)+x*FMath::Sin(Rot));};
         const auto M=Bar(58*Side,RH),N=Bar(101*Side,RH),E=Bar(101*Side,RH-7);
         L(M.X,M.Y,N.X,N.Y,1.65,.6);L(N.X,N.Y,E.X,E.Y,1.65,.6);
@@ -129,18 +169,17 @@ void AMinagiOSD::DrawHUD()
     Word(FString::Printf(TEXT("%04.1f M"),Alt),AJ+90,Foot-16,26);
     Word(FString(TEXT("REL  "))+F(-Delta.Z*.01f)+TEXT(" M"),AJ+52,Foot+18,16,.89f);
     Word(TEXT("PIT"),X-130,Foot-15,16,.93f);Word(F(D.Pitch),X-63,Foot-15,22);Arc(X-25,Foot-22,3.f,0,360,1.2f);
-    Word(TEXT("ROL"),X+39,Foot-15,16,.93f);Word(F(D.Bank),X+108,Foot-15,22);Arc(X+147,Foot-22,3.f,0,360,1.2f);
+    Word(TEXT("ROL"),X+39,Foot-15,16,.93f);Word(F(D.Bank),X+115,Foot-15,22);Arc(X+166,Foot-22,3.f,0,360,1.2f);
     Word(FString::Printf(TEXT("TRIP  %05.1f M"),D.Path),X,Foot+18,16,.85f);
     Word(FString::Printf(TEXT("%4.1f A  %3.0f W"),D.Current,D.Current*D.Volts()),B-102,Foot-16,21);
     Word(FString::Printf(TEXT("%04.0f mAh  6S"),D.Used),B-88,Foot+18,16,.88f);
-    if(D.bMotors)
+    if(D.bMotors&&!D.Fall.Active())
     {
         Word(TEXT("ESC       CUR       POW        RPM"),X,H-276,16);
         for(int j=0;j<4;++j)
         {
-            const float Demand=(1+(j%2?-.013f:.013f)*D.Bank+(j<2?-.016f:.016f)*D.Tip);
-            const float Amps=D.Current*.25f*Demand;
-            Word(FString::Printf(TEXT(" %d      %4.1f A     %3.0f W     %5.0f"),j+1,Amps,Amps*D.Volts(),7100.f*FMath::Sqrt(Amps)),X,H-247+29*j,17);
+            const float Amps=D.MotorAmps(j);
+            Word(FString::Printf(TEXT(" %d      %4.1f A     %3.0f W     %5.0f"),j+1,Amps,Amps*D.Volts(),D.RotorSpeed(j)),X,H-247+29*j,17);
         }
     }
 }

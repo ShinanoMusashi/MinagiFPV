@@ -1,0 +1,87 @@
+{
+  "throttle": {
+    "frames": 840,
+    "seconds": 14.0,
+    "samples_per_channel": 672000,
+    "rpm": [
+      7408.0,
+      16080.1
+    ],
+    "power_W": [
+      108.81,
+      503.96
+    ],
+    "speed_kmh": [
+      0.0,
+      74.536
+    ],
+    "vertical_ms": [
+      -3.677,
+      3.668
+    ],
+    "contacts": 0,
+    "peak_db": -9.89,
+    "mix_sha256": "a9fe35e3df09afd206bdba5b92f37c0b82635ddc36bcf30c4a3fd6565a673fd2",
+    "file_sha256": "eda774a0b3c47124e6e5d560e50fbfbce6291a6dce06d961ef9b5c3e8718d125"
+  },
+  "close": {
+    "frames": 480,
+    "seconds": 8.0,
+    "samples_per_channel": 384000,
+    "rpm": [
+      9120.1,
+      9120.1
+    ],
+    "power_W": [
+      164.53,
+      164.66
+    ],
+    "speed_kmh": [
+      0.0,
+      0.0
+    ],
+    "vertical_ms": [
+      0.0,
+      0.0
+    ],
+    "contacts": 0,
+    "peak_db": -14.64,
+    "mix_sha256": "5683b04199cde73db79a94b183b4d07b291cb9b1bf3ef2a569b93bc28b90a5ff",
+    "flex": [
+      0.90743,
+      0.65023,
+      0.0
+    ],
+    "slope": [
+      0.14892,
+      0.106728,
+      0.012188
+    ],
+    "file_sha256": "9de048fc8aa5d87e8c9e61b88007ba8c76c7c88346eaf00198caff1dfddd3631"
+  },
+  "flight": {
+    "frames": 1860,
+    "seconds": 31.0,
+    "samples_per_channel": 1488000,
+    "rpm": [
+      7647.3,
+      16181.5
+    ],
+    "power_W": [
+      115.64,
+      506.51
+    ],
+    "speed_kmh": [
+      0.0,
+      44.916
+    ],
+    "vertical_ms": [
+      -3.65,
+      4.979
+    ],
+    "contacts": 0,
+    "peak_db": -10.29,
+    "mix_sha256": "948be8788c8f7839dfa82f87cb6706d72b14cac0b13a7e8f84d4cfabbff05ec4",
+    "file_sha256": "bbf9dad97eb30346c2096455276c7129335522a1dc93a2c7c7ccc92c5896bfde"
+  }
+}

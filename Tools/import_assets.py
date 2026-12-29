@@ -29,6 +29,8 @@ for path in sorted((root/'Tools/Textures').glob('*.png')):
         tex.set_editor_property('address_y',u.TextureAddress.TA_CLAMP)
         tex.set_editor_property('never_stream',True)
         tex.set_editor_property('max_texture_size',8192)
+    if path.stem=='ReliefRain':
+        tex.set_editor_property('never_stream',True)
     if path.stem=='Sky':
         tex.set_editor_property('address_y',u.TextureAddress.TA_CLAMP)
         tex.set_editor_property('never_stream',True)

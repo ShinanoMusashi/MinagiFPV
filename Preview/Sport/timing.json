@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "ue": "5.9",
+    "display": [
+      1440,
+      810
+    ],
+    "screen_percent": 90,
+    "cap_fps": 60,
+    "frame_ms": "wall interval",
+    "gpu_ms": "GPU time reported by RHI",
+    "over": "ms > 33.4",
+    "slow": "ms > 50",
+    "long": "ms > 100",
+    "avg": "total frames / total elapsed seconds",
+    "test": "game window, same course per family, no screenshot capture, low volume"
+  },
+  "sports": {
+    "n": 5580,
+    "avg": 58.6,
+    "p50": 16.67,
+    "p95": 16.73,
+    "p99": 17.11,
+    "max": 1005.88,
+    "over": 6,
+    "slow": 3,
+    "long": 2,
+    "g50": 12.65,
+    "g95": 15.97,
+    "runs": {
+      "PilotPerf24": {
+        "n": 1860,
+        "avg": 59.6,
+        "p50": 16.67,
+        "p95": 16.75,
+        "p99": 18.28,
+        "max": 66.26,
+        "over": 4,
+        "slow": 1,
+        "long": 0,
+        "g50": 12.18,
+        "g95": 15.85,
+        "over_frames": [
+          745,
+          746,
+          1117,
+          1205
+        ],
+        "hit_ms": {
+          "1103": 16.6525,
+          "1351": 16.6823,
+          "1568": 16.6991
+        }
+      },
+      "PilotPerf24B": {
+        "n": 1860,
+        "avg": 56.3,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.89,
+        "max": 1005.88,
+        "over": 2,
+        "slow": 2,
+        "long": 2,
+        "g50": 12.88,
+        "g95": 15.97,
+        "over_frames": [
+          5,
+          1571
+        ],
+        "hit_ms": {
+          "1103": 16.6727,
+          "1351": 16.6533,
+          "1568": 16.7333
+        },
+        "note": "UE logged muted by application volume near frame 3. No confirmed root cause for the two stalls."
+      },
+      "PilotPerf24C": {
+        "n": 1860,
+        "avg": 59.9,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.91,
+        "max": 25.69,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 12.88,
+        "g95": 16.1,
+        "over_frames": [],
+        "hit_ms": {
+          "1103": 16.6462,
+          "1351": 16.715,
+          "1568": 16.6637
+        }
+      }
+    }
+  },
+  "normal": {
+    "n": 3720,
+    "avg": 59.9,
+    "p50": 16.67,
+    "p95": 16.72,
+    "p99": 16.84,
+    "max": 25.97,
+    "over": 0,
+    "slow": 0,
+    "long": 0,
+    "g50": 10.93,
+    "g95": 15.86,
+    "runs": {
+      "AirFinal24": {
+        "n": 1860,
+        "avg": 59.9,
+        "p50": 16.67,
+        "p95": 16.72,
+        "p99": 16.92,
+        "max": 25.81,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 10.95,
+        "g95": 16.09,
+        "over_frames": []
+      },
+      "AirFinal24B": {
+        "n": 1860,
+        "avg": 59.9,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.79,
+        "max": 25.97,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 10.89,
+        "g95": 15.68,
+        "over_frames": []
+      }
+    }
+  }
+}

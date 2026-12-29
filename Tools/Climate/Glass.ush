@@ -1,0 +1,59 @@
+// Lens before transmission. Water remains independent of the grain and OSD.
+// The gravity vector follows camera roll, with a mild airflow pull at speed.
+float2 uv=GetViewportUV(Parameters);
+float2 q=uv-.5;
+float r=dot(q,q);
+float2 p=.5+q*lerp(1.,.919+.145*r,LinkMode.x);
+float aspect=LinkMode.y;
+float3 drop=0.;
+float rimDrop=0., sparkDrop=0.;
+[branch] if(LinkMode.z>.001){
+    float projected=length(Gravity.xy);
+    float2 dirG=projected>.001?Gravity.xy/projected:float2(0.,1.);
+    float2 across=float2(dirG.y,-dirG.x);
+    float2 film=q*float2(aspect,1.);
+    // Keep this grid fixed to the lens. Flight code integrates projected gravity.
+    // Droplet axes rotate, but the stationary beads keep their position on the glass.
+    [unroll] for(int ii=0;ii<4;ii++){
+        float density=(ii==0)?7.5:((ii==1)?13.3:((ii==2)?25.:8.));
+        bool run=(ii==3);
+        float tau=Seconds*((ii==0)?.274:((ii==1)?.31:.429));
+        float2 viewUV=(run?film-BeadTravel.xy:film)*density;
+        float2 key=floor(viewUV)+17.53*float(ii+1);
+        float3 a=frac(key.xyx*float3(.0979,.1031,.1198));
+        a+=dot(a,a.yzx+33.33);
+        float3 seed=frac((a.xxy+a.yzz)*a.zyx);
+        float t=frac(tau+seed.b);
+        float gate=frac(seed.x*58.37+floor(tau+seed.b)*.321);
+        float rate=(ii==0)?.225:((ii==1)?.194:((ii==2)?.145:.169));
+        float life=smoothstep(.0,.143,t)*(1.-smoothstep(.615,1.,t));
+        life*=smoothstep(1.-rate*LinkMode.z-.056,1.-rate*LinkMode.z,gate);
+        float2 c=(seed.xy-.5)*.525;
+        float2 d=frac(viewUV)-.5-c;
+        if(!run)d-=Gravity.xy*.071*pow(t,5.)*(1.+Gravity.z);
+        d=float2(dot(d,across),dot(d,dirG));
+        if(run){
+            d.x+=.021*sin(seed.b*114.+uv.y*82.)+.031*sin(uv.y*37.+seed.x*248.);
+            d.y*=lerp(1.,.792,projected);
+        }
+        float radius=(.053+.138*seed.z*seed.z)*sqrt(life+.0001);
+        d.x+=d.y*(.38*seed.y-.19);
+        d.y*=run?.975:lerp(1.,.826+.222*seed.x,projected);
+        float2 n=d/max(.00001,radius);
+        float radial=length(n);
+        float len=radial+.126*n.x*n.y/max(1.,radial)+.053*sin(4.*n.x+seed.z*8.);
+        float bead=(1.-smoothstep(.79,1.04,len))*saturate(3.1*life);
+        float detail=(1.-smoothstep(.59,1.,len))*bead;
+        float2 slope=(across*n.x+dirG*n.y);
+        float response=lerp(.018,.038,seed.y)*min(1.,9./density);
+        drop.xy+=(-slope*(.29+.985*len)+dirG*.095)*response*bead;
+        drop.z=max(drop.z,bead);
+        float border=smoothstep(.51,.91,len)*bead;
+        float3 N=normalize(float3(slope,sqrt(saturate(1.-len*len))));
+        float gleam=dot(N,normalize(float3(-.41,.63,.87)));
+        sparkDrop+=detail*pow(saturate(gleam),34.)*.29+border*saturate(N.y)*.203;
+        rimDrop+=border;
+    }
+    p+=drop.xy/float2(aspect,1.);
+}
+float2 grid=float2(1088.,612.);

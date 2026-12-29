@@ -1,0 +1,15 @@
+MINAGI FPV   /   Onboard rotor and air sounds
+
+The Sound of Drone Racing (LOUDNESS WARNING) — DV8 Racing, 1 November 2018
+Original: https://www.youtube.com/watch?v=See1PJCPW4k
+Source file and license record:
+https://commons.wikimedia.org/wiki/File:The_Sound_of_Drone_Racing_(LOUDNESS_WARNING).webm
+Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Changes for this build by the Minagi project: audio only, mono 48 kHz,
+short excerpts trimmed and equalized, levels balanced, crossfaded as loops,
+broadband noise resynthesized with new phase. Variable-speed, layered stereo
+mix driven by the virtual motors. No affiliation or endorsement implied.
+This attribution follows Rotors.bin and any flight capture using its sound.
+Source WebM SHA-256: 1de1ef9aa9cab35278015cd6b0f810cc1b64fed0481f765a834eb0c251ad5b0a

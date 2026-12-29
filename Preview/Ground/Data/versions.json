@@ -1,0 +1,19 @@
+{
+  "before": {
+    "files": 103,
+    "asset_and_config_sha256": "5b0cd2367d81c35ce6fdeb7e31d8a1e462282ed149e4294707a82260a42fc3a5",
+    "mesh_sha256": "d07d4add2e3eaee1dfcd5352d4fa03b83859065ef48c426fe9052403c02c2e0e",
+    "light_sha256": "3a7e6085df8b3024d1cc2bde3cb1b9c586871dd6710cc10e0d936b841a705843"
+  },
+  "after": {
+    "files": 115,
+    "asset_and_config_sha256": "c051b4c97e797b5a1585950d3a00efcc669329414e148f551a278f13d9d5898f",
+    "mesh_sha256": "92c227d35274b67017dcca232970a6bc291028adff95e8578beec0ce4ff8a375",
+    "light_sha256": "b8e396ff88d0abbcbaddb09cdbde7da9dc570e0edff8759eace53fa6ae71032a"
+  },
+  "matched_cameras": [
+    "PavingTrail.inl",
+    "PavingViews.inl",
+    "MinagiSurvey.cpp"
+  ]
+}

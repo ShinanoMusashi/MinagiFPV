@@ -1,0 +1,417 @@
+{
+  "output": {
+    "Minagi-FPV-V2.mp4": {
+      "duration_s": 132,
+      "frames": 7920,
+      "LUFS_LRA_dBTP": [
+        -17.1,
+        9.0,
+        -2.0
+      ],
+      "bytes": 330624668,
+      "sha256": "025083dae63c318dfd1eae6f179fa277b721119f1b57ad77e84bf1a3ddb0ce40",
+      "chapters": 13,
+      "map_samples_15Hz": 1980,
+      "matched_chapters": 13,
+      "matched_subtitles": 19
+    },
+    "Minagi-Flight-V2.mp4": {
+      "duration_s": 114,
+      "frames": 6840,
+      "LUFS_LRA_dBTP": [
+        -19.3,
+        7.0,
+        -1.9
+      ],
+      "bytes": 300418415,
+      "sha256": "01217056a5f5f103be11fa97f819f8f8144f7de7ff5ac01999f41b292995311d",
+      "chapters": 10,
+      "map_samples_15Hz": 1710,
+      "matched_chapters": 10,
+      "matched_subtitles": 19
+    },
+    "Compare-V1-V2.mp4": {
+      "duration_s": 60,
+      "frames": 3600,
+      "LUFS_LRA_dBTP": [
+        -18.9,
+        6.9,
+        -2.0
+      ],
+      "bytes": 90534139,
+      "sha256": "bf757fc26a89ba53bcb7cf9a17fec211a6dbc082e21bda242abfd0abfc38d29c",
+      "chapters": 7
+    }
+  },
+  "chapters": {
+    "platform": {
+      "start_movie_s": 18,
+      "minutes_seconds": [
+        0,
+        18
+      ],
+      "top_kmh": 24.442,
+      "min_kmh": 0.0
+    },
+    "rain": {
+      "start_movie_s": 35,
+      "minutes_seconds": [
+        0,
+        35
+      ],
+      "top_kmh": 35.734,
+      "min_kmh": 8.029
+    },
+    "acro": {
+      "start_movie_s": 51,
+      "minutes_seconds": [
+        0,
+        51
+      ],
+      "top_kmh": 34.804,
+      "min_kmh": 13.302
+    },
+    "punch": {
+      "start_movie_s": 61,
+      "minutes_seconds": [
+        1,
+        1
+      ],
+      "top_kmh": 66.278,
+      "min_kmh": 17.096
+    },
+    "strike": {
+      "start_movie_s": 68,
+      "minutes_seconds": [
+        1,
+        8
+      ],
+      "top_kmh": 45.335,
+      "min_kmh": 0.0
+    },
+    "radio": {
+      "start_movie_s": 71,
+      "minutes_seconds": [
+        1,
+        11
+      ],
+      "top_kmh": 24.076,
+      "min_kmh": 0.788
+    },
+    "cedar": {
+      "start_movie_s": 77,
+      "minutes_seconds": [
+        1,
+        17
+      ],
+      "top_kmh": 23.771,
+      "min_kmh": 4.818
+    },
+    "gold": {
+      "start_movie_s": 93,
+      "minutes_seconds": [
+        1,
+        33
+      ],
+      "top_kmh": 18.751,
+      "min_kmh": 10.848
+    },
+    "moon": {
+      "start_movie_s": 105,
+      "minutes_seconds": [
+        1,
+        45
+      ],
+      "top_kmh": 32.531,
+      "min_kmh": 8.641
+    },
+    "lamp": {
+      "start_movie_s": 116,
+      "minutes_seconds": [
+        1,
+        56
+      ],
+      "top_kmh": 28.562,
+      "min_kmh": 0.054
+    }
+  },
+  "trajectory": {
+    "v1": {
+      "top_speed_kmh": 98.137,
+      "slow_percent_51_62_under_3kmh": 31.82,
+      "slowest_kmh_51_62": 0.0,
+      "max_bank_deg_37_51": 3.571,
+      "sample": {
+        "37": {
+          "kmh": 0.0,
+          "delta_metres": 0.0007,
+          "z_metres": 0.64
+        },
+        "51": {
+          "kmh": 0.0,
+          "delta_metres": 0.0032,
+          "z_metres": 12.0
+        },
+        "54.6": {
+          "kmh": 39.465,
+          "delta_metres": 0.1826,
+          "z_metres": 8.253
+        },
+        "54.73": {
+          "kmh": 40.214,
+          "delta_metres": 0.1861,
+          "z_metres": 8.177
+        },
+        "55.15": {
+          "kmh": 41.201,
+          "delta_metres": 0.1907,
+          "z_metres": 8.094
+        },
+        "62": {
+          "kmh": 0.0,
+          "delta_metres": 13.365,
+          "z_metres": 0.93
+        },
+        "62.75": {
+          "kmh": 97.224,
+          "delta_metres": 0.4487,
+          "z_metres": 1.108
+        },
+        "64.57": {
+          "kmh": 2.373,
+          "delta_metres": 0.0111,
+          "z_metres": 19.858
+        },
+        "68": {
+          "kmh": 0.0,
+          "delta_metres": 16.8874,
+          "z_metres": 4.21
+        },
+        "71": {
+          "kmh": 0.0,
+          "delta_metres": 37.0192,
+          "z_metres": 4.71
+        },
+        "78": {
+          "kmh": 0.0,
+          "delta_metres": 51.6928,
+          "z_metres": 8.52
+        },
+        "94": {
+          "kmh": 0.0,
+          "delta_metres": 0.0036,
+          "z_metres": 2.32
+        },
+        "106": {
+          "kmh": 0.0,
+          "delta_metres": 0.0035,
+          "z_metres": 2.33
+        },
+        "116": {
+          "kmh": 0.0,
+          "delta_metres": 35.6256,
+          "z_metres": 2.47
+        }
+      },
+      "largest_displacement_m_excluding_relaunch": 51.6928
+    },
+    "v2": {
+      "top_speed_kmh": 66.278,
+      "slow_percent_51_62_under_3kmh": 0.0,
+      "slowest_kmh_51_62": 13.302,
+      "max_bank_deg_37_51": 24.719,
+      "sample": {
+        "37": {
+          "kmh": 9.34,
+          "delta_metres": 0.0433,
+          "z_metres": 0.627
+        },
+        "51": {
+          "kmh": 26.115,
+          "delta_metres": 0.1208,
+          "z_metres": 4.625
+        },
+        "54.6": {
+          "kmh": 30.467,
+          "delta_metres": 0.1414,
+          "z_metres": 7.786
+        },
+        "54.73": {
+          "kmh": 28.69,
+          "delta_metres": 0.133,
+          "z_metres": 7.918
+        },
+        "55.15": {
+          "kmh": 29.076,
+          "delta_metres": 0.1345,
+          "z_metres": 7.129
+        },
+        "62": {
+          "kmh": 44.507,
+          "delta_metres": 0.2052,
+          "z_metres": 1.086
+        },
+        "62.75": {
+          "kmh": 61.914,
+          "delta_metres": 0.2865,
+          "z_metres": 1.785
+        },
+        "64.57": {
+          "kmh": 41.886,
+          "delta_metres": 0.1941,
+          "z_metres": 14.959
+        },
+        "68": {
+          "kmh": 45.335,
+          "delta_metres": 0.2099,
+          "z_metres": 7.44
+        },
+        "71": {
+          "kmh": 0.788,
+          "delta_metres": 44.7622,
+          "z_metres": 2.791
+        },
+        "78": {
+          "kmh": 20.734,
+          "delta_metres": 0.096,
+          "z_metres": 2.634
+        },
+        "94": {
+          "kmh": 15.078,
+          "delta_metres": 0.0698,
+          "z_metres": 2.323
+        },
+        "106": {
+          "kmh": 12.361,
+          "delta_metres": 0.0573,
+          "z_metres": 2.313
+        },
+        "116": {
+          "kmh": 28.562,
+          "delta_metres": 0.1324,
+          "z_metres": 3.226
+        }
+      },
+      "largest_displacement_m_excluding_relaunch": 0.3068
+    }
+  },
+  "preserved_original_files": [
+    "Minagi-FPV.mp4",
+    "Minagi-Flight.mp4"
+  ],
+  "tour_max_difference_cm_deg_or_flag": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "pitch": 0.0,
+    "yaw": 0.0,
+    "bank": 0.0,
+    "kph": 0.0,
+    "contacts": 0.0,
+    "fall": 0.0,
+    "weather": 0.0,
+    "hour": 0.0,
+    "radio": 0.0,
+    "sport": 0.0
+  },
+  "tour_frames": 6840,
+  "fov_degrees": 100,
+  "flight_duration_s": [
+    53,
+    61
+  ],
+  "weather": [
+    0,
+    1,
+    2,
+    10,
+    11,
+    12,
+    20,
+    21,
+    22
+  ],
+  "distance_m": 589.18,
+  "weather_passes": {
+    "run": {
+      "frames": 165,
+      "changes": 3,
+      "max_delta_cm_or_deg": 0.0
+    },
+    "home": {
+      "frames": 514,
+      "changes": 6,
+      "max_delta_cm_or_deg": 0.0
+    }
+  },
+  "first_strike_s": 69.2,
+  "simulated_radio_frames": 150,
+  "first_radio_current_A": 9.66,
+  "timeline_unit_test": "pass",
+  "side_by_side_decoder_checks": [
+    {
+      "pair_frame": 116,
+      "full_movie_frame": 1976,
+      "left_mae_8bit": 1.86,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 1.145,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 604,
+      "full_movie_frame": 3124,
+      "left_mae_8bit": 0.988,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 1.143,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 1318,
+      "full_movie_frame": 3838,
+      "left_mae_8bit": 1.398,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 0.855,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 1987,
+      "full_movie_frame": 4507,
+      "left_mae_8bit": 0.908,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 0.801,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 2623,
+      "full_movie_frame": 5983,
+      "left_mae_8bit": 0.792,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 0.649,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 2859,
+      "full_movie_frame": 6339,
+      "left_mae_8bit": 0.842,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 0.779,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    },
+    {
+      "pair_frame": 3371,
+      "full_movie_frame": 6971,
+      "left_mae_8bit": 1.047,
+      "left_best_frame_delta": 0,
+      "right_mae_8bit": 1.389,
+      "right_best_frame_delta": 0,
+      "full_vs_flight_mae_8bit": 0.0
+    }
+  ],
+  "verified_game_files": 247
+}

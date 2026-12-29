@@ -1,0 +1,19 @@
+float dusk=Hour.x,night=Hour.y;
+float cover=max(Season.x,Season.y);
+float3 absorb=lerp(float3(1.,1.,1.),float3(.67,.73,.82),cover);
+absorb*=lerp(float3(1.,1.,1.),float3(.575,.396,.466),dusk);
+absorb*=lerp(float3(1.,1.,1.),float3(.136,.211,.336),night);
+lake*=absorb;
+glint*=absorb*(1.-cover*.82);
+// A path of gold or silver runs down the reflected azimuth. Break up each crest
+// with the actual wind, downwash and moving rain normals used by the water sheet.
+float3 source=normalize(lerp(Solar.xyz,Lunar.xyz,night));
+float3 reflected=reflect(-Eye.xyz,normalize(float3(-.041*g,1.)));
+float2 err=float2(dot(reflected.xy,normalize(float2(source.y,-source.x))),reflected.z-source.z);
+float widthPath=.031+.021*night+.087*cover;
+float shaft=exp(-abs(err.x)*1.76/widthPath-abs(err.y)*10.34)*smoothstep(.69,.911,dot(reflected,source));
+float3 tint=lerp(float3(1.52,1.026,.542),float3(1.57,.515,.15),dusk);
+tint=lerp(tint,float3(.253,.367,.582),night);
+float stipple=smoothstep(.41,.84,.35+.68*g.x-.46*g.y+.62*fine.r+.17*fine.g);
+glint+=shaft*(.107+1.66*stipple)*tint*pow(1.-.98*cover,1.51);
+glint+=float3(.134,.196,.267)*fleck*absorb*Season.x;

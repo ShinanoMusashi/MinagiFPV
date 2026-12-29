@@ -1,0 +1,119 @@
+{
+  "device": "RadioMaster Zorro USB Joystick",
+  "source": "Physical receiver, down then two rightward pushes and separate at-rest polls. No simulated signal in this record.",
+  "sticks": "AETR",
+  "rest_samples": 1000,
+  "rest_min": [
+    1024,
+    1024,
+    0,
+    1024,
+    0,
+    0,
+    0,
+    0
+  ],
+  "rest_max": [
+    1024,
+    1024,
+    0,
+    1024,
+    0,
+    0,
+    0,
+    0
+  ],
+  "ranges": [
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      0,
+      2047
+    ]
+  ],
+  "switches": [
+    [
+      5,
+      0,
+      2047
+    ],
+    [
+      5,
+      2047,
+      0
+    ],
+    [
+      7,
+      0,
+      1024
+    ],
+    [
+      7,
+      1024,
+      2047
+    ],
+    [
+      7,
+      2047,
+      1024
+    ],
+    [
+      7,
+      1024,
+      0
+    ],
+    [
+      8,
+      0,
+      1024
+    ],
+    [
+      8,
+      1024,
+      2047
+    ],
+    [
+      8,
+      2047,
+      1024
+    ],
+    [
+      8,
+      1024,
+      0
+    ]
+  ],
+  "single_axis_samples": 22000,
+  "before_coupled": 68,
+  "after_coupled": 0,
+  "deadband": 0.02,
+  "orthogonal_guard": 0.025,
+  "peak_off_axis": 0.0400390625,
+  "peak_down_cross": 0.015625
+}

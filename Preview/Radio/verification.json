@@ -1,0 +1,19 @@
+{
+  "source": "scripted 8-channel RC input, no physical receiver",
+  "frames": 2520,
+  "rate_hz": 60,
+  "seconds": 42.0,
+  "inverted_up": -0.95453,
+  "roll_speed_dps": 710.5,
+  "pitch_after_release": -17.616,
+  "crosswind_drift_m": -3.758,
+  "splash": 2263,
+  "sink_before_splash_mps": -10.5685,
+  "lost": 2390,
+  "flight_sha256": "c377c9022be311b0e9d575a2400e352a8c83434f4897756ef44fe754cdfe12e7",
+  "peak_dBFS": -13.9,
+  "video": "h264",
+  "chapters": 11,
+  "audio": "aac",
+  "movie_sha256": "22ccda0e451a7882c60fc707a4938873da76542c8713ea80f64bbed9e36b8a57"
+}

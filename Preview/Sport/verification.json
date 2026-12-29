@@ -1,0 +1,39 @@
+{
+  "frames": 1860,
+  "inverted_m": 14.2,
+  "punch_ms": 20.2,
+  "impacts": [
+    {
+      "surface": 1,
+      "frame": 1103,
+      "kmh": 102.899,
+      "normal_kmh": 89.203,
+      "settled": 1183,
+      "turns": 1.6309,
+      "drop_m": 2.132
+    },
+    {
+      "surface": 2,
+      "frame": 1351,
+      "kmh": 58.839,
+      "normal_kmh": 48.102,
+      "settled": 1430,
+      "turns": 1.3059,
+      "drop_m": 2.546
+    },
+    {
+      "surface": 6,
+      "frame": 1568,
+      "kmh": 42.047,
+      "normal_kmh": 33.034,
+      "settled": 1568,
+      "turns": 0.0,
+      "drop_m": 0.0
+    }
+  ],
+  "peak_dBFS": -11.71,
+  "video": "h264",
+  "fps": "60/1",
+  "audio": "aac",
+  "chapters": 9
+}

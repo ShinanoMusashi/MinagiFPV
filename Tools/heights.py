@@ -58,7 +58,8 @@ def load(path):
  b.data.images.remove(im)
  return a
 for part in args[2:]:
-    group=part[0]
+    nadir=part=='CAP'
+    group='Z' if nadir else part[0]
     angle=0 if part.endswith('N') else math.pi
     keep=[]
     for c,o in avail:
@@ -66,14 +67,18 @@ for part in args[2:]:
         if c.startswith('12'):
             key=o.name.split('/')[1].strip().split(' ')[0]
             show=key in {'P':['01'],'C':['02'],'F':['03','04'],'B':['湾','奥の岬'],'Z':['湾','奥の岬','01','02','03','04']}[group]
+        if nadir and c.startswith('12'):show=key in ['01','02','湾','奥の岬']
         o.hide_render=not show
         if show:keep.append(o.name)
     print('LAYER',part,keep,flush=True)
-    w=int(args[0]);h=w//8
+    w=int(args[0]);h=w if nadir else w//8
     s.render.resolution_x=w;s.render.resolution_y=h
     cam.latitude_min=0;cam.latitude_max=math.pi/8
     cam.longitude_min=-math.pi/2;cam.longitude_max=math.pi/2
-    obj.rotation_euler=Euler((math.pi/2,0,angle))
+    cam.type='ORTHO' if nadir else 'PANO'
+    obj.location=(0,0,172.) if nadir else (0,0,0)
+    cam.ortho_scale=1072.
+    obj.rotation_euler=Euler((0,0,0) if nadir else (math.pi/2,0,angle))
     s.camera=obj;b.context.view_layer.update()
     print('CAM',s.camera.name,cam.type,obj.rotation_euler[:],flush=True)
     files.file_name=part+'-'

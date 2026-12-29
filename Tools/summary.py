@@ -38,5 +38,11 @@ if __name__=='__main__':
         data.append(d)
     if args.publish:
         assert len(data)==4
+        import shutil
+        out=ROOT/'Preview'/'Data'
+        out.mkdir(parents=True,exist_ok=True)
+        for r in data:
+            for tag in r['runs']:
+                shutil.copyfile(ROOT/'Proof'/(tag+'.csv'),out/(tag+'.csv'))
         (ROOT/'Preview'/'numbers.js').write_text('window.samples = '+json.dumps(data,ensure_ascii=False,indent=2)+';\n')
 

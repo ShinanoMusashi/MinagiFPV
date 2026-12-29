@@ -1,0 +1,4 @@
+preset,menu_percent,full_percent,half_percent,amps_at_hover,roll360_s,drop_1s_m,climb_500ms_mps,cap_error_m
+Cruise,44.05,44.40,51.55,11.73,0.628,4.044,7.54,0.0051
+Freestyle,31.76,31.82,37.24,8.98,0.603,4.134,12.78,0.0048
+Race,22.56,22.46,26.50,6.36,0.587,4.130,19.46,0.0055

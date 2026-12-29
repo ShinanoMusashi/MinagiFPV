@@ -1,0 +1,141 @@
+{
+  "frames": 3240,
+  "seconds": 54,
+  "stereo_samples": 2592000,
+  "collision_count": 0,
+  "altitude_over_lake_m": [
+    0.84,
+    18.29
+  ],
+  "field_sha256": "edad28c4c80d2dc048668ba3e89e3eae2cf5f67092b5968dde8a75f6b0df1261",
+  "replay_residual_dBFS": -105.42,
+  "buses": {
+    "water": {
+      "rms_dBFS": -44.73,
+      "peak_dBFS": -17.34,
+      "seconds": 54.0,
+      "stereo_correlation": 0.918
+    },
+    "leaves": {
+      "rms_dBFS": -43.51,
+      "peak_dBFS": -22.08,
+      "seconds": 54.0,
+      "stereo_correlation": 0.857
+    },
+    "bird": {
+      "rms_dBFS": -57.6,
+      "peak_dBFS": -27.12,
+      "seconds": 54.0,
+      "stereo_correlation": 0.949
+    },
+    "cicada": {
+      "rms_dBFS": -53.35,
+      "peak_dBFS": -28.66,
+      "seconds": 54.0,
+      "stereo_correlation": 0.922
+    },
+    "nature": {
+      "rms_dBFS": -40.72,
+      "peak_dBFS": -17.03,
+      "seconds": 54.0,
+      "stereo_correlation": 0.876
+    },
+    "score": {
+      "rms_dBFS": -34.97,
+      "peak_dBFS": -17.23,
+      "seconds": 54.0,
+      "stereo_correlation": 0.709
+    },
+    "mix": {
+      "rms_dBFS": -33.95,
+      "peak_dBFS": -15.22,
+      "seconds": 54.0,
+      "stereo_correlation": 0.744
+    }
+  },
+  "listening_windows_dBFS": {
+    "0-7s": {
+      "water": -76.97,
+      "leaves": -39.4,
+      "bird": -50.8,
+      "cicada": -47.26,
+      "nature": -38.47,
+      "score": -35.17,
+      "mix": -33.52
+    },
+    "15-23s": {
+      "water": -46.12,
+      "leaves": -41.86,
+      "bird": -57.13,
+      "cicada": -150.0,
+      "nature": -40.4,
+      "score": -40.19,
+      "mix": -37.27
+    },
+    "28-35s": {
+      "water": -39.22,
+      "leaves": -50.35,
+      "bird": -55.77,
+      "cicada": -150.0,
+      "nature": -38.8,
+      "score": -36.32,
+      "mix": -34.42
+    },
+    "38-42s": {
+      "water": -46.53,
+      "leaves": -60.85,
+      "bird": -150.0,
+      "cicada": -150.0,
+      "nature": -46.37,
+      "score": -36.71,
+      "mix": -36.21
+    },
+    "47-54s": {
+      "water": -79.76,
+      "leaves": -150.0,
+      "bird": -150.0,
+      "cicada": -150.0,
+      "nature": -79.76,
+      "score": -37.54,
+      "mix": -37.54
+    }
+  },
+  "files": {
+    "AfterRain.wav": {
+      "rms_dBFS": -25.93,
+      "peak_dBFS": -2.05,
+      "seconds": 132.0,
+      "stereo_correlation": 0.581,
+      "sha256": "be37ede9934589d448efbabcc62921aac71be21c59742ea2e380b43bbfecd344"
+    },
+    "AfterRain.mp3": {
+      "rms_dBFS": -25.93,
+      "peak_dBFS": -2.05,
+      "seconds": 132.0,
+      "stereo_correlation": 0.581,
+      "sha256": "9b3bd0c18d0339486ba27fb2f1f136c7efef59450e67625bb487026d5025910a"
+    },
+    "Nature.mp3": {
+      "rms_dBFS": -40.72,
+      "peak_dBFS": -17.03,
+      "seconds": 54.0,
+      "stereo_correlation": 0.874,
+      "sha256": "08b7cdb79d6e0bd68288c196bbfc2477e21ae448bbea808336f600f29dfc0050"
+    },
+    "Flight.mp4": {
+      "rms_dBFS": -29.58,
+      "peak_dBFS": -13.33,
+      "seconds": 54.0,
+      "stereo_correlation": 0.901,
+      "sha256": "5d7fa304a7e03a2c7cebce688a97e79db16cc58b2f9f8df1b12042618c7b5848"
+    }
+  },
+  "game_mix": {
+    "rms_dBFS": -29.51,
+    "peak_dBFS": -13.32,
+    "seconds": 54.0,
+    "stereo_correlation": 0.902
+  },
+  "video_pcm_correlation": 0.999896,
+  "csv_sha256": "57d70ea47200840db8e6d01d1bab00077e236d15fe48383bcd0b180620e97435"
+}

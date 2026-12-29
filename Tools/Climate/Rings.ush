@@ -1,0 +1,30 @@
+// The ring fronts are analytic and live in metres. Rotated interleaved cells keep
+// adjacent splashes independent. Fade by pixel footprint before they start aliasing.
+float2 splash=0;
+float fleck=0.;
+float pixelRange=length(fwidth(p));
+[branch] if(Season.x>.01 && pixelRange<.17){
+    float clarity=1.-smoothstep(.024,.168,pixelRange);
+    [unroll] for(int jR=0;jR<3;++jR){
+        float2 turn=(jR==0)?float2(1,0):((jR==1)?float2(.643,.766):float2(-.848,.53));
+        float2 normalR=float2(-turn.y,turn.x);
+        float2 qR=float2(dot(p,turn),dot(p,normalR))*(1.56+.331*jR)+float2(.753,.261)*jR;
+        float2 keyR=floor(qR);
+        float3 aR=frac(float3(keyR.xyx)*float3(.1031,.103,.0973));
+        aR+=dot(aR,aR.yzx+33.33);
+        float3 seedR=frac((aR.xxy+aR.yzz)*aR.zyx);
+        float clockR=Seconds*(.886+.51*seedR.x)+seedR.z*16.;
+        float ageR=frac(clockR);
+        float2 centreR=.352+.296*frac(seedR.yx+floor(clockR)*float2(.5283,.7192));
+        float2 offsetR=frac(qR)-centreR;
+        float radR=max(.001,length(offsetR));
+        float tR=radR-(.024+.305*ageR);
+        float slopeR=(1.-ageR)*smoothstep(0.,.057,ageR)*clarity;
+        float waveR=sin(tR*104.)*exp(-abs(tR)*33.)+.29*sin(tR*121.+.71)*exp(-abs(tR+.055)*26.);
+        float2 outR=(offsetR.x*turn+offsetR.y*normalR)/radR;
+        splash+=outR*waveR*slopeR;
+        fleck+=slopeR*(.46*abs(waveR)+.99*exp(-radR*53.)*(1.-smoothstep(.05,.21,ageR)));
+    }
+    splash*=Season.z;
+    fleck*=Season.z;
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>水凪站 · 九种天色 | Minagi FPV 02.6</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="photos.js"></script>
+<script defer src="chapters.js"></script>
+<script defer src="timing.js"></script>
+<script defer src="show.js"></script>
+</head>
+<body>
+<header><div class="width top">
+<a class="brand" href="#views" aria-label="水凪站 天气与时间">
+<svg width="47" height="44" viewBox="0 0 48 44" fill="none" aria-hidden="true">
+<circle cx="24" cy="16" r="13" fill="#ed835e"/>
+<g fill="none" stroke="#e5eee5" stroke-width="2.1" stroke-linecap="round"><path d="M3 10Q24 14 45 10M8 17H40M13 12L11 32M35 12L37 32M24 12V17M2 33C11 30 18 35 24 33S37 31 46 33M10 39C16 38 20 41 25 39S34 38 39 39"/></g>
+</svg>
+<div>水凪駅<small>MINAGI &nbsp; FPV</small></div></a>
+<nav aria-label="查看章节"><a href="#views">同机位</a><a href="#movie">试飞</a><a href="#detail">近看</a><a href="#photos">实拍参考</a><a href="#start">操作</a></nav>
+<span class="rev mono">UE 5.9 &nbsp;/&nbsp; 02.6</span>
+</div></header>
+<main class="width">
+<section id="views">
+<div class="intro">
+<div><div class="kicker">01 &nbsp; / &nbsp; WEATHER STUDY</div><h1>水凪站的九种天色</h1></div>
+<div id="cameras" class="tabs" role="group" aria-label="机位选择"></div>
+</div>
+<div class="two">
+<figure>
+<div class="frame" id="viewer">
+<img src="Frames/Lake01.jpg" alt="湖上鸟居，晴天黄昏" id="shown" fetchpriority="high">
+<div class="split" hidden>
+<img src="Frames/Lake00.jpg" alt="晴天早晨的同机位" id="origin">
+<div class="cut"><span>‹ &nbsp; ›</span></div>
+<span class="side left">晴天 · 早晨</span><span class="side right" id="bound"></span>
+<input type="range" min="1" max="99" value="45" id="divider" aria-label="拖动分界线比较晴天早晨与当前画面">
+</div>
+<button type="button" class="expand" id="big" title="放大画面" aria-label="放大画面"><svg viewBox="0 0 24 24" height="19" width="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3H3V9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+<figcaption class="legend">
+<b id="scene" aria-live="polite">湖上鸟居 &nbsp; / &nbsp; 晴天 · 黄昏</b>
+<button id="compare" class="lineButton" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" width="16" height="16" stroke="currentColor" stroke-width="1.3"><path d="M9 1V17M6 3H2V15H6M12 3H16V15H12"/></svg><span>与晴天早晨对照</span></button>
+</figcaption>
+</figure>
+<aside class="pick">
+<div class="picktitle"><h2>天气与时间</h2><span class="mono" id="index">02 / 09</span></div>
+<div class="matrix" id="choose" role="group" aria-label="九种天气和时间的组合"></div>
+<p id="note"></p>
+<div class="tip"><span><kbd>←</kbd> <kbd>→</kbd> 换时间　 <kbd>↑</kbd> <kbd>↓</kbd> 换天气</span><a id="sheet" href="Nine.jpg" data-view="湖上鸟居 · 九宫格">看九张全图 ↗</a></div>
+</aside>
+</div>
+</section>
+<section id="movie">
+<div class="intro"><div><div class="kicker">02 &nbsp; / &nbsp; FLIGHT LOG</div><h2>从站台飞到寺前</h2></div>
+<a class="under" href="Weather.mp4">单独打开影片 <span>↗</span></a></div>
+<div class="two">
+<div>
+<video poster="Frames/Station20.jpg" id="clip" width="1600" height="900" preload="none" playsinline controls aria-label="水凪站 53 秒 UE 游戏内天气航线"></video>
+<p class="sub">UE 游戏内脚本航线　·　53 秒　·　1600 × 900　·　30 帧 / 秒　·　立体声</p>
+<p>起飞段保留图传和仪表，之后收起界面。为了听清雨声，这段录像调低了电机声并关闭配乐。游戏沿用你的音量设置。</p>
+</div>
+<div><h3>按镜头跳转</h3><div class="chapters" id="chapters"></div></div>
+</div>
+<div class="listen" id="listen">
+  <div><div class="kicker">RAIN &nbsp; / &nbsp; 13 S</div><h3>听雨穿过屋檐</h3>
+    <p>同一段雨声，从站台进候车室再出来。只保留游戏的雨声，用同一音量导出。</p>
+  </div>
+  <div>
+    <audio id="rain" controls preload="none" src="UnderEaves.wav" aria-label="露天、屋内和回到站台的雨声对比"></audio>
+    <div id="ear" aria-label="试听雨声的不同位置" role="group">
+      <button data-sec="0"><span>00</span>露天站台</button>
+      <button data-sec="4"><span>04</span>候车室内</button>
+      <button data-sec="9"><span>09</span>回到室外</button>
+    </div>
+  </div>
+</div>
+</section>
+<section id="detail">
+<div class="intro"><div><div class="kicker">03 &nbsp; / &nbsp; CLOSE LOOK</div><h2>从镜头雨滴到檐上的雪</h2></div>
+<div id="groups" class="tabs" role="group" aria-label="选择天气细节"></div></div>
+<div class="pair" id="details"></div>
+</section>
+<section id="photos">
+<div class="intro"><div><div class="kicker">04 &nbsp; / &nbsp; FIELD REFERENCES</div><h2>对照实拍</h2></div><div class="counter"><button type="button" data-move="-1" aria-label="上一张实拍">←</button><span class="mono" id="num"></span><button type="button" data-move="1" aria-label="下一张实拍">→</button></div></div>
+<div id="strip" role="group" aria-label="选择实拍参考"></div>
+<div id="paired" class="pair"></div>
+<h3 id="caption" aria-live="polite"></h3>
+<p id="explain"></p>
+<details class="reading"><summary>拍摄素材与制作参考</summary>
+<div class="pair">
+<div><h3>游戏里用到的影像和录音</h3>
+<p>月面取自 Crefollet 的<a href="https://commons.wikimedia.org/wiki/File:Full_moon_on_night_sky.jpg">满月实拍</a>。星图来自 <a href="https://svs.gsfc.nasa.gov/4851/">NASA Goddard / SVS 的 Deep Star Maps 2020</a>，采用 ESA / Gaia / DPAC 数据，作者为 Ernie Wright、Laurence Schuler 和 Ian Jones。</p>
+<p>晚霞的云取自 Sdkb 的<a href="https://commons.wikimedia.org/wiki/File:Ala_Moana_Beach_sunset_photosphere.jpg">日落全景</a>，截取天空并重新投影、调色，改编的云图沿用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。雨声取自 kvgarlic 的<a href="https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav">立体声实录</a>。<a href="Credits.txt">完整署名与处理说明</a></p></div>
+<div><h3>制作时参考了什么</h3>
+<p>积水与涟漪参考 <a href="https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/">Sébastien Lagarde 的雨天材质分析</a>。雪沿参考 <a href="https://80.lv/articles/creating-snowy-scenes-with-ue4-houdini">UE 与 Houdini 的积雪案例</a>。逆光参考 <a href="https://dev.epicgames.com/documentation/unreal-engine/bloom-in-unreal-engine">Epic 对泛光的说明</a>。</p>
+<p>天空和雾气的空间层次参考<a href="https://game.watch.impress.co.jp/docs/kikaku/1434499.html">《艾尔登法环》美术讲座报道</a>。寺前局部布光还参考了 <a href="https://80.lv/articles/001agt-environment-production-oni-shrine-breakdown">Oni Shrine</a> 和 <a href="https://80.lv/articles/stylized-japanese-temple-environment-with-day-night-lighting-in-ue5">UE5 寺院昼夜布光案例</a>。场景沿用水凪站自己的模型。</p></div>
+</div></details>
+</section>
+<section id="start">
+<div class="intro"><div><div class="kicker">05 &nbsp; / &nbsp; TAKEOFF</div><h2>从站台路面起飞</h2></div><a href="timing.json" class="under">帧时记录 <span>↗</span></a></div>
+<div class="pair">
+<div><a class="still" href="Frames/Ground.png" data-view="地面待机"><img loading="lazy" src="Frames/Ground.png" alt="站台 14 号地面起点"></a>
+<h3>地面待机　<kbd>Space</kbd> 起飞</h3><p>双击 <code>Start60.command</code>。从 14 号起点出发，按住空格上升，松开后用 WASD 移动。按 <kbd>Home</kbd> 回到地面，也能在天气页点「回到站台地面」。按 <kbd>L</kbd> 可直接转去湖上练习。</p>
+<p>用 Zorro 时，从 <code>StartRadio.command</code> 进入并选择遥控器。Normal 定高先回中，Sports 先收到底。完成接管后再把油门推过屏幕的 THR 提示。</p></div>
+<div><a class="still" href="Frames/MenuRain.png" data-view="天气菜单"><img loading="lazy" src="Frames/MenuRain.png" alt="天气与时间菜单"></a>
+<h3>飞行中　<kbd>Y</kbd> 换天气　<kbd>O</kbd> 换时间</h3><p>按 <kbd>Tab</kbd> 选「天气」，或按 <kbd>&#92;</kbd> 直达。点九宫格立刻换景。右侧能调整雨雪密度、镜头雨滴、阳光眩光、萤火虫和雨声音量。用 <kbd>K</kbd> 保存到本机。</p>
+<p>按 <kbd>H</kbd> 收起仪表，按 <kbd>F</kbd> 切换图传质感。天气独立生效。初次载入新材质可能稍慢。</p></div>
+</div>
+<details class="reading" id="test">
+<summary>查看飞行帧率和切换测试</summary>
+<p id="equipment"></p>
+<div class="scroll">
+<table><thead><tr><th>飞行段</th><th>帧数</th><th>平均 FPS</th><th>P95 帧时</th><th>最长一帧</th><th>超过 33.3 ms</th></tr></thead><tbody id="scores"></tbody></table>
+</div>
+<p>图传和仪表全程开启。单独按真实时间运行，未同时录制视频。航线统计跳过载入与每段切镜后的预热帧。连续切换另计九次操作后的所有帧，包含换景瞬间。P95 表示 95% 的帧耗时不超过该值。</p>
+</details>
+</section>
+</main>
+<footer class="width"><span>水凪駅　<span class="mono">MINAGI FPV　/　02.6</span></span><a class="under" href="#views">回到湖边 ↑</a></footer>
+<dialog id="light"><div class="book"><img id="loupe" alt=""><button aria-label="关闭大图" class="close">×</button><div><span id="label"></span><a class="under" id="original" target="_blank" rel="noopener">查看原图 ↗</a></div></div></dialog>
+</body></html>

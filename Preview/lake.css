@@ -89,6 +89,8 @@ table{margin:14px 0;width:100%;border-collapse:collapse;font-size:12px;white-spa
 td,th{text-align:right;padding:10px 12px;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
 th,td:first-child{text-align:left;color:var(--dim);font-weight:400}
 th:not(:first-child){text-align:right}
+#longtest{margin-top:8px}
+#longtest a{text-decoration:underline;text-underline-offset:3px}
 td a{text-decoration:underline;text-underline-offset:3px;padding-left:6px}
 tr:nth-child(even){background-color:#1a2722}
 footer{justify-content:space-between;padding:18px 0 24px;color:#83958b;letter-spacing:.05em;gap:12px}

@@ -1,0 +1,22 @@
+// One shared mask per material. Roughness, colour and the imitation bounced-light
+// component all read this exact result so transitions stay registered.
+float3 p=Point.xyz*.01;
+float3 n=normalize(Parameters.TangentToWorld[2].xyz);
+float2 uv=p.xy+p.z*float2(.327,.49);
+float2 slide=float2(-.4*uv.x+.9165*uv.y,-.9165*uv.x-.4*uv.y);
+float low=Texture2DSample(NoisePlate,NoisePlateSampler,uv*.0921).b;
+float mid=Texture2DSample(NoisePlate,NoisePlateSampler,slide*.46).b;
+float fine=Texture2DSample(NoisePlate,NoisePlateSampler,uv*1.337).b;
+float height=(low-.5)*.94+(mid-.5)*.39+(fine-.5)*.15;
+float under=1.-smoothstep(-.23,.096,max(max(abs(p.x)-3.46,abs(p.y+5.136)-2.368),p.z-4.05));
+float temple=1.-smoothstep(-.21,.12,max(max(abs(p.x+8.11)-3.86,abs(p.y+29.02)-3.72),p.z-10.14));
+float air=(1.-max(under,temple))*smoothstep(.047,.223,p.z);
+float damp=Season.x*air*(.61+.323*saturate(n.z+.36)+.149*height);
+float snowUp=n.z;
+float top=0.,pools=0.;
+_SNOW_SHAPE_
+float breakage=.84*height+.416*(fine-.52);
+float frost=smoothstep(.357,.835,snowUp+breakage)*top*air;
+float powder=saturate(frost)*Season.y;
+_POOL_SHAPE_
+return float3(saturate(damp),saturate(powder),saturate(pools));

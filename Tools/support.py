@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0,str(root/'Tools'))
 
 from mathutils.bvhtree import BVHTree
+from paving_mesh import ROOM,EAST,split_rims,apron_tint
 s=b.context.scene;s.frame_set(66);b.context.view_layer.update();dg=b.context.evaluated_depsgraph_get()
 lib=C.CDLL('/Applications/Blender.app/Contents/Resources/lib/libmeshoptimizer.dylib')
 simplify=lib.meshopt_simplify
@@ -18,6 +19,11 @@ sloppy=lib.meshopt_simplifySloppy;sloppy.restype=Z;sloppy.argtypes=[V,V,Z,V,Z,Z,
 def reduce(p,tri,t,kind):
  if len(tri)<=t*1.08:return tri
  d=np.empty_like(tri)
+ if kind=='court':
+    # Limit geometric error and lock the boundary. A sloppy fallback can cut
+    # triangles from the exposed top of a thin slab down through the bedding.
+    size=simplify(d.ctypes.data,tri.ctypes.data,tri.size,p.ctypes.data,len(p),12,max(24,t)*3,.00027,1,None)//3
+    return d[:size] if size>0 else tri
  if kind in ('herb','chips'):
     # Keep complete original blades and stone fragments, never weld through the gaps.
     starts=tri.min(1)[1:]>np.maximum.accumulate(tri.max(1))[:-1]
@@ -42,6 +48,20 @@ def reduce(p,tri,t,kind):
 def setup(k,c,n,bounds,mat,seed):
  x,y,z=(bounds[:3]+bounds[3:])/2;dx,dy,dz=bounds[3:]-bounds[:3];span=max(dx,dy,dz)
  d=abs(x);pre=c.split()[0];f=2;t=2200;kind=''
+ if k in (ROOM,EAST):return 3*n,3,'pavement'
+ if k.startswith('03   •   Threshold paver '):return 7600,3,'court'
+ if k.startswith('NK  Rail grass'):return 3*n,4+(18<<8),'joint_grass'
+ if k=='NK  Joint bed':return n*3,4,'joint_silt'
+ # Preserve the small clumps as individual leaves. Simplifying across these
+ # loose islands turned the bindweed at the coping into broad green wedges.
+ if k in ('P  |  03  /  pioneer plants','P  |  04  /  creeping bindweed'):return 3*n,4+(18<<8),'joint_weed'
+ if k=='P  |  03  /  exposed gravel and blown leaves':return 3*n,4+(14<<8),'joint_grit'
+ if k in ('NK  Chaff and stone granules','P  |  03  /  moss at feet and broken joints'):return 3*n,4+(12<<8),'joint_specks'
+ if 'dry curls and ta' in mat and pre in ('NK','S03'):return 3*n,4+(25<<8),'litter'
+ if k.startswith(('NK  Screed •','NK  Petiole fragments','NK  Brittle seeds','NK  03 • Recessed')):return n*3,4+(19<<8),''
+ if k=='NK  Crumbled edges and exposed grains':return 36100,4+(14<<8),'chips'
+ if k.startswith('R1') and 'Fallen fines' in k:return 29000,4+(18<<8),'chips'
+ if k.startswith('NK  Long seat'):return 47100,3,'seat'
  if c.startswith(('13.','14.','12.','09 ','S03   05','修   /   04','修   /   03','14R.1','P   /   06','P   /   07')):return
  if c.startswith(('05.1','05.2','05.5','P   /   05','P   /   03')):return
  if pre=='06' and ('Sedges between' in k or 'Fallen camphor' in k):return
@@ -227,18 +247,29 @@ def above(v,tr):
         if single:pieces.append(np.stack([A,I,J],1))
         else:pieces.extend([np.stack([I,B,C],1),np.stack([I,C,J],1)])
     return np.concatenate([v]+extra),np.concatenate(pieces).astype('I')
+links=json.load(open(dst/'Native/index.json'))[0]
+hallids={211,*range(216,224),*range(243,269)}
 start=time.time()
 for it,(name,(c,nt,bo,g,ma,attrs,mods,vis,hid))in enumerate(meta.items()):
  if not vis or hid:continue
  o=b.data.objects[name];seed=zlib.crc32(name.encode());box=np.array(bo)
  setting=setup(name,c,nt,box,ma[0]if ma else '',seed)
  if not setting:continue
- t,f,kind=setting;mat=np.array(o.matrix_world,dtype='f');A=mat[:3,:3];off=mat[:3,3]
+ t,f,kind=setting
+ ref=int(links[name][0][1:]) if name in links else -1
+ if ref in hallids:
+    if ref in (257,260,263,266):t=8700
+    if ref in (258,261,264,267,259,262,265,268):t=1450
+    if 245<=ref<257:t=2800
+ mat=np.array(o.matrix_world,dtype='f');A=mat[:3,:3];off=mat[:3,3]
  if abs(np.linalg.det(A))<1e-14:continue
  normal=np.linalg.inv(A);rev=np.linalg.det(A)<0
  for j,p,n,uv,vc,tri in getmesh(o,t,kind,'MASK'in mods,attrs):
     nm=ma[j] if j<len(ma) else '';tx,col,scale=style(nm)
     pos=p@A.T+off;norm=n@normal;norm/=np.maximum(.00001,np.linalg.norm(norm,axis=1,keepdims=True))
+    if kind in ('court','pavement'):
+        pos,norm,tri,source_ix=split_rims(pos,tri,rev,name==ROOM)
+        print('SURFACE',name,len(pos),len(tri),flush=True)
     if c.startswith(('04','S03','05.4','NK','14R')) and scale>0 and len(tri)<=50:
         # Flat projection per face, including the top surface of the platform.
         ixs=tri.ravel()
@@ -321,6 +352,63 @@ for it,(name,(c,nt,bo,g,ma,attrs,mods,vis,hid))in enumerate(meta.items()):
     if tx=='TP05' and c.startswith('05.'):tx='Bole~Bark';v[:,6:8]=np.c_[pos[:,0]*.8+pos[:,1]*.21,-pos[:,2]*.63-pos[:,1]*.47]
     if tx=='Pane~':f=4
     if tx=='Vine~Ivy':f=2
+    if ref in hallids:
+        # G marks the living roof, R the unwrapped Tripo shell, B independent posts, joints and shutters.
+        tx='Hall~ScanHall'
+        v.view('B')[:,32:35]=[255 if ref==211 else 0,255 if ref>=257 else 0,255 if 216<=ref<=244 else 0]
+        if ref==211 and uv is not None:v[:,6:8]=uv
+        if ref>=245 and ref not in (257,260,263,266):f=4+(25<<8)
+    if kind=='pavement':
+        if name==ROOM:
+            tx='Screed~ScanIndoor'
+            centre=(0.,5.5);span=6.40
+            # Preserve centimetre-scale depressions as data instead of tinting long polygons.
+            scar=np.clip((1.640-pos[:,2])/.016,0.,1.)
+            detail=np.stack((scar,scar*.5,np.zeros_like(scar)),1)
+        else:
+            tx='Apron~ScanApron'
+            centre=(8.75,3.94);span=9.70
+            assert len(p)==len(o.data.vertices) and len(tri)==70512
+            detail=apron_tint(o.data)[source_ix]
+        v[:,6:8]=.5+(pos[:,:2]-centre)*[1./span,-2./span]
+        C8[:,:3]=np.clip(detail*255+.5,0,255)
+    if kind=='court':
+        tx='Court~ScanCourt'
+        v[:,6:8]=.5+(pos[:,:2]-[0.,2.86])*[1./8.96,-4./8.96]
+        C8[:,:3]=[0,0,0]
+    if kind=='joint_silt':
+        tx='Fines~Slate'
+        v[:,6:8]=pos[:,:2]*2.92
+        C8[:,:3]=[255,255,255]
+    if kind=='joint_weed':
+        tx='Blade~'
+        dye=(.77+.24*np.sin(5.*pos[:,0]+7.*pos[:,1])+.135*np.cos(24.*pos[:,1]+13.*pos[:,0]))
+        C8[:,:3]=np.rint(dye[:,None]*np.array([32,36,10] if '穂' in nm else [29,51,9] if '新葉' in nm else [22,37,6])).astype('u1')
+        v[:,3:6]=np.where(v[:,5:6]<0.,-1.,1.)*v[:,3:6]+np.array([0.,0.,.63])
+        v[:,3:6]/=np.maximum(1.e-6,np.linalg.norm(v[:,3:6],axis=1,keepdims=True))
+    if kind=='joint_grit':
+        tx=''
+        C8[:,:3]=[(25,20,13),(56,48,42),(73,67,59),(51,39,14)][min(3,j)]
+    if kind=='joint_specks':
+        tx=''
+        if 'moss' in name:
+            C8[:,:3]=[28,31,9] if j else [15,20,6]
+        else:
+            C8[:,:3]=[25+8*(j%5),19+7*(j%5),15+6*(j%5)]
+    if kind=='joint_grass':
+        assert uv is not None
+        tx='Vine~Ivy'
+        v[:,6:8]=uv
+        C8[:,:3]=[83,92,40]
+    if kind=='litter':
+        assert uv is not None and vc is not None
+        tx='Drift~Ivy';v[:,6:8]=uv
+        C8[:,:3]=np.clip(vc*156+.5,1,255)
+    if kind=='seat':
+        tx='Trestle~Hutaf19'
+        assert uv is not None
+        v[:,6:8]=uv
+        C8[:,:3]=[255,255,255]
     key=(tx,f,reg)
     layers[key].append((v, (tri[:,::-1]if rev else tri)+ns[key]));ns[key]+=len(v);stats[c.split()[0]]+=len(tri);total+=len(tri)
  if it%1500==0:print('mesh',it,'time',round(time.time()-start,2),'tri',total,flush=True)

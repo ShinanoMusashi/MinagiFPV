@@ -1,0 +1,41 @@
+{
+  "filename": "Pass.mp4",
+  "digest": "2e3320e1a495bf0b4463418b06989659a1c7705674368926adc5b47aaf1c0ec0",
+  "frames": 1860,
+  "seconds": 31.0,
+  "size": [
+    1440,
+    810
+  ],
+  "rate": "60/1",
+  "darkest": 33.962,
+  "brightest": 153.478,
+  "identical_luma_thumbnails": 0,
+  "peak_luma_steps": [
+    {
+      "frame": 1385,
+      "sec": 23.083,
+      "luma_jump": 3.787
+    },
+    {
+      "frame": 1384,
+      "sec": 23.067,
+      "luma_jump": 3.4379
+    },
+    {
+      "frame": 1383,
+      "sec": 23.05,
+      "luma_jump": 2.9651
+    },
+    {
+      "frame": 1382,
+      "sec": 23.033,
+      "luma_jump": 2.7796
+    },
+    {
+      "frame": 1381,
+      "sec": 23.017,
+      "luma_jump": 2.3943
+    }
+  ]
+}

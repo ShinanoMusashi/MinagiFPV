@@ -1,0 +1,204 @@
+水凪站    FPV 02.4    /    UE 5.9
+主工程启动测试 · 摘录游戏本身写出的测试行
+
+
+--- StartSports.command    91/91 ---
+
+FIELD 118151 strips 42378 roots 289826 pinned 624 cells
+HULL 2133002 solid faces in 27461 cells
+SHADERS 47 parent materials prepared
+WORLD 512 groups 9493073 triangles 2133002 collision 65 materials built in 8.47s
+READY SPORTS spot=10 osd=1 hints=1 impacts=1
+TRIAL sports launcher actual defaults OK
+TRIAL tab opens pause in normal OK
+TRIAL menu sports, paused position OK
+TRIAL display and live FOV OK
+TRIAL audio master trim OK
+TRIAL settings persist in test slot OK
+TRIAL escape resumes with capture OK
+TRIAL L and X bindings OK
+TRIAL X leaves craft inverted OK
+TRIAL travels inverted OK
+TRIAL P begins return without snap OK
+TRIAL normal auto-upright OK
+ARC n=132 up=0.9833 frame=P=-10.500000 Y=-80.000000 R=-0.000000 pitch=0.00 yaw=0.00
+ARC n=144 up=0.6017 frame=P=-10.500000 Y=-80.000000 R=52.235315 pitch=0.00 yaw=0.00
+ARC n=156 up=-0.7104 frame=P=-10.500000 Y=-80.000000 R=136.235260 pitch=0.00 yaw=0.00
+ARC n=168 up=-0.7504 frame=P=-10.500000 Y=-80.000000 R=-139.764820 pitch=0.00 yaw=0.00
+ARC n=180 up=0.5536 frame=P=-10.500000 Y=-80.000000 R=-55.764900 pitch=0.00 yaw=0.00
+ARC n=192 up=0.9832 frame=P=-10.500000 Y=-80.000000 R=-0.098054 pitch=0.00 yaw=0.00
+ARC n=204 up=0.9835 frame=P=-10.500000 Y=-80.000000 R=0.000000 pitch=0.00 yaw=0.00
+REV crossed=1 base=P=-10.500000 Y=-80.000000 R=-0.000000 end=P=-10.500000 Y=-80.000000 R=0.000000 delta=0.0000000 slot=1 move=0 duration=1.008 max=420.0
+TRIAL Z complete 360 OK
+ARC n=216 up=0.9027 frame=P=25.495316 Y=-80.000000 R=0.000000 pitch=0.00 yaw=0.00
+ARC n=228 up=-0.1641 frame=P=80.584720 Y=100.000000 R=180.000000 pitch=0.00 yaw=0.00
+ARC n=240 up=-0.9932 frame=P=6.664782 Y=100.000000 R=180.000000 pitch=0.00 yaw=0.00
+ARC n=252 up=-0.3862 frame=P=-67.255157 Y=100.000000 R=180.000000 pitch=0.00 yaw=0.00
+ARC n=264 up=0.7778 frame=P=-38.918029 Y=-80.000000 R=0.000000 pitch=0.00 yaw=0.00
+ARC n=276 up=0.9834 frame=P=-10.500000 Y=-80.000000 R=0.000000 pitch=0.00 yaw=0.00
+REV crossed=1 base=P=-10.500000 Y=-80.000000 R=-0.000000 end=P=-10.500000 Y=-80.000000 R=0.000000 delta=0.0000000 slot=1 move=0 duration=1.146 max=420.0
+TRIAL G crosses vertical twice and recovers OK
+TRIAL Q left roll OK
+TRIAL E reverse OK
+TRIAL C level and brake OK
+TRIAL shift space punch OK
+TRIAL pole crash cuts motors OK
+TRIAL pole tumble drops and settles OK
+TRIAL R rearms OK
+TRIAL camphor contact, fall and rest OK
+TRICK tree, phase=2 material=1 speed=85.65 rolls=1.59 bounces=2 final X=1062.798 Y=-402.887 Z=166.835
+TRIAL high speed water strike OK
+TRIAL delayed automatic reset OK
+PROBE 06 post hit 1 type 2 xyz X=-2919.000 Y=-328.276 Z=440.000
+TRIAL 06 post OK
+PROBE 07 post hit 1 type 2 xyz X=-892.000 Y=-313.177 Z=440.002
+TRIAL 07 post OK
+PROBE 08 post hit 1 type 2 xyz X=1530.000 Y=-300.354 Z=440.000
+TRIAL 08 post OK
+PROBE 09 post hit 1 type 2 xyz X=2933.000 Y=-316.174 Z=440.000
+TRIAL 09 post OK
+PROBE conductor lake side hit 1 type 3 xyz X=0.000 Y=-237.999 Z=744.880
+TRIAL conductor lake side OK
+PROBE conductor grove side hit 1 type 3 xyz X=0.000 Y=-383.000 Z=759.597
+TRIAL conductor grove side OK
+PROBE camphor hit 1 type 1 xyz X=751.001 Y=-540.106 Z=374.000
+TRIAL camphor OK
+PROBE torii hit 1 type 5 xyz X=0.000 Y=2200.000 Z=305.536
+TRIAL torii OK
+TRIAL clear below conductors OK
+TRIAL launch 01 clear OK
+TRIAL launch 02 clear OK
+TRIAL launch 03 clear OK
+TRIAL launch 04 clear OK
+TRIAL launch 05 clear OK
+TRIAL launch 06 clear OK
+TRIAL launch 07 clear OK
+TRIAL launch 08 clear OK
+TRIAL launch 09 clear OK
+TRIAL launch 10 clear OK
+TRIAL launch 11 clear OK
+TRIAL launch 12 clear OK
+TRIAL launch 13 clear OK
+TRIAL slow contact slides OK
+TRIAL normal speed frontal crash OK
+TRIAL practice slider retains solid hull OK
+TRIAL frame independent full roll 30 OK
+TRIAL frame independent full roll 60 OK
+TRIAL frame independent full roll 120 OK
+TRIAL practice tab backward cycle OK
+TRIAL launch from menu OK
+TRIAL sports cruise at 115 km/h OK
+TRIAL C brakes from full speed OK
+IMPACT case=0 hz=30 material=2 phase=2 seconds=1.200 turns=1.62 pose=X=-2753.682 Y=136.044 Z=73.370
+TRIAL swept impact / settle 0 @ 30 OK
+IMPACT case=1 hz=30 material=2 phase=2 seconds=2.633 turns=1.73 pose=X=-692.413 Y=-313.488 Z=166.370
+TRIAL swept impact / settle 1 @ 30 OK
+IMPACT case=2 hz=30 material=2 phase=2 seconds=1.933 turns=2.12 pose=X=2134.450 Y=134.905 Z=73.370
+TRIAL swept impact / settle 2 @ 30 OK
+IMPACT case=3 hz=30 material=2 phase=3 seconds=1.667 turns=1.95 pose=X=3089.898 Y=296.955 Z=22.938
+TRIAL swept impact / settle 3 @ 30 OK
+IMPACT case=4 hz=30 material=3 phase=2 seconds=2.200 turns=1.92 pose=X=39.996 Y=21.314 Z=73.370
+TRIAL swept impact / settle 4 @ 30 OK
+IMPACT case=5 hz=30 material=3 phase=2 seconds=1.300 turns=1.56 pose=X=-20.529 Y=-611.716 Z=445.994
+TRIAL swept impact / settle 5 @ 30 OK
+IMPACT case=6 hz=30 material=1 phase=2 seconds=1.433 turns=1.70 pose=X=1105.600 Y=-387.775 Z=166.489
+TRIAL swept impact / settle 6 @ 30 OK
+IMPACT case=7 hz=30 material=5 phase=3 seconds=0.467 turns=0.82 pose=X=0.000 Y=2200.000 Z=22.938
+TRIAL swept impact / settle 7 @ 30 OK
+IMPACT case=0 hz=60 material=2 phase=2 seconds=1.183 turns=1.62 pose=X=-2753.717 Y=136.007 Z=73.370
+TRIAL swept impact / settle 0 @ 60 OK
+IMPACT case=1 hz=60 material=2 phase=2 seconds=2.633 turns=1.73 pose=X=-693.361 Y=-314.025 Z=166.370
+TRIAL swept impact / settle 1 @ 60 OK
+IMPACT case=2 hz=60 material=2 phase=2 seconds=2.000 turns=2.13 pose=X=2154.117 Y=126.551 Z=73.370
+TRIAL swept impact / settle 2 @ 60 OK
+IMPACT case=3 hz=60 material=2 phase=3 seconds=1.650 turns=1.95 pose=X=3089.898 Y=296.955 Z=23.000
+TRIAL swept impact / settle 3 @ 60 OK
+IMPACT case=4 hz=60 material=3 phase=2 seconds=2.183 turns=1.92 pose=X=39.996 Y=21.314 Z=73.370
+TRIAL swept impact / settle 4 @ 60 OK
+IMPACT case=5 hz=60 material=3 phase=2 seconds=1.283 turns=1.56 pose=X=-20.526 Y=-611.693 Z=445.995
+TRIAL swept impact / settle 5 @ 60 OK
+IMPACT case=6 hz=60 material=1 phase=2 seconds=1.417 turns=1.70 pose=X=1105.636 Y=-387.898 Z=166.489
+TRIAL swept impact / settle 6 @ 60 OK
+IMPACT case=7 hz=60 material=5 phase=3 seconds=0.450 turns=0.82 pose=X=0.000 Y=2200.000 Z=23.000
+TRIAL swept impact / settle 7 @ 60 OK
+IMPACT case=0 hz=120 material=2 phase=2 seconds=1.183 turns=1.62 pose=X=-2753.717 Y=136.007 Z=73.370
+TRIAL swept impact / settle 0 @ 120 OK
+IMPACT case=1 hz=120 material=2 phase=2 seconds=2.633 turns=1.73 pose=X=-693.361 Y=-314.025 Z=166.370
+TRIAL swept impact / settle 1 @ 120 OK
+IMPACT case=2 hz=120 material=2 phase=2 seconds=2.000 turns=2.13 pose=X=2154.117 Y=126.551 Z=73.370
+TRIAL swept impact / settle 2 @ 120 OK
+IMPACT case=3 hz=120 material=2 phase=3 seconds=1.650 turns=1.95 pose=X=3089.898 Y=296.955 Z=23.000
+TRIAL swept impact / settle 3 @ 120 OK
+IMPACT case=4 hz=120 material=3 phase=2 seconds=2.183 turns=1.92 pose=X=39.996 Y=21.314 Z=73.370
+TRIAL swept impact / settle 4 @ 120 OK
+IMPACT case=5 hz=120 material=3 phase=2 seconds=1.283 turns=1.56 pose=X=-20.526 Y=-611.693 Z=445.995
+TRIAL swept impact / settle 5 @ 120 OK
+IMPACT case=6 hz=120 material=1 phase=2 seconds=1.417 turns=1.70 pose=X=1105.636 Y=-387.898 Z=166.489
+TRIAL swept impact / settle 6 @ 120 OK
+IMPACT case=7 hz=120 material=5 phase=3 seconds=0.450 turns=0.82 pose=X=0.000 Y=2200.000 Z=23.000
+TRIAL swept impact / settle 7 @ 120 OK
+TRIAL high speed skim is safe with low normal speed OK
+TRIAL pointer normal segment OK
+TRIAL pointer sports segment OK
+TRIAL pointer display tab OK
+TRIAL pointer low endpoint OK
+TRIAL slider drag and release OK
+TRIAL enable hints OK
+TRIAL pointer practice tab OK
+TRIAL pointer launch OK
+TRIAL training post hit OK
+TRIAL reset mid-crash OK
+QA checks=91 failed=0 frames=1098
+
+--- Start60.command    28/28 ---
+
+FIELD 118151 strips 42378 roots 289826 pinned 624 cells
+HULL 2133002 solid faces in 27461 cells
+SHADERS 47 parent materials prepared
+WORLD 512 groups 9493073 triangles 2133002 collision 65 materials built in 8.19s
+STEREO bank 21427364 bytes 19 sources
+AUDIO started 1 volume 1.000 focus 0.000
+ROTORS bank 784824 live 1 take 0
+READY NORMAL spot=1 osd=1 hints=0 impacts=1
+AUDIO creating 2 ch @ 48000.0 Hz
+FRAME 01-West yaw 22.0 pitch -3.0 bank 0.0 pos X=-2783.000 Y=-329.000 Z=286.000 speed 0.0 hit 0
+FRAME 02-Door yaw 90.0 pitch -2.8 bank 0.0 pos X=0.000 Y=-648.000 Z=285.000 speed 0.0 hit 0
+FRAME 03-Lake yaw -80.0 pitch -4.0 bank 0.0 pos X=-700.000 Y=3400.000 Z=380.000 speed 0.0 hit 0
+FRAME 04-East yaw 155.0 pitch -3.0 bank 0.0 pos X=2776.000 Y=-304.000 Z=274.000 speed 0.0 hit 0
+FRAME 05-Overlook yaw -49.0 pitch -25.0 bank 0.0 pos X=-1780.000 Y=1810.000 Z=1330.000 speed 0.0 hit 0
+FRAME 06-Line yaw 90.0 pitch -7.8 bank 0.0 pos X=0.000 Y=540.397 Z=285.000 speed 29.8 hit 0
+FRAME 07-Gate yaw 90.0 pitch -7.8 bank 0.0 pos X=0.000 Y=1639.519 Z=285.000 speed 29.9 hit 0
+FRAME 08-Exit yaw 90.0 pitch -12.6 bank 0.0 pos X=0.000 Y=3716.976 Z=285.000 speed 73.8 hit 0
+FRAME 09-Bank yaw -122.2 pitch -7.8 bank 22.4 pos X=-806.132 Y=4229.257 Z=746.510 speed 29.5 hit 0
+TEST completed 12.90s; path 60.71m, hits 0
+KEY forward,ascend OK
+KEY back,descend OK
+KEY right,boost,bank OK
+KEY left,pitch,yaw OK
+KEY hud,link,spawn OK
+KEY motors,dive,reset OK
+KEY guide OK
+KEY platform collision OK
+KEY torii collision OK
+KEY lake floor OK
+KEY mouse yaw OK
+KEY mute,grass launch,active bend OK
+KEY volume down,unmute,stop jet OK
+KEY volume up OK
+KEY water launch,ripples,old field cleared OK
+KEY reduced collective on sink OK
+KEY powered recovery OK
+KEY motor balance OK
+KEY no high-altitude wake OK
+KEY environment bank, mute and tree OK
+KEY bed trim, music off OK
+KEY bed restore and cue trim OK
+KEY music restore and global mute OK
+KEY unmute preserves buses OK
+KEY camphor clearance OK
+KEY forest viewpoint OK
+KEY forest clearance OK
+QA checks=28 failed=0 frames=734 duration=19.49
+AUDIO generated 1866 hot 1827 playing 1 gamelevel 1.000 fader 0.018
+HABITAT birds 4 cicadas 1 music 1 nature 0.04 score 0.02
+MIXER hz 48000 channels 2 blocks 1011 audible 905 peak 0.007474 nonfinite 0

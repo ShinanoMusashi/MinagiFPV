@@ -1,0 +1,51 @@
+{
+  "batches": 512,
+  "flight": 8466505,
+  "surfaces": {
+    "Screed~ScanIndoor": 12858,
+    "Apron~ScanApron": 70512,
+    "Court~ScanCourt": 99842,
+    "Drift~Ivy": 81765,
+    "Trestle~Hutaf19": 94200,
+    "Fines~Slate": 42632
+  },
+  "ridge_joins": [
+    {
+      "section": "RidCN",
+      "edge": 0,
+      "samples": 13,
+      "error_cm": 0.0
+    },
+    {
+      "section": "RidCN",
+      "edge": 1,
+      "samples": 11,
+      "error_cm": 0.0
+    },
+    {
+      "section": "RidFN",
+      "edge": 0,
+      "samples": 29,
+      "error_cm": 0.0
+    },
+    {
+      "section": "RidFN",
+      "edge": 1,
+      "samples": 26,
+      "error_cm": 0.0
+    },
+    {
+      "section": "RidPN",
+      "edge": 0,
+      "samples": 5,
+      "error_cm": 0.0
+    },
+    {
+      "section": "RidPN",
+      "edge": 1,
+      "samples": 5,
+      "error_cm": 0.0
+    }
+  ],
+  "matched_triangles": 9493073
+}

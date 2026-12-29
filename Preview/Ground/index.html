@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>水凪駅　·　FPV 02.1 · 雨后低飞</title>
+<link rel="stylesheet" href="../lake.css">
+<style>
+.stage{aspect-ratio:16/9}.rail button img{aspect-ratio:16/9}
+#chapters{display:flex;flex-wrap:wrap;gap:9px 24px;padding:11px 0 17px;border-top:1px solid var(--line)}
+#chapters button{font-size:13px;color:var(--dim)}
+#chapters button:hover,#chapters button[aria-current=true]{color:var(--ink)}
+#chapters b{font:11px var(--code);color:#e5a888;margin-right:7px}
+@media(max-width:740px){#chapters{gap:6px 17px}#chapters button{font-size:12px}footer{flex-wrap:wrap;gap:10px}}
+#notes{border-top:1px solid var(--line)}
+#notes .meta{color:var(--dim);font-size:12px}
+.revisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 6%;padding:5px 0 22px}
+.revisions p{font-size:13px;color:#b6c3bb;line-height:1.85}
+.revisions button{display:block;white-space:normal;text-align:left;font-size:14px;font-weight:500;color:var(--ink);line-height:1.6;margin:0 0 6px}
+.revisions button:hover,.revisions button:focus-visible{color:#f4b090}
+.revisions b{font:12px var(--code);color:#e5a888;margin-right:10px}
+.excerpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 9px}
+#notes .pair{display:block;position:relative;overflow:hidden;border:0;aspect-ratio:16/9;background:var(--line);isolation:isolate}
+.pair img{position:absolute;max-width:none;display:block;height:auto}
+.pair span{position:absolute;z-index:1;top:0;left:0;padding:4px 9px;line-height:1.5;font-size:11px;color:#fff;background:#091510bc}
+.pair:is(:hover,:focus-visible){outline:1px solid #ffc6a8;outline-offset:-1px}
+#notes .source{color:var(--dim);border-top:1px solid var(--line);font-size:12px;padding:14px 0 20px;line-height:2}
+#notes a{border-bottom:1px solid #809588}
+#series{margin:0 0 14px;width:fit-content}
+#context{margin:10px 0;color:#b0bfb6;font-size:12px}
+#context a{border-bottom:1px solid var(--line)}
+#trace{margin:22px 0 4px;--old:#eca783;--new:#a6e7cd}
+#trace .legend{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums}
+#trace .legend strong{font-weight:500}
+#trace .legend .toggle button{font-size:12px;padding:4px 10px}
+#trace .old{color:var(--old)}#trace .new{color:var(--new)}
+#replay{color:var(--accent);margin-left:auto;border-bottom:1px solid var(--line);padding:3px 0}
+#replay:hover{color:var(--ink);border-color:var(--ink)}
+.graph{position:relative;margin:12px 0 0 56px;height:105px;background:#141d1a}
+.graph svg{display:block;position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.graph b{position:absolute;right:calc(100% + 10px);color:var(--dim);font:11px var(--code);white-space:nowrap;transform:translateY(50%)}
+.graph input{width:100%;height:100%;margin:0;position:absolute;inset:0;opacity:0;cursor:ew-resize}
+.graph:focus-within{outline:1px solid #cfe3d5}
+#trace .axis{margin:6px 0 6px 56px;display:grid;grid-template-columns:repeat(4, 6fr) 7fr 0;font:11px var(--code);color:var(--dim);white-space:nowrap}
+#trace .axis span{width:max-content;transform:translateX(-50%)}
+#trace .axis span:first-child{transform:none}#trace .axis span:last-child{transform:translateX(-100%)}
+#trace .desc{font-size:12px;color:var(--dim)}
+@media(max-width:740px){.revisions{grid-template-columns:1fr}#notes .meta{display:none}.opener{white-space:nowrap}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="arr" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="pop" viewBox="0 0 24 24"><path d="M12 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7M10 14 20 4m-7 0h7v7"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm9-3v20"/></symbol>
+</svg>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#ec7554" d="M2 5q17 5 36 0l-2.5 4Q20 12.2 4.5 9zM8 10l3 .3-1.5 18h-3zm24 0-3 .3 1.5 18h3zM5 15h30v2.5H5zm13.7-5h2.6v6h-2.6z"/><path fill="none" stroke="#b9cfc3" stroke-width="1.4" stroke-linecap="round" d="M3 29c6-2 7 2 15 0s11 2 19 0M10 34c7 1 11-2 20 0"/></svg>
+  <div><h1>水凪駅</h1><small>MINAGI <b>/</b> FPV 02.1</small></div>
+ </div>
+ <nav aria-label="浏览方式">
+  <button data-tab="match" aria-pressed="true">同机位对照</button>
+  <button data-tab="film" aria-pressed="false">试飞录像</button>
+  <button data-tab="flight" aria-pressed="false">图传画面</button>
+ </nav>
+ <div class="build"><a href="../index.html">返回 02　↗</a></div>
+</header>
+<main>
+ <section class="viewer" aria-label="实时画面">
+  <div id="stage" class="stage">
+    <div id="scene">
+      <img id="result" draggable="false" alt="返修版游戏窗口实拍">
+      <img id="source" draggable="false" alt="对照画面">
+      <div class="flag left" id="before"></div>
+      <div class="flag right" id="after">返修后</div>
+      <div id="seam"><span><svg class="back"><use href="#arr"/></svg><svg><use href="#arr"/></svg></span></div>
+      <input id="divider" type="range" min="0" max="1000" aria-label="拖动分界线比较画面">
+    </div>
+    <video id="video" controls playsinline preload="metadata" hidden></video>
+    <button class="expand" title="放大查看" aria-label="放大查看" id="full"><svg><use href="#zoom"/></svg></button>
+  </div>
+  <div class="toolbar">
+    <div class="toggle" id="choice">
+     <button data-mode="Old" aria-pressed="true">返修前后</button>
+     <button data-mode="Base" aria-pressed="false">Blender 对比</button>
+     <button data-mode="New" aria-pressed="false">返修后全图</button>
+    </div>
+    <span id="movieinfo" hidden>固定步长录制</span>
+    <span class="hint" id="hint">拖动画面比较</span>
+    <a id="original" target="_blank" rel="noopener">打开原图<svg><use href="#pop"/></svg></a>
+  </div>
+  <div id="chapters" hidden aria-label="跳转录像时间">
+   <button data-time="0"><b>00:00</b>候车室</button>
+   <button data-time="5.8"><b>00:06</b>穿门</button>
+   <button data-time="10"><b>00:10</b>沿站台</button>
+   <button data-time="14"><b>00:14</b>树根</button>
+   <button data-time="19.8"><b>00:20</b>掠湖</button>
+   <button data-time="23"><b>00:23</b>过鸟居</button>
+   <button data-time="28.8"><b>00:29</b>回望</button>
+  </div>
+ </section>
+ <section class="index" aria-label="镜头">
+  <div class="intro">
+   <div class="where"><span id="count"></span><div class="step">
+     <button id="prev" aria-label="上一项" title="上一项"><svg class="back"><use href="#arr"/></svg></button>
+     <button id="next" aria-label="下一项" title="下一项"><svg><use href="#arr"/></svg></button>
+   </div></div>
+   <div aria-live="polite"><h2 id="name"></h2><p id="note"></p></div>
+  </div>
+  <div class="rail" id="rail"></div>
+ </section>
+</main>
+<details id="notes">
+ <summary><strong>两轮画面对照</strong><span class="meta">两位只读评审的意见与处理</span><span class="opener">看修订记录</span><svg><use href="#arr"/></svg></summary>
+ <div class="revisions">
+  <div><button data-review="0.4"><b>00:00.4</b>落叶和椅脚　↗</button><p>两位都提到叶片显平、橙红色偏秋。保留原来卷曲的旧叶，部分换成樟树叶。补上叶下与椅脚的接触暗部，减弱水泥中间的云状污痕。</p></div>
+  <div><button data-review="6.88"><b>00:06.9</b>门外第三处折面　↗</button><p>第一轮修好了两张截图的位置。逐帧检查又发现正门外两块板的三角黑斑。重做九块铺板的边缘、砂砾和缝隙里长出的草。</p></div>
+  <div><button data-review="9.85"><b>00:09.9</b>树荫下的亮斑　↗</button><p>两份评审都觉得原来的水膜像白漆。改用地面高度和排水方向定位低洼，给湿边更暗的过渡，只让浅水中心映出一层天光。</p></div>
+  <div><button data-review="14.05"><b>00:14.1</b>花后阴影与轨顶　↗</button><p>抬起绣球后方几层灌木的暗部，让花瓣颜色随花期变化。轨顶穿插暗锈，保留零星磨亮的金属。</p></div>
+  <div><button data-review="22.6"><b>00:22.6</b>柱脚与水面　↗</button><p>两柱的浸水线、苔色随方位变化，柱脚附近有微波。保留中远处的倒影，避免整片湖面都起浪。</p></div>
+  <div><button data-review="25.75"><b>00:25.8</b>山脊接缝和回望　↗</button><p>原片在山上和倒影中都能看到白线。把两侧山体的边界接齐，另留同机位检查图。结尾改成斜向拉升，站房与鸟居错开。</p></div>
+ </div>
+ <p class="source">点击图片打开完整画面，点击时间查看终版录像。前五组是初剪与终版的同一帧位。过鸟居后航线有调整，最后一组采用相同机位的游戏截图。<a href="../../PAVING.md">对标作品、复核方式与局限</a>　·　<a href="Original.mp4">原版 UE 02 全程</a></p>
+</details>
+<details id="stats">
+ <summary><strong>飞行实测</strong><span id="framerate"></span><span class="opener">查看数据</span><svg><use href="#arr"/></svg></summary>
+ <div class="record">
+  <div id="series" class="toggle" hidden>
+   <button id="regular" aria-pressed="true">常规试飞</button>
+   <button id="paced" aria-pressed="false">60 FPS 上限</button>
+  </div>
+  <p id="method"></p>
+  <div class="scroll"><table><thead><tr><th>测试路线</th><th>版本</th><th>平均 FPS</th><th>P95 帧时</th><th>P99 帧时</th><th>最慢帧</th><th>超过 33.4 ms</th><th>数据</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="recap"></p>
+  <p id="context">另保留了双窗口贴地测试的<a href="Data/PaveBeforeA.csv">原版</a>和<a href="Data/PaveFinishA.csv">返修版</a>数据。连续五圈可分别查看<a href="Data/continuity.json">常规结果</a>、<a href="Data/continuity60.json">60 FPS 结果</a>及<a href="Data/frame_events.json">长帧记录</a>。</p>
+  <section id="trace" aria-label="贴地试飞的分段耗时" hidden>
+   <div class="legend">
+    <strong>贴地航线</strong>
+    <div id="measure" class="toggle">
+     <button data-cost="max" aria-pressed="true">最慢帧</button>
+     <button data-cost="p95" aria-pressed="false">P95 帧时</button>
+    </div>
+    <span id="traceTime"></span>
+    <span class="old" id="older"></span>
+    <span class="new" id="newer"></span>
+    <button id="replay">在图传录像中查看　↗</button>
+   </div>
+   <div class="graph">
+    <svg viewBox="0 0 310 105" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <input type="range" id="scrub" min="0" max="30" step="1" aria-label="选择贴地航线的秒数">
+   </div>
+   <div class="axis"><span>0 s</span><span>6 s</span><span>12 s</span><span>18 s</span><span>24 s</span><span>31 s</span></div>
+   <p class="desc">每段对应一秒的飞行输入，合并同版本各轮的实测数据。虚线标出 60 和 30 FPS 的单帧时长。选择最慢帧后，可跳到返修版耗时最长的那一步查看场景。录像按固定步长录制，不会重播卡顿。</p>
+  </section>
+ </div>
+</details>
+<footer><span id="caption">水凪駅　/　初夏雨后</span><a href="../../PAVING.md">审片与返修记录　↗</a><span>←　→　切换镜头</span></footer>
+<script src="pass.js"></script>
+<script src="numbers.js"></script>
+<script src="../viewer.js"></script>
+<script src="trace.js"></script>
+</body>
+</html>

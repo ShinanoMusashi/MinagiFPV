@@ -1,0 +1,36 @@
+col=lerp(base,lerp(col,floor(col*98.+.5)/98.,.22)*(1.-.348*r*r)+noise,LinkMode.x);
+col*=1.-.43*rimDrop;
+col+=sparkDrop*float3(.83,.94,1.)*(.419+.861*luma);
+[branch] if(SunUV.z>.001){
+    // Test the actual HDR sun's post-tonemapped image before any lens effect.
+    // Multiple taps soften the occlusion as it slips between wet leaves or roof tiles.
+    float2 sun=SunUV.xy;
+    float2 centre=(p-.5)*float2(aspect,1.);
+    float2 axis=(sun-.5)*float2(aspect,1.);
+    float2 dc=centre-axis;
+    float vis=0.;
+    [unroll] for(int tap=0;tap<7;tap++){
+        float phaseS=2.39996*float(tap);
+        float2 pt=sun+float2(cos(phaseS)/aspect,sin(phaseS))*.00233*sqrt(float(tap));
+        float3 s=SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(pt),14),14,true).rgb;
+        vis+=smoothstep(.832,.969,dot(s,float3(.33,.56,.11)))/7.;
+    }
+    vis*=SunUV.z;
+    float rad=max(.0001,length(dc));
+    float theta=atan2(dc.y,dc.x);
+    float rays=pow(saturate(.5+.5*cos(theta*14.+.19)),31.);
+    float small=pow(saturate(.5+.5*cos(theta*34.+.58)),12.);
+    float corona=.965*exp(-rad*20.)+.398*exp(-rad*6.1)+.058*exp(-rad*1.74);
+    corona+=.248*rays*exp(-rad*9.6)+.067*small*exp(-rad*3.6);
+    float3 glare=float3(1.,.895,.719)*corona;
+    glare+=float3(.114,.139,.164)*exp(-abs(dc.y)*241.)*exp(-abs(dc.x)*5.94);
+    [unroll] for(int i=0;i<4;i++){
+        float2 local=centre+axis*(.284+.367*i);
+        float edge=.032+.04*frac(i*.417)+.053*(i==3?1.:0.);
+        float D=max(abs(local.x),.5*abs(local.x)+.866*abs(local.y));
+        float ghost=(1.-smoothstep(.71,1.,D/edge))*.11+.305*exp(-abs(D/edge-.869)*27.);
+        glare+=ghost*(i%2==0?float3(.091,.218,.146):float3(.196,.081,.065));
+    }
+    col+=glare*vis;
+}
+return saturate(col+Frame.rgb*.000001);

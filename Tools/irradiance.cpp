@@ -106,6 +106,7 @@ Pair Visibility(RTCScene scene,Mesh& m,size_t n,int samples){
     }
     return {uint8_t(roundf(255.f*sum/samples)),uint8_t(roundf(255.f*beam/N))};
 }
+#ifndef MINAGI_CHARTS_ONLY
 int main(int argc,char**argv){
     try{
     int rays=argc>=2?max(4,atoi(argv[1])):18;
@@ -172,3 +173,4 @@ int main(int argc,char**argv){
     return 0;
     }catch(const exception& e){cerr<<e.what()<<endl;return 1;}
 }
+#endif

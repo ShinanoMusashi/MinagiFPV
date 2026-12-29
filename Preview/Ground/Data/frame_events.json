@@ -1,0 +1,330 @@
+{
+  "single": [
+    {
+      "tag": "PaveBeforeB",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 25.1405,
+      "near_60hz": 1,
+      "events": []
+    },
+    {
+      "tag": "PaveBeforeC",
+      "frames": 1860,
+      "ms_over_33_4": 1,
+      "max_ms": 63.0879,
+      "near_60hz": 1770,
+      "events": []
+    },
+    {
+      "tag": "PaveBeforeD",
+      "frames": 1860,
+      "ms_over_33_4": 1,
+      "max_ms": 60.7438,
+      "near_60hz": 1798,
+      "events": []
+    },
+    {
+      "tag": "PaveFinishB",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 14.8007,
+      "near_60hz": 0,
+      "events": []
+    },
+    {
+      "tag": "PaveFinishC",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 30.4696,
+      "near_60hz": 1751,
+      "events": []
+    },
+    {
+      "tag": "PaveFinishD",
+      "frames": 1860,
+      "ms_over_33_4": 2,
+      "max_ms": 50.8694,
+      "near_60hz": 1774,
+      "events": []
+    },
+    {
+      "tag": "LineBeforeA",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 27.6181,
+      "near_60hz": 1,
+      "events": []
+    },
+    {
+      "tag": "LineBeforeB",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 26.1471,
+      "near_60hz": 2,
+      "events": []
+    },
+    {
+      "tag": "LineBeforeC",
+      "frames": 1860,
+      "ms_over_33_4": 2,
+      "max_ms": 1016.0416,
+      "near_60hz": 1226,
+      "events": [
+        {
+          "frame": 1269,
+          "position": 1269,
+          "ms": 1016.0416,
+          "gpu_ms": 20.3657,
+          "before": {
+            "n": 60,
+            "median": 16.674,
+            "near_60hz": 54,
+            "gpu_median": 13.683
+          },
+          "after": {
+            "n": 60,
+            "median": 12.003,
+            "near_60hz": 0,
+            "gpu_median": 10.876
+          }
+        }
+      ]
+    },
+    {
+      "tag": "LineFinishA",
+      "frames": 1860,
+      "ms_over_33_4": 1,
+      "max_ms": 1011.5447,
+      "near_60hz": 856,
+      "events": [
+        {
+          "frame": 917,
+          "position": 917,
+          "ms": 1011.5447,
+          "gpu_ms": 16.0799,
+          "before": {
+            "n": 60,
+            "median": 16.682,
+            "near_60hz": 50,
+            "gpu_median": 14.096
+          },
+          "after": {
+            "n": 60,
+            "median": 11.552,
+            "near_60hz": 1,
+            "gpu_median": 10.394
+          }
+        }
+      ]
+    },
+    {
+      "tag": "LineFinishB",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 25.1178,
+      "near_60hz": 1699,
+      "events": []
+    },
+    {
+      "tag": "LineFinishC",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 26.325,
+      "near_60hz": 1753,
+      "events": []
+    },
+    {
+      "tag": "GroveBeforeA",
+      "frames": 1860,
+      "ms_over_33_4": 3,
+      "max_ms": 47.5281,
+      "near_60hz": 8,
+      "events": []
+    },
+    {
+      "tag": "GroveBeforeB",
+      "frames": 1860,
+      "ms_over_33_4": 2,
+      "max_ms": 1030.6619,
+      "near_60hz": 400,
+      "events": [
+        {
+          "frame": 406,
+          "position": 406,
+          "ms": 1030.6619,
+          "gpu_ms": 12.3086,
+          "before": {
+            "n": 60,
+            "median": 16.671,
+            "near_60hz": 60,
+            "gpu_median": 12.291
+          },
+          "after": {
+            "n": 60,
+            "median": 10.156,
+            "near_60hz": 0,
+            "gpu_median": 9.386
+          }
+        }
+      ]
+    },
+    {
+      "tag": "GroveBeforeC",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 24.4065,
+      "near_60hz": 1737,
+      "events": []
+    },
+    {
+      "tag": "GroveFinishA",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 20.8852,
+      "near_60hz": 1,
+      "events": []
+    },
+    {
+      "tag": "GroveFinishB",
+      "frames": 1860,
+      "ms_over_33_4": 1,
+      "max_ms": 1020.4905,
+      "near_60hz": 1121,
+      "events": [
+        {
+          "frame": 1200,
+          "position": 1200,
+          "ms": 1020.4905,
+          "gpu_ms": 12.0337,
+          "before": {
+            "n": 60,
+            "median": 16.663,
+            "near_60hz": 48,
+            "gpu_median": 13.284
+          },
+          "after": {
+            "n": 60,
+            "median": 12.576,
+            "near_60hz": 0,
+            "gpu_median": 11.51
+          }
+        }
+      ]
+    },
+    {
+      "tag": "GroveFinishC",
+      "frames": 1860,
+      "ms_over_33_4": 1,
+      "max_ms": 34.2425,
+      "near_60hz": 1814,
+      "events": []
+    }
+  ],
+  "concurrent": [
+    {
+      "tag": "PaveBeforeA",
+      "frames": 1860,
+      "ms_over_33_4": 9,
+      "max_ms": 57.5129,
+      "near_60hz": 317,
+      "events": []
+    },
+    {
+      "tag": "PaveFinishA",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 28.1629,
+      "near_60hz": 150,
+      "events": []
+    }
+  ],
+  "continuous": [
+    {
+      "tag": "LineLong",
+      "frames": 9300,
+      "ms_over_33_4": 8,
+      "max_ms": 1019.5505,
+      "near_60hz": 7747,
+      "events": [
+        {
+          "frame": 8304,
+          "position": 864,
+          "ms": 1019.5505,
+          "gpu_ms": 12.03,
+          "before": {
+            "n": 60,
+            "median": 16.691,
+            "near_60hz": 53,
+            "gpu_median": 14.163
+          },
+          "after": {
+            "n": 60,
+            "median": 12.293,
+            "near_60hz": 0,
+            "gpu_median": 10.889
+          }
+        }
+      ]
+    },
+    {
+      "tag": "LineSteady",
+      "frames": 9300,
+      "ms_over_33_4": 0,
+      "max_ms": 31.1388,
+      "near_60hz": 9255,
+      "events": []
+    }
+  ],
+  "paced": [
+    {
+      "tag": "PaveBeforeTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 17.3406,
+      "near_60hz": 1859,
+      "events": []
+    },
+    {
+      "tag": "PaveFinishTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 18.5918,
+      "near_60hz": 1857,
+      "events": []
+    },
+    {
+      "tag": "LineBeforeTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 22.0892,
+      "near_60hz": 1859,
+      "events": []
+    },
+    {
+      "tag": "LineFinishTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 19.3,
+      "near_60hz": 1858,
+      "events": []
+    },
+    {
+      "tag": "GroveBeforeTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 24.4614,
+      "near_60hz": 1855,
+      "events": []
+    },
+    {
+      "tag": "GroveFinishTarget",
+      "frames": 1860,
+      "ms_over_33_4": 0,
+      "max_ms": 16.7956,
+      "near_60hz": 1860,
+      "events": []
+    }
+  ],
+  "notes": "Events >= 100 ms. Medians in ms for up to 60 frames either side. near_60hz counts intervals within 0.65 ms of 1000/60. GPU samples can be delayed."
+}

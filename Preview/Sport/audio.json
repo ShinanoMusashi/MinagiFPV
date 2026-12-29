@@ -1,0 +1,19 @@
+{
+  "pcm_samples_per_channel": 1488000,
+  "raw_aac_decode_with_padding": 1488000,
+  "decoded_peak_dBFS": -11.177,
+  "impacts": {
+    "1103": {
+      "correlation": 0.992219,
+      "best_lag_samples": 0
+    },
+    "1351": {
+      "correlation": 0.986252,
+      "best_lag_samples": 0
+    },
+    "1568": {
+      "correlation": 0.996544,
+      "best_lag_samples": 0
+    }
+  }
+}

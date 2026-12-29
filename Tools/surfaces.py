@@ -10,6 +10,7 @@ def f(k,r,x=-270,y=200):
 def uvlight():return expr('TextureCoordinate',-808,1098,coordinate_index=1)
 def temper(col):
  k=mat.get_name()
+ if k=='M_Reed':k='M_Blade'
  if k in ('M_Ground','M_Bed'):return col
  if k in ('M_Spray','M_Sward','M_Blade','M_Vine','M_Twig'):
     expr0={
@@ -30,7 +31,10 @@ float through=smoothstep(.312,.765,v)*back;
 float herb=lerp(.16,.52,saturate(.67+.6*Sun-.18*amb))*low*back;
 hue*=1.+herb*float3(.74,.92,1.02);
 float drift=lerp(.644,1.12,smoothstep(.21,.723,v));
-return Base.rgb*hue*FACTOR*drift*(1.+through*1.235);
+float east=(1.-smoothstep(2.12,5.14,abs(p.x-11.34)))*smoothstep(3.15,5.9,-p.y)*(1.-smoothstep(7.,14.,-p.y))*low;
+float3 pigment=Base.rgb*hue*FACTOR*drift*(1.+through*1.235);
+float3 soft=Base.rgb*float3(.116,.153,.101)+float3(.002,.004,.001);
+return pigment+soft*east*(.62+v)*(1.-Sun*.81);
 """.replace('FACTOR',expr0),{'Base':col,'Lux':uvlight(),'Location':worldpos(),'Shade':image('Wake',-777,True)},3,-224,-245)
  coeff={
     'M_Bole':(.357,.53,.186),'M_Earth':(.23,.57,.18),
@@ -116,20 +120,40 @@ return .082+.22*pow(1.-saturate(abs(dot(Eye,Parameters.TangentToWorld[2]))),2.)+
 """,pane,1,-480,465),'OPACITY')
 finish()
 
+def rotor_bend(breeze=None):
+ inputs={'Root':expr('TextureCoordinate',-1270,1820,coordinate_index=2),
+         'Lever':expr('TextureCoordinate',-1270,1990,coordinate_index=3),
+         'Bent':expr('TextureObjectParameter',-1270,2170,parameter_name='StemField',texture=white)}
+ if breeze is not None:inputs['Wind']=breeze
+ code="""
+// All vertices of each blade fetch the same direction. The base has zero
+// lever. On a bend the tip also drops; it does not stretch horizontally.
+float3 f=Texture2DSampleLevel(Bent,BentSampler,Root.xy,0).rgb;
+float2 bend=(f.xy*255.-128.)/127.;
+float s=dot(bend,bend);
+bend*=rsqrt(max(1.,s/.8464));
+float fold=1.-sqrt(max(.06,1.-dot(bend,bend)));
+fold+=f.z*.34*(1.-fold);
+float3 deflection=float3(bend,-fold)*Lever.x;
+"""
+ code+='return deflection'+(' + Wind*(1.-.50*f.z)' if breeze is not None else '')+';'
+ return shader(code,inputs,3,-43,1670)
+
 for name,coef,glow,cut in [('Spray',(2.24,2.33,1.53),.112,.298),('Sward',(2.48,2.84,1.915),.124,.26),('Vine',(1.14,1.09,.95),.069,.34)]:
  material('M_'+name,True,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=cut)
  a=albedo();color=shader('return Leaf.rgb*Pigment.rgb*float3'+str(coef)+';',{'Leaf':a,'Pigment':rgb()})
  prop(a,'OPACITY_MASK','A');lit(color,.763,.089,glow)
  if name!='Vine':
     weight=expr('Multiply',-939,1294,const_b=1.);wire(rgb(),weight,'A','A')
-    prop(shader("""
+    wind0=shader("""
 float3 p=Point.xyz*.01;
 float pulse=sin(Seconds*1.64-p.x*.94+.42*p.y+.64*p.z);
 float detail=sin(Seconds*3.03+.5*p.x-2.4*p.y+.7*p.z);
 float breeze=sin(Seconds*.61+p.x*.19-.3*p.y);
 float amp=LEVEL*Weight*(.61+.38*breeze);
 return amp*float3(pulse+.293*detail,.42*detail-.16*pulse,-.111*abs(detail));
-""".replace('LEVEL','1.19' if name=='Sward' else '2.33'),{'Point':worldpos(),'Seconds':expr('Time',-1210,1480),'Weight':weight},3,-360,1166),'WORLD_POSITION_OFFSET')
+""".replace('LEVEL','1.19' if name=='Sward' else '2.33'),{'Point':worldpos(),'Seconds':expr('Time',-1210,1480),'Weight':weight},3,-360,1166)
+    prop(rotor_bend(wind0) if name=='Sward' else wind0,'WORLD_POSITION_OFFSET')
  upward()
  finish()
 material('M_Far',blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.29)
@@ -147,6 +171,18 @@ return lerp(growth,float3(.111,.155,.194),shade*.426);
 prop(far,'EMISSIVE_COLOR');prop(leaf,'OPACITY_MASK','A');finish()
 material('M_Blade',True)
 lit(rgb(),.708,.118,.124);upward();finish()
+material('M_Reed',True)
+reed=shader("""
+float x=Strip.x, t=Strip.y;
+float across=abs(x-.5)*2.;
+float fine=1.-smoothstep(.022,.105,across);
+float dry=smoothstep(.66,1.,t);
+float grain=.037*sin(x*58.+.7*sin(12.*t))+.043*sin(x*94.+t*2.);
+float vein=.145*fine-.236*across*across+grain;
+return Leaf.rgb*(.86+.25*sqrt(saturate(t))+vein)*lerp(float3(.89,.98,1.),float3(1.19,1.046,.79),dry);
+""",{'Leaf':rgb(),'Strip':expr('TextureCoordinate',-978,-412)},3,-690,-419)
+lit(reed,.708,.118,.107);upward()
+prop(rotor_bend(),'WORLD_POSITION_OFFSET');finish()
 material('M_Twig',True)
 lit(rgb(),.86,.13,.065);finish()
 material('M_Bole',True)
@@ -184,11 +220,52 @@ for name,src,tint,rough,spec,glow,powr in [
  ('Earth','Moss',(.80,.92,.78),.85,.13,.032,.62),
  ('Masonry','Slab',(.74,.79,.85),.74,.16,.045,.76),
  ('Sill','Patina',(1.44,1.26,1.13),.48,.29,.064,1.3),
- ('Lacquer','Planks',(.89,.73,.6),.56,.27,.05,.4)]:
+ ('Lacquer','Vermilion',(.961,.843,.69),.564,.3,.063,.49)]:
  material('M_'+name,True)
  a=albedo();r=relief(src)
  col=shader('return Base.rgb*Pigment.rgb*float3'+str(tint)+';',{'Base':a,'Pigment':rgb()})
  if name=='Oak':col=deck(col,.719)
+ if name=='Lacquer':
+    col=shader("""
+float3 p=Point.xyz*.01;
+float2 offset=float2(abs(p.x)-1.831,p.y-22.);
+float2 st=float2((p.x+.71*offset.y)*1.64,p.z*1.133);
+float t=Texture2DSample(Moss,MossSampler,st).g;
+float l=Texture2DSample(Moss,MossSampler,st*3.18).g;
+float damp=1.-smoothstep(.014,.156+.061*offset.y+.17*t,p.z);
+float high=.038+.147*t+.163*l+.219*(offset.y+.22)+.036*sin(p.x*31.);
+float zone=1.-smoothstep(high,high+.094,p.z);
+float spot=zone*smoothstep(.107,.51,t*.81+l*.49);
+float3 lichens=float3(.043,.056,.014)*(.38+2.71*l);
+float3 colour=lerp(Base.rgb,lichens,.32*spot);
+float sill=.037+.016*sin(15.*offset.x-8.*offset.y)+.024*l;
+float stain=1.-smoothstep(sill,sill+.032,p.z);
+float lifted=1.-smoothstep(.04,.38,p.z);
+// The scan also has a broad saturated green fringe in its base colour.
+// Let the surviving lichen in the separate shell define the silhouette.
+float split=.47+.46*sin(16.8*p.x+10.4*offset.y+2.2*l);
+float core=lifted*smoothstep(.681,1.29,(colour.g+.002)/(colour.r+.007));
+colour=lerp(colour,colour.g*float3(.63,.382,.203)+float3(.038,.007,.002),core*lerp(.72,1.,split));
+return colour*(1.-damp*.393)*(1.-.316*stain);
+""",{'Point':worldpos(),'Moss':image('Moss',-811,True),'Base':col},3,-569,-503)
+ if name=='Masonry':
+    # The hut plinth is a different concrete mix from outdoor retaining stones.
+    # Reuse the original plaster and patina charts, with rain darkening at floor level.
+    plinth=shader("""
+float3 p=Point.xyz*.01;
+float3 halfspan=abs(p-float3(0.,-5.50,2.017));
+float inside=step(halfspan.x,3.158)*step(halfspan.y,1.61)*step(halfspan.z,.399);
+float2 st=float2(p.x+p.y,-p.z);
+float3 render=Texture2DSample(Plaster,PlasterSampler,st*.526+float2(.319,.147)).rgb;
+float dust=Texture2DSample(Fines,FinesSampler,st*.71).r;
+float leak=Texture2DSample(Fines,FinesSampler,st*float2(1.561,.239)).r;
+float damp=1.-smoothstep(1.625,1.706+leak*1.84,p.z);
+float shade=(1.-.51*damp)*clamp(.776+3.91*dust+4.12*(leak-.062),.55,1.346);
+float3 facing=render*float3(1.068,.96,.846)*Tint.rgb*shade;
+float3 aggregate=lerp(facing,clamp(Old.rgb,.024,.215),.087);
+return lerp(Old.rgb,aggregate,inside);
+""",{'Point':worldpos(),'Plaster':image('Wall',-860,True),'Fines':image('Crack',-1460,True),'Tint':rgb(),'Old':col},3,-612,-612)
+    col=plinth
  if name=='Sill':
     col=shader("""
 float3 p=Point.xyz*.01;
@@ -198,7 +275,20 @@ float3 dirt=Texture2DSample(Muck,MuckSampler,uv*float2(1.72,.81)).rgb;
 float mark=Texture2DSample(Muck,MuckSampler,uv*float2(6.8,.32)).r;
 float wet=.69*smoothstep(.041,.22,g+mark*.37)+.31*smoothstep(.1,.23,dirt.r);
 float3 glaze=Base.rgb*float3(1.,1.02,1.067);
-return lerp(glaze,dirt*1.39,.64*wet);
+float3 washed=lerp(glaze,dirt*1.39,.64*wet);
+float3 doorBox=abs(p-float3(1.09,-4.188,2.155));
+float plate=step(doorBox.x,.506)*step(doorBox.y,.031)*step(doorBox.z,.472);
+float2 door=float2(p.x-.586,2.625-p.z);
+float seam=1.-smoothstep(.004,.076,min(min(door.x,1.008-door.x),min(door.y,.94-door.y)));
+float run=Texture2DSample(Cracks,CracksSampler,door*float2(4.61,.313)+.037).r;
+float bleeding=1.-smoothstep(.011,.124,length((door-float2(.803,.83))*float2(.79,1.)));
+float bottom=1.-smoothstep(1.682,1.798,p.z);
+float scar=bleeding*(.54+6.8*mark)+seam*.61+bottom*.424;
+float chipped=smoothstep(.45,.99,scar+(g-.063)*6.45+6.47*(run-.061));
+float rain=.098+smoothstep(.053,.112,run)*.293+seam*.167;
+float3 milk=washed*float3(.974,1.012,1.147)*(1.11-rain);
+float3 rust=lerp(milk,dirt*float3(1.73,1.18,.74),chipped);
+return lerp(washed,rust,plate);
 """,{'Base':col,'Point':worldpos(),'Cracks':image('Crack',-1350,True),'Muck':image('Rust',-1570,True)},3,-510,-312)
  lit(col,shader('return clamp((R.b-.5)*.53+'+str(rough)+',.24,.94);',{'R':r},1,-460,360),spec,glow)
  slope(r,powr);finish()
@@ -256,11 +346,19 @@ material('M_Ajisai',True)
 a=albedo()
 flower=shader("""
 float blue=smoothstep(.006,.088,Bloom.b-max(Bloom.r,Bloom.g)*.92);
-float3 floret=Bloom.rgb*float3(.61,.685,.626)+float3(.029,.062,.086)+Bloom.b*.049;
+float3 p=Point.xyz*.01;
+float age=.5+.29*sin(dot(p,float3(4.07,1.39,3.12)))+.21*sin(dot(p,float3(1.79,5.34,-3.09)));
+float3 floret=Bloom.rgb*float3(.618,.651,.553)+float3(.034,.051,.065)+Bloom.b*.052;
+floret=lerp(floret,dot(floret,float3(.243,.623,.134))*float3(1.28,1.13,.998),age*.318);
 float3 leaf=Bloom.rgb*float3(.456,.57,.334)+float3(.002,.006,.003);
-return lerp(leaf,floret,blue)*Hue.rgb;
-""",{'Bloom':a,'Hue':rgb()})
-lit(flower,.62,.189,.087);finish()
+float mesh=saturate((Calyx.r-.048)*1.42);
+float key=.117+1.225*mesh*sqrt(mesh);
+float3 shade=lerp(float3(.692,.814,.867),float3(1.017,1.089,.962),mesh);
+return lerp(leaf*1.24,floret,blue)*Hue.rgb*shade*key;
+""",{'Bloom':a,'Hue':rgb(),'Calyx':relief('Calyx',-650),'Point':worldpos()})
+petals=relief('Ajisai')
+lit(flower,shader("return .34+.392*R.b;",{'R':petals},1,-447,361),.27,.078)
+slope(petals,.828);finish()
 
 for typ in ('Stone','Crag','Reef'):
  material('M_'+typ,True)
@@ -290,10 +388,10 @@ return outc*(1.-.405*wet)*(1.0+.195*saturate(w.z));
 """.replace('FREQUENCY','1.24' if typ=='Stone' else '.83').replace('BASE','tint=lerp(Shore.rgb*float3(1.23,1.18,1.04),tint,.29);' if typ=='Reef' else '').replace('AMOUNT','.43' if typ=='Reef' else '.94' if typ=='Crag' else '.79')
  col=shader(source,inputs)
  if typ=='Crag':col=pathstone(col)
- normalmap=relief('Andesite' if typ!='Crag' else 'Schist')
- rough=shader('return clamp(.42+N.b*.57-.27*saturate((24.-Point.z)*.039),.21,.92);',{'N':normalmap,'Point':inputs['Point']},1,-422,341)
+ normalmap=relief({'Reef':'Reef','Stone':'Andesite','Crag':'Schist'}[typ])
+ rough=shader('return clamp(.402+N.b*.583-.325*saturate((24.-Point.z)*.039),.21,.92);',{'N':normalmap,'Point':inputs['Point']},1,-422,341)
  lit(col,rough,.239,.186 if typ=='Crag' else .026)
- slope(normalmap,.48 if typ=='Reef' else .83 if typ=='Stone' else .76)
+ slope(normalmap,.544 if typ=='Reef' else .83 if typ=='Stone' else .76)
  if typ!='Crag':below_water()
  finish()
 # The sand field is projected in metres onto both the original shelf and its separate cobbles.
@@ -310,7 +408,7 @@ float3 wave=Texture2DSample(Wake,WakeSampler,p.xy*.143+float2(-.018,.006)*Second
 float2 probe=p.xy+wave.rg*saturate(-p.z*4.)*.041;
 float3 scan=Texture2DSampleBias(Sand,SandSampler,float2(probe.x/84.+.5,(probe.y-1.5)/10.5),-.61).rgb;
 float lay=(1.-smoothstep(38.9,41.4,abs(p.x)))*smoothstep(1.51,2.33,p.y)*(1.-smoothstep(10.2,11.93,p.y));
-float energy=.773+.248*saturate(slate.g*4.3)+.182*wave.b;
+float energy=1.01+.312*saturate(slate.g*4.3)+.20*wave.b;
 float3 depth=lerp(float3(.29,.56,.53),float3(1.008,1.,.984),saturate(1.45+.77*p.z));
 """
  if typ=='Shale':
@@ -321,14 +419,14 @@ float wet=smoothstep(-.24,.42,p.z);
 float3 bank=(Stone.rgb*.19+slate*.74)*Hue.rgb*float3(.94,1.03,1.19);
 float3 land=lerp(bank*.71,moss*float3(.48,.47,.27),wet*smoothstep(.069,.251,moss.g)*.89);
 float sea=smoothstep(3.71,7.61,p.y);
-float3 bottom=scan*energy*lerp(float3(.655,.744,.812),float3(.351,.573,.698),sea)*depth;
+float3 bottom=scan*energy*lerp(float3(.763,.803,.905),float3(.368,.606,.761),sea)*depth;
 bottom+=sea*float3(.001,.008,.012);
 return lerp(land,bottom,lay*(1.-smoothstep(-.061,.007,p.z)));
 """
  else:
     tech+="""
 float3 rock=slate*float3(.73,.694,.661)+Hue.rgb*.077;
-float3 bottom=(scan*.764+slate*.119)*energy*depth*lerp(float3(.657,.743,.866),float3(.419,.636,.686),smoothstep(3.21,6.66,p.y));
+float3 bottom=(scan*.764+slate*.119)*energy*depth*lerp(float3(.743,.764,.952),float3(.419,.636,.686),smoothstep(3.21,6.66,p.y));
 return lerp(rock,bottom,lay);
 """
  col=shader(tech,inputs)
@@ -362,13 +460,20 @@ return lerp(paint,rust*1.31,saturate(stain*3.3+rust.r*1.13));
 lit(c,.625,.33,.042);slope(relief('Patina'),.67);finish()
 material('M_Track',True)
 a=albedo();vc=rgb()
+rail=shader("""
+float3 p=Point.xyz*.01;
+float2 band=float2(p.x*.255,(p.y+1.73*p.z)*2.146);
+float film=Texture2DSample(Oxide,OxideSampler,band).r;
+float tone=.5+.25*sin(p.x*1.28+p.y*12.3)+.25*cos(p.x*3.6-p.y*6.28);
+float patch=smoothstep(.25,.826,tone*.73+film*1.02);
+return smoothstep(.41,.605,Hue.r)*(.963-patch*.471);
+""",{'Hue':vc,'Point':worldpos(),'Oxide':image('Rust',-540,True)},1,-830,165)
 c=shader("""
-float polish=smoothstep(.41,.605,Hue.r);
 float3 base=Hue.rgb*(Rust.rgb*2.72+float3(.068,.055,.043));
-float3 clean=float3(.112,.154,.193)*(.625+3.09*Rust.r);
-return lerp(base,clean,polish);
-""",{'Hue':vc,'Rust':a})
-lit(c,shader('return lerp(.646,.243,smoothstep(.41,.605,Hue.r));',{'Hue':vc},1,-420,235),.39,.028)
+float3 clean=float3(.132,.146,.153)*(.622+2.86*Rust.r);
+return lerp(base,clean,Polish);
+""",{'Hue':vc,'Rust':a,'Polish':rail})
+lit(c,shader('return lerp(.651,.284,Polish);',{'Polish':rail},1,-420,235),.365,.028)
 f('METALLIC',.371,-318,682);slope(relief('Patina'),.59);finish()
 
 material('M_Gravel',True)
@@ -421,3 +526,80 @@ return lerp(shade,float3(.111,.155,.194),d*.413);
 """,{'Point':worldpos(),'Cam':expr('CameraPositionWS',-1250,714),'Hue':rgb(),'Needles':image('Moss',-501,True)})
 prop(col,'EMISSIVE_COLOR')
 finish()
+# Leaf coordinates from the original woodland bushes, kept independent of the camera.
+material('M_Fern',True)
+leaf_uv=expr('TextureCoordinate',-1160,-930,coordinate_index=0)
+leaf_lux=uvlight()
+parts={'LeafUV':leaf_uv,'Light':leaf_lux,'Pigment':rgb(),'Position':worldpos(),'Shade':image('Wake',-870,True)}
+plant=shader("""
+float3 p=Position.xyz*.01;
+float f=Texture2DSample(Shade,ShadeSampler,p.xy*.15+float2(p.z*.13,-p.z*.096)).b;
+float s=saturate(Light.r), sun=saturate(Light.g);
+float y=LeafUV.y;
+float x=LeafUV.x-.5;
+float vein=abs(x);
+float width=.081*max(.19,1.-y);
+float centre=1.-smoothstep(.002,width+.002,vein);
+float arc=frac(6.67*y-2.06*vein+sin(y*12.33)*.091);
+float rib=(1.-smoothstep(.016,.083,abs(arc-.5)))*(1.-smoothstep(.26,.49,vein));
+float edge=1.-smoothstep(.010,.12,abs(.50-vein));
+float through=smoothstep(.251,.673,Texture2DSample(Shade,ShadeSampler,p.xy*.29+float2(.064,-.17)*p.z).b);
+float dew=(.46+.93*smoothstep(.25,.71,f)+.24*sun)*(.83+.57*through);
+float3 old=Pigment.rgb*float3(.97,.991,.642);
+float3 young=Pigment.rgb*float3(1.241,1.117,.692);
+float3 body=lerp(old,young,clamp(y*.72+f*.47-.17,.0,1.));
+float3 tint=lerp(float3(.86,.89,.68),float3(1.12,1.05,.8),f);
+return body*tint*dew*(.241+.847*sqrt(s)+.37*sun)*(.81+.21*y+.29*centre+.099*rib+.052*edge);
+""",parts,3,-414,-231)
+prop(plant,'BASE_COLOR')
+f('SPECULAR',.38)
+f('ROUGHNESS',.432,y=310)
+upward()
+shine=shader("""
+float3 n=normalize(Parameters.TangentToWorld[2]);
+float3 p=Point.xyz*.01;
+float s=saturate(Light.r);
+float v=saturate(Light.g);
+float a=abs(dot(n,Eye.xyz));
+float sky=saturate(reflect(-Eye.xyz,n).z);
+float scatter=pow(sky,12.)*.097+pow(1.-a,4.)*.011;
+float fold=sin(p.x*7.4+p.y*6.9+p.z*11.26);
+float sheen=scatter*(.075+1.23*s+.69*v)*(.81+fold*.22);
+float facing=saturate(dot(n,float3(.42,-.23,.876)));
+float3 back=Base.rgb*(.081+facing*.219+v*.21)*float3(1.06,1.03,.77);
+float shoulder=(1.-smoothstep(2.09,5.13,abs(p.x-11.38)))*smoothstep(4.41,6.03,-p.y)*(1.-smoothstep(7.2,13.3,-p.y));
+float opensky=shoulder*(1.-smoothstep(4.56,8.15,p.z))*(1.-v)*(.35+.49*facing+.18*fold);
+return back+float3(.804,.887,.868)*sheen+opensky*(.41*Base.rgb+float3(.0032,.0058,.0019));
+""",{'Point':worldpos(),'Light':leaf_lux,'Base':plant,'Eye':expr('CameraVectorWS',-1304,412)},3,-364,490)
+prop(shine,'EMISSIVE_COLOR')
+finish()
+# The hall's rain-stained walls and roof have different texel charts. UVs are in
+# building space. The drone can move independently, including behind the eaves.
+material('M_Hall',True)
+sides=expr('TextureObjectParameter',-1170,-180,parameter_name='Albedo',texture=white)
+ch=shader("""
+float3 p=Point.xyz*float3(.01,-.01,.01)-float3(-8.11,29.,10.25);
+float3 n=normalize(Parameters.TangentToWorld[2].xyz);
+float lateral=step(abs(p.y)*1.067,abs(p.x));
+float east=step(0.,p.x), rear=step(0.,p.y);
+float xo=lerp(p.x*(1.-2.*rear),p.y*(2.*east-1.),lateral);
+float2 tile=float2(lateral,lerp(rear,1.-east,lateral));
+float2 uv=(tile+.5+clamp(float2(xo,-p.z)/8.64,-.492,.492))*.5;
+float2 plan=.5+clamp(float2(p.x,-p.y)/8.64,-.493,.493);
+float3 facade=Texture2DSample(Walls,WallsSampler,uv).rgb;
+float3 roof=Texture2DSample(Top,TopSampler,plan).rgb;
+float topface=max(Tint.g,smoothstep(.287,.56,p.z)*smoothstep(.44,.72,n.z));
+float3 scan=lerp(facade,roof,topface);
+float3 wet=Base.rgb*float3(.36,.35,.27);
+float underside=Tint.r*(1.-smoothstep(-.72,-.27,n.z))*smoothstep(-.03,.41,p.z);
+float3 light=lerp(scan,wet,clamp(underside*.41+Tint.r*.035,0.,.52));
+return light*float3(1.032,1.,.976)*lerp(1.,.849,topface);
+""",{'Walls':sides,'Top':image('ScanGable',-593,True),'Base':image('TP11',-944),'Point':worldpos(),'Tint':rgb()})
+direct=expr('Multiply',-190,-44,const_b=.256);wire(ch,direct,'A')
+prop(direct,'BASE_COLOR')
+bounce=expr('Multiply',-264,382,const_b=.968);wire(ch,bounce,'A');prop(bounce,'EMISSIVE_COLOR')
+f('SPECULAR',.146,y=247);f('ROUGHNESS',.82,y=140)
+slope(relief('Planks'),.264);finish()
+# Shared node constructors above also serve the two photographic ground sections.
+paving_source=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools'/'paving_materials.py'
+exec(compile(paving_source.read_text(),paving_source.name,'exec'),globals())

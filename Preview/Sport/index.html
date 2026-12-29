@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>水凪站 · 特技试飞 / FPV 02.4</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header>
+  <svg class="brand" viewBox="0 0 50 46" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+    <path d="M4 6 Q25 12 46 6 M8 11 H42 M9 18 H41 M16 11 L14 31 M34 11 L36 31 M25 11 V18" stroke-width="2.6"/>
+    <path d="M4 34 Q9 32 16 34 T29 34 T42 34 M11 40 Q17 38 23 40 T37 40" stroke-width="1.5"/>
+  </svg>
+  <div class="wordmark"><h1>水凪站</h1><small>MINAGI / FPV 02.4</small></div>
+  <div class="title">特技试飞 <span>UNREAL ENGINE　5.9</span></div>
+  <nav>
+    <button id="guide">操作指南</button><a href="Flight.mp4" download>保存录像 <svg viewBox="0 0 18 18" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.55" aria-hidden="true"><path d="M9 1v10m-4-4 4 4 4-4M3 12v3h12v-3"/></svg></a>
+  </nav>
+</header>
+<main>
+  <div class="stage">
+    <div class="screen">
+      <video id="film" controls playsinline preload="metadata" poster="Lake.jpg" src="Flight.mp4" aria-label="水凪站运动模式、特技与坠落试飞录像">请<a href="Flight.mp4">打开录像</a></video>
+      <button class="play" id="start" aria-label="播放试飞录像"><svg viewBox="0 0 32 32" fill="currentColor" width="31" height="31"><path d="M10 5L27 16L10 27Z"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <span class="tcode" id="time">00:00.00</span>
+      <button id="prior" title="上一帧（左方向键）" aria-label="上一帧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2v14H5zm14 0L8 12l11 7z"/></svg></button>
+      <button id="next" title="下一帧（右方向键）" aria-label="下一帧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button>
+      <div class="spacer"></div>
+      <div class="rates" role="group" aria-label="播放速度">
+        <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button>
+      </div>
+      <button id="loop" aria-pressed="false" title="循环当前片段">
+        <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true"><path d="M3 11V9q0-4 4-4h12m-4-4 4 4-4 4m6 4v2q0 4-4 4H5m4-4-4 4 4 4"/></svg>
+        <span>循环片段</span>
+      </button>
+    </div>
+  </div>
+  <aside>
+    <div class="side-head"><h2>试飞片段</h2><span>31 s　 /　60 FPS</span></div>
+    <div id="chapters" aria-label="试飞片段"></div>
+  </aside>
+  <section class="metrics">
+    <div class="readings">
+      <div><span class="dot amber"></span>速度 <strong id="speed"></strong><small>km/h</small></div>
+      <div><span class="dot green"></span>高度 <strong id="alt"></strong><small>m</small></div>
+      <div>滚转 <strong id="roll"></strong><small>°</small></div>
+      <div>电流 <strong id="amps"></strong><small>A</small></div>
+      <output id="state"></output>
+    </div>
+    <div id="track">
+      <svg id="plot" viewBox="0 0 1860 105" preserveAspectRatio="none" aria-label="速度与湖面以上高度曲线"></svg>
+      <div id="indicator"></div>
+      <input id="position" type="range" min="0" max="1859" value="0" step="1" aria-label="按帧定位">
+    </div>
+    <div class="hits"><span>定位撞击帧</span><div id="impacts"></div><a href="flight.csv" download>下载飞行数据</a></div>
+  </section>
+</main>
+<footer><span>UE 游戏内录制　·　按键提示可在「画面」中开关　·　速度曲线含垂直分量</span>
+  <div><a href="RotorCredits.txt">电机录音</a><a href="FieldCredits.txt">环境与配乐</a></div>
+</footer>
+<dialog id="manual">
+  <div class="dialogTop"><h2>飞行设置</h2><button aria-label="关闭" id="close">×</button></div>
+  <img src="Sports.png" alt="游戏菜单，选择 Sports 模式">
+  <p><kbd>Tab</kbd> 暂停与设置　 <kbd>P</kbd> 切换模式　 <kbd>L</kbd> 湖上练习　 <kbd>R</kbd> 复飞</p>
+  <p><kbd>WASD</kbd> 移动　 鼠标转向抬头　 <kbd>Space / Ctrl</kbd> 升降　 <kbd>Shift</kbd> 加速</p>
+  <div class="resources"><a href="Normal.png" target="_blank">常规飞行</a><a href="Launch.png" target="_blank">练习起点</a><a href="Hints.png" target="_blank">画面</a><a href="Sound.png" target="_blank">声音</a></div>
+</dialog>
+<script src="samples.js"></script>
+<script src="review.js"></script>
+</body></html>

@@ -13,6 +13,21 @@ for j in (79,80,81,82,83,84,97,98,99,100,108,109,406,407,408,409,414,415,416,417
  if j<=84:col*=np.array([.64,.58,.52])
  if j in (406,407,408,409):col*=.66
  col*=rng.uniform(.91,1.075,(len(col),1))
+ if j==409:
+    # The two authored strips have downward winding. Baking their normals
+    # against the slab turned every fracture into an opaque black stroke.
+    # Keep the path but distinguish the damp shoulder from the hairline.
+    t=t[:,::-1].copy()
+    n=-n
+    assert n[:,2].min()>.88 and len(P)%2==0
+    pairs=P.reshape(-1,2,3)
+    mean=pairs.mean(1,keepdims=True)
+    outer=np.empty(len(P),bool)
+    outer[t.ravel()]=np.repeat(q['mm']==0,3)
+    w=np.where(outer[::2],.78,.64)
+    pairs[:,:,:2]=mean[:,:,:2]+(pairs[:,:,:2]-mean[:,:,:2])*w[:,None,None]
+    level=.83+.21*np.sin(P[:,0]*34.+P[:,1]*21.)+.18*np.cos(P[:,1]*78.)
+    col+=np.where(outer[:,None],[.043,.044,.041],[.010,.009,.008])*level[:,None]
  target=densities.get(j,len(t))
  if j in (99,108):
     if j==99:t=t[::4]
@@ -35,5 +50,8 @@ for j in (79,80,81,82,83,84,97,98,99,100,108,109,406,407,408,409,414,415,416,417
  v=boxv(pos,N,col[ix],.83)
  if key=='Straw~':v[:,6:8]=np.c_[pos[:,0]*.38+pos[:,1]*.54,pos[:,2]*1.04]
  flags=2 if j in (80,82,417,79) else 4+(32<<8 if j in (406,407,409)else 22<<8)
- scene.add(key,flags,0,v,mirror(t,M))
+ # Support already owns 406 (moss), 407 (entire pioneer leaf clusters) and
+ # 408 (stones). Don't draw the simplified copies on the same planes.
+ # Do the seeded calculations above so the other materials keep their tint.
+ if j not in (406,407,408):scene.add(key,flags,0,v,mirror(t,M))
 scene.save(bake/'Foot.bin','foot.json')

@@ -1,0 +1,70 @@
+// Draw the actual mesh breaks. World normals and depths, never fed final colour
+// edges, drive the ink. The opposite sample pairs reject sloping surfacePigment surfaces.
+float2 p=GetViewportUV(Parameters);
+float2 px=float2(1./1920.,1./1080.);
+float3 albedo=SceneTextureLookup(ViewportUVToSceneTextureUV(p,14),14,false).rgb;
+if(Nib>1.5){
+    float3 base=SceneTextureLookup(ViewportUVToSceneTextureUV(p,5),5,false).rgb;
+    float3 surfacePigment=pow(max(.0001,base),.454545);
+    float readable=step(.002,dot(surfacePigment,surfacePigment));
+    return lerp(albedo,saturate(surfacePigment*.97+.015),readable);
+}
+float value=dot(albedo,float3(.2126,.7152,.0722));
+float z=SceneTextureLookup(ViewportUVToSceneTextureUV(p,1),1,false).r;
+z=min(z,40000.);
+float3 n=SceneTextureLookup(ViewportUVToSceneTextureUV(p,8),8,false).xyz;
+float contour=0.,crease=0.,den=0.,occlusion=0.;
+float2 dir=float2(1,0);
+[unroll]for(int i=0;i<4;++i){
+    float2 v=px*dir*.81;
+    float2 uv1=saturate(p-v),uv2=saturate(p+v);
+    float z1=min(4.e4,SceneTextureLookup(ViewportUVToSceneTextureUV(uv1,1),1,false).r);
+    float z2=min(4.e4,SceneTextureLookup(ViewportUVToSceneTextureUV(uv2,1),1,false).r);
+    float3 n1=SceneTextureLookup(ViewportUVToSceneTextureUV(uv1,8),8,false).xyz;
+    float3 n2=SceneTextureLookup(ViewportUVToSceneTextureUV(uv2,8),8,false).xyz;
+    float2 gap=(float2(z1,z2)-z)/max(1.,z);
+    float bend=abs(gap.x+gap.y);
+    float diff=max(dot(n-n1,n-n1),dot(n-n2,n-n2));
+    float edgeDetected=smoothstep(.0014,.012,bend);
+    float fold=smoothstep(.023,.51,diff);
+    contour=max(contour,edgeDetected);
+    crease=max(crease,fold);
+    den+=max(edgeDetected,fold*.64);
+    dir=float2(dir.x-dir.y,dir.x+dir.y)*.70710678;
+}
+// Geometry contact tone. Short and long chords measure how much the recess
+// is sheltered from both sides. Do not shadow a facade with the background.
+dir=float2(.993956,.109778);
+[unroll]for(int k=0;k<10;k++){
+    float radius=3.+(k%3)*5.7;
+    float2 h=px*dir*radius;
+    float a=SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(p-h),1),1,false).r;
+    float b=SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(p+h),1),1,false).r;
+    float2 delta=(z-float2(a,b))/max(1.,z);
+    float2 gate=1-smoothstep(.011*radius,.027*radius,abs(delta));
+    float bend=max(0.,delta.x*gate.x+delta.y*gate.y);
+    occlusion+=smoothstep(.00014*radius,.0018*radius,bend);
+    dir=float2(dir.x*.362358-dir.y*.932039,dir.x*.932039+dir.y*.362358);
+}
+occlusion*=.1;
+float density=den*.25;
+float nearWeight=1.-smoothstep(760.,2360.,z);
+float3 pigment=SceneTextureLookup(ViewportUVToSceneTextureUV(p,5),5,false).rgb;
+float leaf=smoothstep(.001,.018,pigment.g-pigment.r);
+float3 axis=normalize(float3(-.5,.64,.65));
+float bevel=clamp(dot(n,axis)-.2,-1.,1.);
+float press=max(contour,.77*crease)*(.60+.4*density);
+float model=saturate(.727+(value-.702)*1.46+bevel*(.069-.017*leaf)-(.312-.074*leaf)*occlusion-.047*press);
+model=clamp(model,.128,.989);
+float3 plaster=lerp(float3(.07,.129,.183),float3(1.00,.987,.94),model);
+if(Nib<.5)return plaster;
+float ink=press*(.33+.645*nearWeight)*(1.-.23*leaf);
+float2 pt=p*float2(1920.,1080.);
+float shade=saturate(occlusion*1.03+.25*(1.-model));
+float2 ribbons=abs(frac(float2(pt.x-pt.y*.78,pt.x+pt.y*.82)/float2(5.25,6.7)+.5)-.5);
+float hatch=(1.-smoothstep(.017,.167,ribbons.x))*smoothstep(.22,.72,shade);
+hatch+=(1.-smoothstep(.017,.154,ribbons.y))*smoothstep(.46,.95,shade);
+float paperTint=.006*sin(pt.y*.034+pt.x*.03);
+float3 sheet=float3(.966,.954,.913)+paperTint;
+float weight=saturate(ink+.085*(1.-model)+hatch*.26+occlusion*.10);
+return lerp(sheet,float3(.053,.152,.184),weight);

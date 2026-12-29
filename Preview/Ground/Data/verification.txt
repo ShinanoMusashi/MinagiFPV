@@ -1,0 +1,25 @@
+[2026.12.28-21.37.50:492][  0]LogTemp: Display: MINAGI HULL 2013184 solid faces in 27101 cells
+[2026.12.28-21.37.58:138][  0]LogTemp: Display: MINAGI SHADERS 46 parent materials prepared
+[2026.12.28-21.37.58:138][  0]LogTemp: Display: MINAGI WORLD 512 groups 9493073 triangles 2146609 collision 64 materials built in 8.39s
+[2026.12.28-21.38.02:221][ 93]LogTemp: Display: MINAGI FRAME 01-West yaw 22.0 pitch -3.0 bank 0.0 pos X=-2783.000 Y=-329.000 Z=286.000 speed 0.0 hit 0
+[2026.12.28-21.38.04:447][161]LogTemp: Display: MINAGI FRAME 02-Door yaw 90.0 pitch -2.8 bank 0.0 pos X=0.000 Y=-648.000 Z=285.000 speed 0.0 hit 0
+[2026.12.28-21.38.05:677][224]LogTemp: Display: MINAGI FRAME 03-Lake yaw -80.0 pitch -4.0 bank 0.0 pos X=-700.000 Y=3400.000 Z=380.000 speed 0.0 hit 0
+[2026.12.28-21.38.06:836][273]LogTemp: Display: MINAGI FRAME 04-East yaw 155.0 pitch -3.0 bank 0.0 pos X=2776.000 Y=-304.000 Z=274.000 speed 0.0 hit 0
+[2026.12.28-21.38.08:025][326]LogTemp: Display: MINAGI FRAME 05-Overlook yaw -49.0 pitch -25.0 bank 0.0 pos X=-1780.000 Y=1810.000 Z=1330.000 speed 0.0 hit 0
+[2026.12.28-21.38.10:136][480]LogTemp: Display: MINAGI FRAME 06-Line yaw 90.0 pitch -7.8 bank 0.0 pos X=0.000 Y=528.767 Z=285.000 speed 29.8 hit 0
+[2026.12.28-21.38.11:601][616]LogTemp: Display: MINAGI FRAME 07-Gate yaw 90.0 pitch -7.8 bank 0.0 pos X=0.000 Y=1635.092 Z=285.000 speed 29.9 hit 0
+[2026.12.28-21.38.12:907][740]LogTemp: Display: MINAGI FRAME 08-Exit yaw 90.0 pitch -12.6 bank 0.0 pos X=0.000 Y=3718.114 Z=285.000 speed 73.8 hit 0
+[2026.12.28-21.38.14:586][885]LogTemp: Display: MINAGI FRAME 09-Bank yaw -121.2 pitch -7.8 bank 22.3 pos X=-807.793 Y=4220.152 Z=749.445 speed 29.5 hit 0
+[2026.12.28-21.38.15:469][925]LogTemp: Display: MINAGI TEST completed 12.91s; path 60.67m, hits 0
+[2026.12.28-21.38.15:653][935]LogTemp: Display: MINAGI KEY forward,ascend OK
+[2026.12.28-21.38.15:749][940]LogTemp: Display: MINAGI KEY back,descend OK
+[2026.12.28-21.38.15:845][945]LogTemp: Display: MINAGI KEY right,boost,bank OK
+[2026.12.28-21.38.15:940][950]LogTemp: Display: MINAGI KEY left,pitch,yaw OK
+[2026.12.28-21.38.16:023][955]LogTemp: Display: MINAGI KEY hud,link,spawn OK
+[2026.12.28-21.38.16:086][960]LogTemp: Display: MINAGI KEY motors,dive,reset OK
+[2026.12.28-21.38.16:463][975]LogTemp: Display: MINAGI KEY guide OK
+[2026.12.28-21.38.16:710][980]LogTemp: Display: MINAGI KEY platform collision OK
+[2026.12.28-21.38.16:710][980]LogTemp: Display: MINAGI KEY torii collision OK
+[2026.12.28-21.38.16:795][985]LogTemp: Display: MINAGI KEY lake floor OK
+[2026.12.28-21.38.16:875][990]LogTemp: Display: MINAGI KEY mouse yaw OK
+[2026.12.28-21.38.16:876][990]LogTemp: Display: MINAGI QA checks=12 failed=0 frames=925 duration=16.65

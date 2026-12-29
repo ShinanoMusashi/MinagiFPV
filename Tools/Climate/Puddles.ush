@@ -1,0 +1,13 @@
+float2 p=Point.xy*.01;
+_RINGS_
+float2 w=Texture2DSample(NoisePlate,NoisePlateSampler,p*1.129+Seconds*float2(-.04,.006)).rg-.5;
+float3 n=normalize(float3(w*.042+splash*.193,1.));
+float3 bounce=reflect(-Eye.xyz,n);
+float2 st=.5+float2(dot(bounce,Across),dot(bounce,Down))/max(.21,dot(bounce,Forward));
+float3 spec=Texture2DSampleLevel(MirrorLake,MirrorLakeSampler,clamp(st,.001,.999),0.).rgb;
+float shade=.814-.453*Hour.x-.592*Hour.y;
+float3 sky=float3(.111,.157,.214)*shade;
+float3 puddle=min(spec,1.65)*.826+sky*.13;
+float fresnel=.116+.686*pow(1.-saturate(dot(Eye.xyz,n)),3.1);
+float sharp=Mask.z;
+return Out*(1.-sharp*.574)+sharp*(fresnel*puddle+fleck*float3(.109,.172,.231)*shade);

@@ -1,0 +1,28 @@
+Minagi FPV 02.2  /  UE 5.9  /  Start60.command -MinagiCheck -MinagiAirCheck -MinagiMeter -RotorGain=0.17
+
+FIELD 118151 strips 42378 roots 289826 pinned 624 cells
+AUDIO started 1 volume 1.000 focus 0.000
+ROTORS bank 784824 live 1 take 0
+AUDIO creating 2 ch @ 48000.0 Hz
+KEY forward,ascend OK
+KEY back,descend OK
+KEY right,boost,bank OK
+KEY left,pitch,yaw OK
+KEY hud,link,spawn OK
+KEY motors,dive,reset OK
+KEY guide OK
+KEY platform collision OK
+KEY torii collision OK
+KEY lake floor OK
+KEY mouse yaw OK
+KEY mute,grass launch,active bend OK
+KEY volume down,unmute,stop jet OK
+KEY volume up OK
+KEY water launch,ripples,old field cleared OK
+KEY reduced collective on sink OK
+KEY powered recovery OK
+KEY motor balance OK
+KEY no high-altitude wake OK
+QA checks=20 failed=0 frames=734 duration=17.04
+AUDIO generated 1638 hot 1580 playing 1 gamelevel 1.000 fader 0.170
+MIXER hz 48000 channels 2 blocks 902 audible 787 peak 0.044786 nonfinite 0

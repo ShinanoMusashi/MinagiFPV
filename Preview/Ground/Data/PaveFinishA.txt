@@ -1,0 +1,11 @@
+WORLD 512 groups 9493073 triangles 2146609 collision 64 materials built in 9.79s
+SETTING r.ScreenPercentage 90
+SETTING t.MaxFPS 0
+SETTING r.VSync 0
+SETTING r.Shadow.MaxCSMResolution 2048
+SETTING r.Shadow.CSM.MaxCascades 3
+ROUTE 779 X=758.353 Y=-266.414 Z=340.658 contacts 0
+ROUTE 1199 X=732.740 Y=676.893 Z=174.724 contacts 0
+ROUTE 1559 X=-435.145 Y=3125.395 Z=410.833 contacts 0
+ROUTE 1859 X=-1198.959 Y=3337.993 Z=737.486 contacts 0
+PROFILE PaveFinishA frames 1860 fps 65.0 median 15.33 ms p95 23.11 p99 25.53

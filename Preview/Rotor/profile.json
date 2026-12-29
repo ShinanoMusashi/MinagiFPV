@@ -1,0 +1,50 @@
+{
+  "viewport": [
+    1440,
+    810
+  ],
+  "screen_percent": 90,
+  "cap_fps": 60,
+  "input_hz": 60,
+  "mix_active": true,
+  "osd": true,
+  "fpv_effects": true,
+  "main_vs_capture": {
+    "files": 117,
+    "asset_and_config_sha256": "6a89be4fdf9c001f8cee183cebc52136a913d18f183381c00675acb99e062b2d",
+    "mesh_sha256": "92c227d35274b67017dcca232970a6bc291028adff95e8578beec0ce4ff8a375",
+    "light_sha256": "b8e396ff88d0abbcbaddb09cdbde7da9dc570e0edff8759eace53fa6ae71032a"
+  },
+  "route": [
+    "779 X=-607.387 Y=1034.980 Z=240.199 contacts 0",
+    "1199 X=-84.447 Y=1478.100 Z=117.036 contacts 0",
+    "1559 X=-620.358 Y=4487.772 Z=806.378 contacts 0",
+    "1859 X=-11.588 Y=2707.054 Z=123.930 contacts 0"
+  ],
+  "StillRelease22": {
+    "n": 1860,
+    "avg": 60.0,
+    "p50": 16.67,
+    "p95": 16.72,
+    "p99": 16.8,
+    "max": 20.62,
+    "over": 0,
+    "slow": 0,
+    "long": 0,
+    "g50": 11.08,
+    "g95": 15.98
+  },
+  "AirRelease22": {
+    "n": 1860,
+    "avg": 60.0,
+    "p50": 16.67,
+    "p95": 16.73,
+    "p99": 16.79,
+    "max": 26.34,
+    "over": 0,
+    "slow": 0,
+    "long": 0,
+    "g50": 10.97,
+    "g95": 15.56
+  }
+}

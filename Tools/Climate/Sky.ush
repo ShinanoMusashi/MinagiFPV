@@ -1,0 +1,103 @@
+// Directional dome. All directions are measured in the survey frame (+Y towards the torii).
+float3 ray=normalize(-Eye.xyz);
+float h=saturate(ray.z);
+float az=atan2(ray.x,ray.y)*.159154943+.5;
+float lat=asin(min(h,.999999))*.63661977;
+float dusk=Hour.x,night=Hour.y;
+float storm=Season.x,snow=Season.y,cover=max(storm,snow);
+float3 sol=normalize(Solar.xyz);
+float radius=length(ray-sol);
+float3 axis=normalize(Lunar.xyz);
+float limb=length(ray-axis);
+float rim=saturate(1.-h*3.);
+float3 blue=pow(max(float3(.0005,.0005,.0005),Dome.rgb),.45455)*3.31;
+blue=lerp(blue,float3(.75,.97,1.13),rim*rim*.71);
+// Upper sky of a real sunset photosphere. Keep shore, palm tips and skyline out of view.
+// At the clear western opening the brightest area sits directly under the setting sun.
+float u=az-.057;
+float open=1.-smoothstep(.057,.096,abs(u-.5));
+float2 uv=float2(u,lerp(.377,.459,open)-lat*lerp(.377,.459,open));
+float3 cl=Texture2DSampleLevel(Squall,SquallSampler,uv,0.25).rgb;
+float l=dot(cl,float3(.26,.60,.14));
+float cloud=saturate(.2+(l-.217)*3.19);
+float3 sky=blue;
+[branch] if(dusk>.001){
+    float a=dot(normalize(ray.xy+.00001),normalize(sol.xy));
+    float west=pow(saturate(.5+.5*a),6.);
+    float aureole=exp(-radius*3.62);
+    float opening=exp(-h*3.7);
+    float3 top=lerp(float3(.037,.046,.118),float3(.186,.102,.169),opening);
+    float3 duskLow=lerp(float3(.433,.211,.214),float3(1.78,.48,.122),west);
+    float3 gradient=lerp(top,duskLow,exp(-h*5.1));
+    float3 hi=lerp(float3(.174,.128,.202),float3(.896,.261,.124),saturate(1.76*opening+.62*west));
+    float3 bank=lerp(float3(.038,.031,.078),hi,smoothstep(.094,.515,l));
+    bank+=max(0.,cl.r-cl.b)*float3(1.04,.212,.045)*2.28;
+    bank+=float3(1.65,.51,.129)*smoothstep(.51,.845,l)*west;
+    float3 sunfall=lerp(gradient,bank,.77*smoothstep(.005,.074,h));
+    sunfall+=aureole*(.064+.71*cloud)*float3(2.53,.642,.195);
+    sunfall+=float3(.59,.162,.091)*exp(-16.*abs(h-.121))*west;
+    sky=lerp(sky,sunfall,dusk);
+}
+[branch] if(night>.001){
+    // Equirectangular ESA/Gaia + NASA star plate. Lean the galactic band across the
+    // lake so that it doesn't line up with the verticals of the gate and posts.
+    float3 d=float3(.842*ray.x-.5394*ray.z,ray.y,.5394*ray.x+.842*ray.z);
+    float2 st=float2(atan2(d.x,d.y)*.15915494+.65,.5-asin(clamp(d.z,-.99999,.99999))*.31830989);
+    float3 plate=Texture2DSampleLevel(Gaia,GaiaSampler,st,0.).rgb;
+    float3 stars=plate*float3(.284,.356,.461)+sqrt(max(.0,plate))*float3(.014,.021,.026);
+    // Sub-pixel pinpoints around the field, anti-aliased in angular space.
+    [unroll] for(int i=0;i<2;i++){
+        float f=(i==0)?113.:191.;
+        float3 cell=f*ray+14.13;
+        float3 j=floor(cell);
+        float3 seed=frac(j*float3(.1031,.11369,.13787));
+        seed+=dot(seed,seed.yzx+19.19);
+        float3 r=frac((seed.xxy+seed.yzz)*seed.zyx);
+        float power=frac(r.y*132.2781);
+        float3 dist=(frac(cell)-(.17+.66*r));
+        float size=(i==0)?.014:.026;
+        float sparkle=exp(-dot(dist,dist)/size)*smoothstep(.915,1.,power);
+        stars+=sparkle*lerp(float3(.39,.54,1.),float3(1.,.805,.591),r.x);
+    }
+    float skylayer=smoothstep(.04,.32,h)*(.91-.61*cloud);
+    float3 navy=lerp(float3(.0033,.0066,.019),float3(.057,.089,.153),exp(-h*5.4));
+    navy+=float3(.008,.012,.019)*cloud*(1.+3.8*exp(-limb*4.43));
+    sky=lerp(sky,navy+stars*skylayer,night);
+}
+[branch] if(cover>.001){
+    float2 st=float2(az+.265,.369-.364*lat);
+    float3 clouds=Texture2DSampleLevel(Squall,SquallSampler,st,.62).rgb;
+    float f=smoothstep(.073,.644,dot(clouds,float3(.32,.546,.134)));
+    float L=.057+.748*f+.088*cloud+.237*exp(-h*5.);
+    float3 grey=lerp(float3(.467,.611,.735),float3(.975,1.052,1.14),snow)*L;
+    grey+=float3(.057,.072,.106)*(1.-h);
+    grey=lerp(grey,grey*float3(.529,.451,.525)+float3(.432,.136,.058)*exp(-h*5.02)*(.15+1.16*exp(-radius*2.)),dusk);
+    grey=lerp(grey,(.26+L)*float3(.059,.091,.148),night);
+    float hole=saturate(exp(-limb*3.7)*night*(.29+.38*snow));
+    sky=lerp(sky,grey,cover*(1.-hole));
+}
+[branch] if(cover<.99&&night<.99){
+    float solarSize=lerp(.0131,.0288,dusk);
+    float disc=1.-smoothstep(solarSize-.0016,solarSize+.0016,radius);
+    float halo=.705*exp(-radius*8.)+1.43*exp(-radius*29.);
+    float3 tint=lerp(float3(1.,.876,.626),float3(1.,.453,.169),dusk);
+    sky+=tint*(disc*lerp(33.,9.,dusk)+halo)*Hour.z*(1.-night)*(1.-cover);
+}
+[branch] if(dusk+night>.01){
+    // Lunar albedo and silhouette BOTH come from Crefollet's photograph. No painted disk.
+    float visibility=lerp(.439,1.,night)*(1.-cover*(.91-.35*snow));
+    float3 glow=float3(.113,.162,.253)*exp(-limb*8.3)+float3(.165,.211,.296)*exp(-limb*24.);
+    sky+=glow*visibility;
+    [branch] if(limb<.082){
+        float3 right=normalize(cross(axis,float3(0,0,1)));
+        float3 up=cross(right,axis);
+        float2 dir=float2(dot(ray,right),-dot(ray,up))/lerp(.0225,.0356,night);
+        float2 photo=(float2(2606.5,1614.5)+dir*317.)/float2(5184.,3456.);
+        float3 raw=Texture2DSampleLevel(Luna,LunaSampler,photo,.71).rgb;
+        float luma=dot(raw,float3(.239,.671,.09));
+        float edge=smoothstep(.009,.085,luma);
+        float3 moon=raw*lerp(float3(2.17,1.69,1.53),float3(2.64,3.04,3.68),night);
+        sky=lerp(sky,moon+sky*.238,edge*visibility);
+    }
+}
+return max(sky,.0001);

@@ -1,0 +1,29 @@
+MINAGI / Environmental recordings & score    02.3
+
+Lake Ontario, Webster, NY / "Waves.ogg" by Dsw4, 2008. Public domain.
+https://commons.wikimedia.org/wiki/File:Waves.ogg
+
+"Forest ambience" / "20090610 0 ambience.ogg" by nille, PDSounds 707, 2009.
+Public domain. https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg
+
+"Rustling leaves" by Gravity Sound. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Rustling_leaves_(Gravity_Sound).wav
+https://creativecommons.org/licenses/by/4.0/
+
+Japanese bush warbler, Kashihara, Nara / "SND 4458a.ogg" by Fg2. Public domain.
+https://commons.wikimedia.org/wiki/File:SND_4458a.ogg
+
+"Higurashi 06c5856.ogg", evening cicadas in Higashitakane Shinrin-koen,
+Kawasaki, Japan, 2006-08-01. ISAKA Yoji (cory). CC BY 2.1 Japan.
+https://commons.wikimedia.org/wiki/File:Higurashi_06c5856.ogg
+https://creativecommons.org/licenses/by/2.1/jp/deed.en
+
+All field recordings excerpted, filtered, levelled and resampled. Water and
+leaves crossfaded into loops. Wildlife calls trimmed and faded separately.
+Rate variations and spatialisation by the Minagi project. No endorsement implied.
+
+"雨後の水凪 / After Rain at Minagi" (2:12). Original instrumental for this scene,
+created using OpenAI Sound. Stereo timing, balance and mastering by Minagi.
+
+Keep these credits when sharing game footage or an ambient mix. For the motor
+recording, see RotorCredits.txt.

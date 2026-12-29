@@ -1,0 +1,318 @@
+水凪站   /   FPV 02.5   ·   UE 5.9
+来自本地检查与游戏测试输出。视频与帧时均使用可重复的模拟八通道输入。
+
+
+01  /  USB Zorro 实机在主工程中读取
+
+RC source RadioMaster Zorro, axes 8, calibrated 0
+RC TEST actual RC launcher opens setup OK
+RC TEST live receiver created OK
+RADIO API open=1 count=1 age=0.000
+RADIO INPUT edge=1 axes=8 buttons=24 good=255 spring=0 live 0.000 0.000 -0.465 -0.521 aux=5/7/8
+RC TEST no automatic takeover OK
+RCQA hardware checks=3 failed=0
+
+02  /  无设备启动
+
+RC TEST actual RC launcher opens setup OK
+RC TEST live receiver created OK
+RADIO API open=1 count=0 age=0.030
+RADIO INPUT edge=0 axes=0 buttons=0 good=0 spring=0 live 0.000 0.000 0.000 0.000 aux=0/0/0
+RC TEST no automatic takeover OK
+RCQA hardware checks=3 failed=0
+
+03  /  Zorro 真机信号复测
+
+CH1   0 .. 2047
+CH2   0 .. 2047
+CH3   0 .. 2047
+CH4   0 .. 2047
+CH5   0 .. 2047
+CH6   0 .. 0
+CH7   0 .. 2047
+CH8   0 .. 2047
+开关顺序   CH5 (0 → 2047)   CH5 (2047 → 0)   CH7 (0 → 1024)   CH7 (1024 → 2047)   CH7 (2047 → 1024)   CH7 (1024 → 0)   CH8 (0 → 1024)   CH8 (1024 → 2047)   CH8 (2047 → 1024)   CH8 (1024 → 0)
+静止 1000 个样本。四通道始终是 1024, 1024, 0, 1024。
+右杆先向下，再连续向右两次。共 22000 个原始快照。满杆防串轴前同时输出两轴 68 个，开启后 0 个。
+
+04  /  通道与动力学测试。相同输入又用 AddressSanitizer 和 UndefinedBehaviorSanitizer 执行，输出一致。
+
+remote ok: axes, switches, throttle gate, start and stop
+Calibration: 768 full sweeps (24 permutations x 16 directions x 2 throttles)
+Trim 31.7561% | 10s altitude error (m) 0.0000
+Climb after 0.50s full (m/s) nominal 15.1984 loaded 10.4849 battery 12.7802
+West wind 5 m/s | 4s east drift 7.1284 m | exposed / room (m/s) 3.4688 / 0.2148
+Released stick | body up.z acro 0.5565 angle 1.0000
+Zorro altitude hold 10s in crosswind, dZ -0.0049 m, dX -24.5144 m
+Z before 14.6286 after 14.5229 target 14.5548 vz 0.0110
+PASS 40248 checks including 2400 simulated seconds of randomized inputs
+
+05  /  菜单、输入保护、飞行和切换   ·   脚本注入
+
+RC TEST no phantom RC OK
+RC TEST no calibration without input OK
+RC TEST plug in without automatic control OK
+RC TEST map pointer OK
+RC TEST reverse pointer OK
+RC TEST duplicate swaps OK
+RC TEST subpage key OK
+RC TEST start calibration pointer OK
+RC TEST cancel preserves map OK
+RC TEST start second calibration OK
+RC TEST neutral stable OK
+RC TEST detect axis 0 OK
+RC TEST detect axis 1 OK
+RC TEST detect axis 2 OK
+RC TEST detect axis 3 OK
+RC TEST complete calibration OK
+RC TEST channel range and polarity 0 OK
+RC TEST channel range and polarity 1 OK
+RC TEST channel range and polarity 2 OK
+RC TEST channel range and polarity 3 OK
+RC TEST mapped pitch positive OK
+RC TEST apply enters throttle guard OK
+RC TEST save test slot OK
+RC TEST reload mapping and rates OK
+RC TEST reload endpoint cross-axis setting OK
+RC TEST reload physical config OK
+RC TEST second subpage OK
+RC TEST third subpage OK
+RC TEST slider minimum OK
+RC TEST slider maximum OK
+RC TEST physics tab OK
+RC TEST wind page OK
+RC TEST lens page OK
+RC TEST high throttle remains stationary OK
+RC TEST uncentered yaw cannot arm OK
+RC TEST short center or advancing too early stays safe OK
+RC TEST low throttle unlock OK
+RC TEST start motors OK
+RC TEST pause throttle mismatch OK
+RC TEST pause and reacquire hold OK
+RC TEST throttle pickup restores flight OK
+RC TEST mode switch high edge only OK
+RC TEST aux reset returns to neutral OK
+RC TEST unplug pauses and returns keyboard OK
+RC TEST reconnect restores mapping but never arms OK
+RC TEST trainer neutral OK
+RC TEST trainer advances OK
+RC TEST return key and lens OK
+RC TEST original keyboard after release OK
+RC TEST keyboard direct radio page OK
+RC TEST Zorro profile automatic, inactive, zero OK
+RC TEST switch subpage pointer OK
+RC TEST arm switch discovery OK
+RC TEST learn CH6 without action in menu OK
+RC TEST last button CH32 learned by key OK
+RC TEST reapply user switch layout OK
+RC TEST edge switch option OK
+RC TEST endpoint guard can be disabled OK
+RC TEST endpoint guard slider OK
+RC TEST Zorro Normal at bottom waits, no dive OK
+RC TEST Normal mid engages altitude control OK
+RC TEST CH5 boost held OK
+RC TEST CH5 release OK
+RC TEST positive CH1 banks right OK
+RC TEST CH7 high requests Sports and gates mid throttle OK
+RC TEST no full power on mode change OK
+RC TEST Zorro Acro bottom then advance OK
+RC TEST Acro direct thrust OK
+RC TEST CH8 edge restarts and protects OK
+RC TEST CH7 low returns Normal, requires middle OK
+RC TEST reengage Normal OK
+RC TEST partial channel loss pauses flight OK
+RC TEST new session never arms OK
+RCQA interaction checks=73 failed=0
+
+06  /  原版键鼠、Sports 与碰撞回归
+
+TRIAL sports launcher actual defaults OK
+TRIAL tab opens pause in normal OK
+TRIAL menu sports, paused position OK
+TRIAL display and live FOV OK
+TRIAL audio master trim OK
+TRIAL settings persist in test slot OK
+TRIAL escape resumes with capture OK
+TRIAL L and X bindings OK
+TRIAL X leaves craft inverted OK
+TRIAL travels inverted OK
+TRIAL P begins return without snap OK
+TRIAL normal auto-upright OK
+TRIAL Z complete 360 OK
+TRIAL G crosses vertical twice and recovers OK
+TRIAL Q left roll OK
+TRIAL E reverse OK
+TRIAL C level and brake OK
+TRIAL shift space punch OK
+TRIAL pole crash cuts motors OK
+TRIAL pole tumble drops and settles OK
+TRIAL R rearms OK
+TRIAL camphor contact, fall and rest OK
+TRICK tree, phase=2 material=1 speed=85.65 rolls=1.59 bounces=2 final X=1062.798 Y=-402.887 Z=166.835
+TRIAL high speed water strike OK
+TRIAL delayed automatic reset OK
+TRIAL 06 post OK
+TRIAL 07 post OK
+TRIAL 08 post OK
+TRIAL 09 post OK
+TRIAL conductor lake side OK
+TRIAL conductor grove side OK
+TRIAL camphor OK
+TRIAL torii OK
+TRIAL clear below conductors OK
+TRIAL launch 01 clear OK
+TRIAL launch 02 clear OK
+TRIAL launch 03 clear OK
+TRIAL launch 04 clear OK
+TRIAL launch 05 clear OK
+TRIAL launch 06 clear OK
+TRIAL launch 07 clear OK
+TRIAL launch 08 clear OK
+TRIAL launch 09 clear OK
+TRIAL launch 10 clear OK
+TRIAL launch 11 clear OK
+TRIAL launch 12 clear OK
+TRIAL launch 13 clear OK
+TRIAL slow contact slides OK
+TRIAL normal speed frontal crash OK
+TRIAL practice slider retains solid hull OK
+TRIAL frame independent full roll 30 OK
+TRIAL frame independent full roll 60 OK
+TRIAL frame independent full roll 120 OK
+TRIAL practice tab backward cycle OK
+TRIAL launch from menu OK
+TRIAL sports cruise at 115 km/h OK
+TRIAL C brakes from full speed OK
+TRIAL swept impact / settle 0 @ 30 OK
+TRIAL swept impact / settle 1 @ 30 OK
+TRIAL swept impact / settle 2 @ 30 OK
+TRIAL swept impact / settle 3 @ 30 OK
+TRIAL swept impact / settle 4 @ 30 OK
+TRIAL swept impact / settle 5 @ 30 OK
+TRIAL swept impact / settle 6 @ 30 OK
+TRIAL swept impact / settle 7 @ 30 OK
+TRIAL swept impact / settle 0 @ 60 OK
+TRIAL swept impact / settle 1 @ 60 OK
+TRIAL swept impact / settle 2 @ 60 OK
+TRIAL swept impact / settle 3 @ 60 OK
+TRIAL swept impact / settle 4 @ 60 OK
+TRIAL swept impact / settle 5 @ 60 OK
+TRIAL swept impact / settle 6 @ 60 OK
+TRIAL swept impact / settle 7 @ 60 OK
+TRIAL swept impact / settle 0 @ 120 OK
+TRIAL swept impact / settle 1 @ 120 OK
+TRIAL swept impact / settle 2 @ 120 OK
+TRIAL swept impact / settle 3 @ 120 OK
+TRIAL swept impact / settle 4 @ 120 OK
+TRIAL swept impact / settle 5 @ 120 OK
+TRIAL swept impact / settle 6 @ 120 OK
+TRIAL swept impact / settle 7 @ 120 OK
+TRIAL high speed skim is safe with low normal speed OK
+TRIAL pointer normal segment OK
+TRIAL pointer sports segment OK
+TRIAL pointer display tab OK
+TRIAL pointer low endpoint OK
+TRIAL slider drag and release OK
+TRIAL enable hints OK
+TRIAL pointer practice tab OK
+TRIAL pointer launch OK
+TRIAL training post hit OK
+TRIAL reset mid-crash OK
+QA checks=91 failed=0 frames=1098
+
+07  /  键鼠、气流与声场回归
+
+TEST completed 12.92s; path 60.72m, hits 0
+KEY forward,ascend OK
+KEY back,descend OK
+KEY right,boost,bank OK
+KEY left,pitch,yaw OK
+KEY hud,link,spawn OK
+KEY motors,dive,reset OK
+KEY guide OK
+KEY platform collision OK
+KEY torii collision OK
+KEY lake floor OK
+KEY mouse yaw OK
+KEY mute,grass launch,active bend OK
+KEY volume down,unmute,stop jet OK
+KEY volume up OK
+KEY water launch,ripples,old field cleared OK
+KEY reduced collective on sink OK
+KEY powered recovery OK
+KEY motor balance OK
+KEY no high-altitude wake OK
+KEY environment bank, mute and tree OK
+KEY bed trim, music off OK
+KEY bed restore and cue trim OK
+KEY music restore and global mute OK
+KEY unmute preserves buses OK
+KEY camphor clearance OK
+KEY forest viewpoint OK
+KEY forest clearance OK
+QA checks=28 failed=0 frames=703 duration=20.34
+MIXER hz 48000 channels 2 blocks 1052 audible 940 peak 0.005975 nonfinite 0
+
+08.1  /  实时帧时检查
+
+RCQA flight checks=14 failed=0 samples=0
+MIXER hz 48000 channels 2 blocks 2103 audible 1035 peak 0.005686 nonfinite 0
+
+08.2  /  实时帧时检查
+
+RCQA flight checks=14 failed=0 samples=0
+MIXER hz 48000 channels 2 blocks 2104 audible 1034 peak 0.006321 nonfinite 0
+all   {'n': 5040, 'avg': 60.0, 'p50': 16.67, 'p95': 16.73, 'p99': 16.75, 'max': 19.42, 'over': 0, 'slow': 0, 'long': 0, 'g50': 13.0, 'g95': 16.52}
+flight   {'n': 2716, 'avg': 60.0, 'p50': 16.67, 'p95': 16.73, 'p99': 16.75, 'max': 19.42, 'over': 0, 'slow': 0, 'long': 0, 'g50': 12.82, 'g95': 16.43}
+
+09  /  固定 60 Hz 录像独立检查
+
+RC TEST finished live four-axis sweep OK
+RC TEST channel order OK
+RC TEST angle takeover OK
+RC TEST roll on stick OK
+RC TEST acro restored OK
+RC TEST east wind drifts west OK
+RC TEST contact after cutting throttle OK
+RC TEST rearm after immersion OK
+RC TEST signal loss during flight OK
+RC TEST save path OK
+RC TEST save game mixer OK
+RCQA flight checks=14 failed=0 samples=2016000
+{
+  "source": "scripted 8-channel RC input, no physical receiver",
+  "frames": 2520,
+  "rate_hz": 60,
+  "seconds": 42.0,
+  "inverted_up": -0.95453,
+  "roll_speed_dps": 710.5,
+  "pitch_after_release": -17.616,
+  "crosswind_drift_m": -3.758,
+  "splash": 2263,
+  "sink_before_splash_mps": -10.5685,
+  "lost": 2390,
+  "flight_sha256": "c377c9022be311b0e9d575a2400e352a8c83434f4897756ef44fe754cdfe12e7",
+  "peak_dBFS": -13.9,
+  "video": "h264",
+  "chapters": 11,
+  "audio": "aac",
+  "movie_sha256": "22ccda0e451a7882c60fc707a4938873da76542c8713ea80f64bbed9e36b8a57"
+}
+
+
+10  /  场景和配置与 02.4 一致
+{'files': 118, 'asset_and_config_sha256': 'b2579368a26c249ac2698a4f60244f0dfaff280716b7aafa5f4be369d167a69e', 'mesh_sha256': '92c227d35274b67017dcca232970a6bc291028adff95e8578beec0ce4ff8a375', 'light_sha256': 'b8e396ff88d0abbcbaddb09cdbde7da9dc570e0edff8759eace53fa6ae71032a'}
+
+早期隔离测试发现虚拟试杆退出后继续占用监视位，修复后已在主工程复测。原键鼠回归和声场测试已使用含右杆端点保护的最终版执行。首轮窗口录像在第 1382 帧后中止，成片仅用从零开始的离屏渲染。
+浏览器复核了录像跳转、半速播放、逐帧、分段循环、接入指南、实测推杆与串轴定位。
+
+11  /  三种机型的模型测算
+
+preset,menu_percent,full_percent,half_percent,amps_at_hover,roll360_s,drop_1s_m,climb_500ms_mps,cap_error_m
+Cruise,44.05,44.40,51.55,11.73,0.628,4.044,7.54,0.0051
+Freestyle,31.76,31.82,37.24,8.98,0.603,4.134,12.78,0.0048
+Race,22.56,22.46,26.50,6.36,0.587,4.130,19.46,0.0055
+
+满电和半电从水平静止求解，含电机压降。末列为九档固定时间步下相对 60 帧基准的最大终点偏差，单位为米。
+两次实时时序与离屏录像的输入和飞行记录逐字节相同。
+UE 有 Fab 依赖声明和设备采样率查询警告。游戏混音器为 48 kHz 双声道，音视频成片已完整解码。

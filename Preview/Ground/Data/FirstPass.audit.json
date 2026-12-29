@@ -1,0 +1,41 @@
+{
+  "filename": "FirstPass.mp4",
+  "digest": "b5653ce8e4e42abc6304d7f21525d277ac9d2f18b9b2e3727a55133aaa323925",
+  "frames": 1860,
+  "seconds": 31.0,
+  "size": [
+    1440,
+    810
+  ],
+  "rate": "60/1",
+  "darkest": 32.837,
+  "brightest": 153.702,
+  "identical_luma_thumbnails": 0,
+  "peak_luma_steps": [
+    {
+      "frame": 1384,
+      "sec": 23.067,
+      "luma_jump": 3.4379
+    },
+    {
+      "frame": 1385,
+      "sec": 23.083,
+      "luma_jump": 3.0364
+    },
+    {
+      "frame": 1383,
+      "sec": 23.05,
+      "luma_jump": 2.9741
+    },
+    {
+      "frame": 1382,
+      "sec": 23.033,
+      "luma_jump": 2.408
+    },
+    {
+      "frame": 1386,
+      "sec": 23.1,
+      "luma_jump": 2.1662
+    }
+  ]
+}

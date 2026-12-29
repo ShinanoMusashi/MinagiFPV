@@ -1,0 +1,84 @@
+{
+  "viewport": [
+    1440,
+    810
+  ],
+  "screen_percent": 90,
+  "cap_fps": 60,
+  "input_hz": 60,
+  "osd": true,
+  "fpv_effects": true,
+  "monitor_level": 0.055,
+  "main_vs_capture": {
+    "files": 118,
+    "asset_and_config_sha256": "b2579368a26c249ac2698a4f60244f0dfaff280716b7aafa5f4be369d167a69e",
+    "mesh_sha256": "92c227d35274b67017dcca232970a6bc291028adff95e8578beec0ce4ff8a375",
+    "light_sha256": "b8e396ff88d0abbcbaddb09cdbde7da9dc570e0edff8759eace53fa6ae71032a"
+  },
+  "trials": [
+    {
+      "name": "AirSound23",
+      "frames": {
+        "n": 1860,
+        "avg": 59.9,
+        "p50": 16.67,
+        "p95": 16.72,
+        "p99": 16.77,
+        "max": 26.34,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 10.74,
+        "g95": 15.79
+      },
+      "calls": {
+        "birds": 4,
+        "cicadas": 1,
+        "score": 1
+      },
+      "UE_mixer": {
+        "Hz": 48000.0,
+        "channels": 2.0,
+        "blocks": 1735.0,
+        "audible": 1645.0,
+        "peak": 0.005528,
+        "nonfinite": 0.0
+      }
+    },
+    {
+      "name": "QuietSound23",
+      "frames": {
+        "n": 1860,
+        "avg": 59.9,
+        "p50": 16.67,
+        "p95": 16.72,
+        "p99": 16.79,
+        "max": 25.72,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 11.03,
+        "g95": 15.96
+      },
+      "calls": {
+        "birds": 0,
+        "cicadas": 0,
+        "score": 0
+      },
+      "UE_mixer": {
+        "Hz": 48000.0,
+        "channels": 2.0,
+        "blocks": 1732.0,
+        "audible": 1646.0,
+        "peak": 0.003616,
+        "nonfinite": 0.0
+      }
+    }
+  ],
+  "route": [
+    "779 X=-607.387 Y=1034.980 Z=240.199 contacts 0",
+    "1199 X=-84.447 Y=1478.100 Z=117.036 contacts 0",
+    "1559 X=-620.358 Y=4487.772 Z=806.378 contacts 0",
+    "1859 X=-11.588 Y=2707.054 Z=123.930 contacts 0"
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "LineCovered": {
+    "description": "hide own test window at 552",
+    "actions": 1,
+    "visibility_changes": 1,
+    "max_ms": 26.2371,
+    "ms_over_33_4": 0,
+    "frames": 1860,
+    "events": [
+      {
+        "t": -4.0624,
+        "kind": "WIN",
+        "event": "init",
+        "visible": 1
+      },
+      {
+        "t": 9.20011,
+        "kind": "TEST_HIDE",
+        "event": "17415669.741180",
+        "visible": null
+      },
+      {
+        "t": 9.47105,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      }
+    ]
+  },
+  "LineMask": {
+    "description": "briefly cover own game window in four intervals",
+    "actions": 8,
+    "visibility_changes": 28,
+    "max_ms": 24.7552,
+    "ms_over_33_4": 0,
+    "frames": 1860,
+    "events": [
+      {
+        "t": -4.04646,
+        "kind": "WIN",
+        "event": "init",
+        "visible": 1
+      },
+      {
+        "t": 3.67654,
+        "kind": "TEST_COVER",
+        "event": "220",
+        "visible": null
+      },
+      {
+        "t": 3.81651,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 4.00703,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 4.01684,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 4.07288,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 4.10118,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 4.18354,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 4.20114,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 4.86968,
+        "kind": "TEST_COVER",
+        "event": "355",
+        "visible": null
+      },
+      {
+        "t": 4.88604,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 9.26603,
+        "kind": "TEST_COVER",
+        "event": "620",
+        "visible": null
+      },
+      {
+        "t": 9.41638,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 9.60166,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 9.61652,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 9.70149,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 9.73511,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 11.07655,
+        "kind": "TEST_COVER",
+        "event": "755",
+        "visible": null
+      },
+      {
+        "t": 11.08412,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 15.48261,
+        "kind": "TEST_COVER",
+        "event": "1020",
+        "visible": null
+      },
+      {
+        "t": 15.61864,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 15.80574,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 15.81852,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 16.7189,
+        "kind": "TEST_COVER",
+        "event": "1155",
+        "visible": null
+      },
+      {
+        "t": 16.73704,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 21.09995,
+        "kind": "TEST_COVER",
+        "event": "1420",
+        "visible": null
+      },
+      {
+        "t": 21.25069,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 21.33509,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 21.35013,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 21.38403,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 21.40129,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 21.45049,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 21.48345,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 21.5683,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      },
+      {
+        "t": 21.58343,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 0
+      },
+      {
+        "t": 22.33251,
+        "kind": "TEST_COVER",
+        "event": "1555",
+        "visible": null
+      },
+      {
+        "t": 22.35066,
+        "kind": "WIN",
+        "event": "NSWindowDidChangeOcclusionStateNotification",
+        "visible": 1
+      }
+    ]
+  }
+}

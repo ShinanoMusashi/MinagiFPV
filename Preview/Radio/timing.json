@@ -1,0 +1,119 @@
+{
+  "resolution": [
+    1440,
+    810
+  ],
+  "limit": 60,
+  "samples": {
+    "Radio025Perf1": {
+      "source": "scripted 8-channel RC input, no physical receiver",
+      "frames": 2520,
+      "rate_hz": 60,
+      "seconds": 42.0,
+      "inverted_up": -0.95453,
+      "roll_speed_dps": 710.5,
+      "pitch_after_release": -17.616,
+      "crosswind_drift_m": -3.758,
+      "splash": 2263,
+      "sink_before_splash_mps": -10.5685,
+      "lost": 2390,
+      "flight_sha256": "c377c9022be311b0e9d575a2400e352a8c83434f4897756ef44fe754cdfe12e7",
+      "all": {
+        "n": 2520,
+        "avg": 60.0,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.75,
+        "max": 19.42,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 12.99,
+        "g95": 16.54,
+        "stalls": []
+      },
+      "flight": {
+        "n": 1358,
+        "avg": 60.0,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.75,
+        "max": 19.42,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 12.92,
+        "g95": 16.42,
+        "stalls": []
+      }
+    },
+    "Radio025Perf2": {
+      "source": "scripted 8-channel RC input, no physical receiver",
+      "frames": 2520,
+      "rate_hz": 60,
+      "seconds": 42.0,
+      "inverted_up": -0.95453,
+      "roll_speed_dps": 710.5,
+      "pitch_after_release": -17.616,
+      "crosswind_drift_m": -3.758,
+      "splash": 2263,
+      "sink_before_splash_mps": -10.5685,
+      "lost": 2390,
+      "flight_sha256": "c377c9022be311b0e9d575a2400e352a8c83434f4897756ef44fe754cdfe12e7",
+      "all": {
+        "n": 2520,
+        "avg": 60.0,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.76,
+        "max": 16.95,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 13.0,
+        "g95": 16.48,
+        "stalls": []
+      },
+      "flight": {
+        "n": 1358,
+        "avg": 60.0,
+        "p50": 16.67,
+        "p95": 16.73,
+        "p99": 16.75,
+        "max": 16.8,
+        "over": 0,
+        "slow": 0,
+        "long": 0,
+        "g50": 12.69,
+        "g95": 16.45,
+        "stalls": []
+      }
+    }
+  },
+  "all": {
+    "n": 5040,
+    "avg": 60.0,
+    "p50": 16.67,
+    "p95": 16.73,
+    "p99": 16.75,
+    "max": 19.42,
+    "over": 0,
+    "slow": 0,
+    "long": 0,
+    "g50": 13.0,
+    "g95": 16.52
+  },
+  "flight": {
+    "n": 2716,
+    "avg": 60.0,
+    "p50": 16.67,
+    "p95": 16.73,
+    "p99": 16.75,
+    "max": 19.42,
+    "over": 0,
+    "slow": 0,
+    "long": 0,
+    "g50": 12.82,
+    "g95": 16.43
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>水凪駅 · 雨后听湖 / FPV 02.3</title>
+<link rel="stylesheet" href="listen.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="../Rotor/index.html" title="上一版低空试飞">
+    <svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+      <g stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8 Q23 14 43 8 M6 12 Q23 16 40 12 M8 21 H38 M23 14 V21 M13 14 L11 34 M33 14 L35 34" stroke="#e98a69" stroke-width="2.3"/>
+        <path d="M2 35 Q7 32 14 35 T27 35 T42 35 M9 40 Q15 38 21 40 T36 40" stroke-width="1.3"/>
+      </g>
+    </svg>
+    <div><h1>水凪駅</h1><small>MINAGI &nbsp; / &nbsp; FPV 02.3</small></div>
+  </a>
+  <nav aria-label="选择试听内容">
+    <button data-mode="flight" aria-pressed="true">声景试飞</button>
+    <button data-mode="nature" aria-pressed="false">只听自然</button>
+    <button data-mode="theme" aria-pressed="false">钢琴配乐</button>
+  </nav>
+  <a class="back" href="../Rotor/index.html">上一版 &nbsp; 02.2 ↗</a>
+</header>
+<main>
+  <section class="viewer" aria-label="航空录像及立体声试听">
+    <video id="flight" src="Flight.mp4" poster="Views/Platform.jpg" preload="metadata" controls playsinline aria-label="从林间石阶穿过鸟居的试飞"></video>
+    <div id="art" hidden>
+      <img src="Views/Forest.jpg" alt="" id="photo">
+      <div class="overlay">
+        <small id="take">FIELD RECORDING &nbsp; / &nbsp; 01</small>
+        <h2 id="title">寺前石阶</h2>
+        <div id="subtitle">树梢有风，暮蝉和树莺一前一后。</div>
+        <div id="wave" aria-hidden="true"></div>
+        <audio controls preload="metadata" id="nature" src="Nature.mp3" aria-label="同一条航线上的环境声"></audio>
+        <audio controls preload="metadata" id="theme" src="AfterRain.mp3" hidden aria-label="雨後の水凪，原声配乐"></audio>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <section id="journey">
+      <div class="line"><small id="channel">FLIGHT &nbsp; / &nbsp; 00:54</small><span id="elev">湖面以上 6.6 m</span></div>
+      <h2 id="place">寺前石阶</h2>
+      <p id="hint">先听树梢的风，随后是树莺和林中的蝉鸣。</p>
+      <div id="bands" aria-label="各环境声相对电平">
+        <div>林风<i><b id="leaves"></b></i></div>
+        <div>湖水<i><b id="water"></b></i></div>
+        <div>树莺<i><b id="bird"></b></i></div>
+        <div>暮蝉<i><b id="cicada"></b></i></div>
+      </div>
+      <div class="line mark"><small>航线选段</small><span>点击跳转试听</span></div>
+      <div id="chapters"></div>
+    </section>
+    <section id="record" hidden>
+      <small>ORIGINAL SCORE &nbsp; / &nbsp; 02:12</small>
+      <h2>雨後の水凪</h2>
+      <p>短短几颗琴音，给风、水和鸟声留下空白。游戏中每次播完，间隔约一到两分钟再响起。</p>
+      <div class="caption">这里播放独立母带。飞行中默认以较轻的音量混入，按 B 可以暂停或继续。</div>
+      <div class="downloads"><a href="AfterRain.wav" download>↓ WAV · 48 kHz</a><a href="AfterRain.mp3" download>↓ MP3</a></div>
+    </section>
+  </aside>
+</main>
+<footer>
+  <span>游戏内　<kbd>V</kbd> 电机　<kbd>N</kbd> 自然　<kbd>B</kbd> 配乐　<kbd>0</kbd> 静音</span>
+  <div><a href="Flight.mp4">试飞视频</a><a href="Nature.mp3">自然声</a><a href="AfterRain.wav">配乐</a><a href="FieldCredits.txt">录音署名</a><a href="RotorCredits.txt">电机署名</a></div>
+</footer>
+<script src="readings.js"></script>
+<script src="listen.js"></script>
+</body>
+</html>

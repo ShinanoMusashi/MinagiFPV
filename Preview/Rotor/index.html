@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>水凪駅 · 低空试飞 / FPV 02.2</title>
+<link rel="stylesheet" href="rotor.css">
+</head>
+<body>
+<header>
+  <a class="identity" href="../Ground/index.html" title="查看上一版地面与光影">
+    <svg viewBox="0 0 46 46" width="41" height="41" aria-hidden="true">
+      <g stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M3 8 Q23 14 43 8 M6 12 Q23 16 40 12 M8 21 H38 M23 14 V21 M13 14 L11 34 M33 14 L35 34" stroke="#dc8a69" stroke-width="2.3"/>
+        <path d="M2 35 Q7 32 14 35 T27 35 T42 35 M9 40 Q15 38 21 40 T36 40" stroke-width="1.3"/>
+      </g>
+    </svg>
+    <div><h1>水凪駅</h1><small>MINAGI &nbsp; / &nbsp; FPV 02.2</small></div>
+  </a>
+  <nav aria-label="预览内容">
+    <button aria-pressed="true" data-page="flight">低空试飞</button>
+    <button aria-pressed="false" data-page="close">气流对照</button>
+    <button aria-pressed="false" data-page="audio">电机试听</button>
+  </nav>
+  <a class="prior" href="../Ground/index.html">上一版 <span>02.1 ↗</span></a>
+</header>
+
+<main>
+  <section class="media" aria-label="媒体播放区">
+    <div id="stage">
+      <video controls preload="metadata" playsinline id="flight" aria-label="31 秒穿越飞行" src="Flight.mp4" poster="Gate.jpg"></video>
+      <div id="closePanel" hidden>
+        <video controls preload="metadata" playsinline id="close" src="Wake.mp4" poster="Ripple.jpg" aria-label="轨边草叶和鸟居前水纹开关对照"></video>
+        <div class="indicator" aria-hidden="true"><i></i><span id="which">轨旁</span><b id="jet">气流关</b></div>
+      </div>
+      <div id="panel" hidden>
+        <div class="readout">
+          <div class="rtitle"><span>6S &nbsp; / &nbsp; 四电机平均转速</span><strong id="phase">悬停</strong></div>
+          <div class="rpm"><span id="rpm">9,120</span><small>RPM</small></div>
+          <div class="stats">
+            <div><label>功率</label><b id="watts">165</b> W</div>
+            <div><label>垂直速度</label><b id="up">0.0</b> m/s</div>
+            <div><label>水平速度</label><b id="speed">0.0</b> km/h</div>
+          </div>
+        </div>
+        <div class="scope">
+          <div class="rtitle"><span>转速变化</span><span>0 — 14 秒</span></div>
+          <div class="graph">
+            <svg viewBox="0 0 840 127" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient x1="0" x2="0" y1="0" y2="1" id="tint">
+                <stop stop-color="#b1d1b1" stop-opacity=".33"/><stop offset="1" stop-color="#b1d1b1" stop-opacity=".016"/>
+              </linearGradient></defs>
+              <g stroke="#718779" opacity=".28" stroke-width=".8">
+                <path d="M0 22H840 M0 64H840 M0 106H840 M120 0V127 M270 0V127 M360 0V127 M456 0V127 M561 0V127 M660 0V127"/>
+              </g>
+              <path id="area" fill="url(#tint)"/><path id="trace" stroke="#b4d6bf" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>
+            </svg>
+            <div id="needle"><i></i></div>
+            <input type="range" id="seek" aria-label="按电机转速图定位" min="0" max="14" step=".01" value="0">
+          </div>
+        </div>
+        <audio preload="metadata" controls id="audio" src="Throttle.mp3" aria-label="14 秒电机声音"></audio>
+      </div>
+    </div>
+    <div class="caption">
+      <p id="caption">从半开的木门出发，沿铁轨压低高度，到湖面收油悬停。</p>
+      <a id="download" href="Flight.mp4" download>保存视频 ↓</a>
+    </div>
+  </section>
+
+  <aside aria-label="内容索引">
+    <div class="kicker" id="format">UE 5.9　 /　 60 FPS</div>
+    <h2 id="title">掠过湖岸</h2>
+    <div id="chapters"></div>
+    <p class="tip" id="tip"></p>
+  </aside>
+</main>
+
+<section class="keys" aria-label="游戏操作">
+  <div><kbd>6</kbd>轨旁草带</div><div><kbd>7</kbd>水上悬停</div>
+  <div><kbd>J</kbd>开关下洗</div><div><kbd>V</kbd>静音</div>
+  <div><kbd>−</kbd><kbd>+</kbd>电机音量</div><div><kbd>T</kbd>四路电机</div>
+</section>
+<footer>
+  <p>机载录音取自 <a href="https://commons.wikimedia.org/wiki/File:The_Sound_of_Drone_Racing_%28LOUDNESS_WARNING%29.webm">DV8 Racing</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，经剪辑、均衡、循环和动态变速。</p>
+  <p><a href="RotorCredits.txt">声音署名</a>　 <a href="../../DOWNWASH.md">制作与验证</a></p>
+</footer>
+<script src="readings.js"></script>
+<script src="rotor.js"></script>
+</body>
+</html>

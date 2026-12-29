@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水凪駅 · 湖畔飞行与场景分解</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d21;color:#fbf8e9;font:15px/1.5 "PingFang SC","Hiragino Sans GB",sans-serif}main{width:min(1640px,94%);margin:0 auto 4rem}header,nav,.line,footer,.brand{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap}
+header{padding:28px 0 22px;border-bottom:1px solid #354044;margin-bottom:24px}.brand{gap:14px}h1,h2{font-family:"Songti SC",serif;margin:0;font-weight:600}h1{font-size:32px;letter-spacing:.12em}h2{font-size:clamp(22px,2vw,36px)}.meta,.readout,.time{font-family:"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums} .meta{letter-spacing:.14em;color:#a0c9be;font-size:12px}
+nav{gap:8px}button,select{font:inherit;background:none;color:#c8dcd8;border:1px solid #455c5f;border-radius:5px;padding:8px 14px;cursor:pointer}button:hover,select:hover{border-color:#96e5d6}button[aria-pressed=true]{color:#0d292e;background:#b6e0d5;border-color:transparent}a{color:#b6e0d5;text-underline-offset:5px}video{width:100%;aspect-ratio:16/9;display:block;background:#050f12}.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,23%);gap:24px}aside{display:flex;flex-direction:column;background:#17292e;padding:16px 18px;gap:12px}
+#sky{font-size:15px}.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;margin-top:auto}.readout div{border-top:1px solid #395057;padding-top:8px}small{display:block;font:13px "PingFang SC",sans-serif;color:#b0c4c2}.readout b{font-weight:400;font-size:clamp(16px,1.65vw,25px)}.map{width:100%;height:clamp(260px,28vw,536px);background:#182e35}#head{padding:17px 0 14px;gap:10px}.time{color:#e6b49b;font-size:14px}#chap{display:flex;gap:4px;padding:0 0 6px}#chap button{padding:6px 0;flex:1;color:#b5cccd;border:0;border-bottom:4px solid #30484f;border-radius:0;font:14px Menlo,monospace}#chap button:hover{border-color:#90c8bc}#chap button[aria-pressed=true]{color:#fff5e8;background:#203034;border-color:#fb805d}p,footer{font-size:14px;color:#99b1b0}footer{padding:20px 0;border-top:1px solid #354748;margin-top:18px;justify-content:flex-start}#jump{max-width:100%}svg text{font:13px "PingFang SC",sans-serif;fill:#c6d9ce;paint-order:stroke;stroke:#15272b;stroke-width:3px}
+@media(max-width:950px){.wrap{display:block}aside{margin-top:1em;display:grid;grid-template-columns:55% 1fr;align-items:center}aside .line{grid-column:1/-1}.readout{grid-template-columns:1fr;margin:auto 0}.brand .meta{display:none}.map{height:325px}header{margin-bottom:14px;gap:10px}#head{margin:0}.time{font-size:12px}#chap{gap:2px}#chap button{font-size:12px}main{width:94%}header{padding:15px 0}button,select{font-size:14px;padding:6px 10px}}
+#cue{margin:.9em 0 0;min-height:3.2em;padding:.7em 1em;background:#17292e;color:#e4f3eb;border-left:3px solid #f7805e}
+@media(max-width:490px){#chap{flex-wrap:wrap}#chap button{flex-basis:12%;padding:10px 0}#jump{max-width:100%}.readout{gap:5px}aside{padding:12px;gap:10px}}
+#chap{flex-wrap:wrap}#chap button{min-width:34px}#chap button:nth-child(14){color:#ffa484}
+#restored{display:grid;align-items:center;grid-template-columns:1fr 2.35fr;gap:3vw;padding:2rem 0 1rem;border-top:1px solid #354748;margin-top:1.8rem}
+#restored h2{margin:12px 0 9px}#restored p{max-width:31em;font-size:16px;line-height:1.8;margin:12px 0 20px;color:#cbdddc}
+.detail{position:relative;display:block;width:100%;overflow:hidden;aspect-ratio:2.62;--pos:44%;margin:0;cursor:ew-resize;background:#061115}
+.detail img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 30%}.detail img:first-child{clip-path:inset(0 calc(100% - var(--pos)) 0 0);z-index:1}
+.detail::after{content:'';position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#f1f7d9;z-index:3;pointer-events:none}
+.detail span{position:absolute;z-index:2;top:12px;padding:5px 10px;border-radius:2px;background:#102024df;font:13px Menlo,monospace}.detail .old{left:12px}.detail .new{right:12px}.detail input{position:absolute;inset:0;width:100%;height:100%;z-index:4;opacity:0;margin:0;cursor:ew-resize}.detail:focus-within{outline:2px solid #ace0ce;outline-offset:5px}
+#review{display:flex;gap:9px;flex-wrap:wrap}#review button{color:#c7edda}#rate option,#jump option{color:#16292f;background:#edf6ee}
+@media(max-width:850px){#restored{display:block}.detail{margin-top:18px}#restored p{font-size:14px}.detail span{top:6px;font-size:10px}.detail .old{left:6px}.detail .new{right:6px}}
+</style>
+<main>
+<header><div class="brand"><svg width="44" height="37" viewBox="0 0 44 37" aria-hidden="true"><path fill="#fa7256" d="M5 18a17 17 0 0 1 34 0Z"/><path stroke="#fff4df" stroke-width="2" d="M0 23h44M6 29h32M14 35h16"/></svg><h1>水凪駅</h1><span class="meta">MINAGI &nbsp; / &nbsp; FPV 02.6 &nbsp; / &nbsp; III</span></div>
+<nav><button id="full" aria-pressed="true">完整演示</button><button id="fly" aria-pressed="false">实飞原声</button><button id="making" aria-pressed="false">场景分解</button><select id="rate" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></nav></header>
+<div class="wrap"><section>
+<video id="screen" controls playsinline preload="metadata" src="Minagi-FPV-V3.mp4" poster="Cover.jpg"></video>
+<div class="line" id="head"><h2 id="chapter">湖畔飞行</h2><span class="time" id="clock"></span></div>
+<div id="chap" aria-label="航段"></div>
+<div class="line"><select id="jump" aria-label="跳转航段"></select><span id="mode" class="meta"></span></div>
+<p id="cue" aria-label="操作提示"></p>
+</section><aside><div class="line"><span class="meta">V3 / CAMERA LOG</span><span id="sky"></span></div>
+<svg viewBox="0 0 302 390" class="map" role="img" aria-label="示意地图，橙色为已飞过的路径，白色箭头表示机头">
+<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".6" fill="#81afb5" opacity=".45"/></pattern></defs>
+<path fill="#263f39" d="M0 0H302V75Q265 98 250 130L222 139H63L47 117Q30 91 0 85Z"/>
+<path fill="url(#dots)" d="M0 0H302V390H0Z"/>
+<g fill="none" stroke="#5e7774" stroke-width="1.7"><path d="M0 137H302M0 142H302M124 129L118 50" /><path d="M35 126H264" stroke-width="7"/></g>
+<g fill="#a7cabe"><rect x="135" y="105" width="32" height="17"/><rect x="109" y="20" width="23" height="16"/><circle cx="181" cy="115" r="7"/></g>
+<path stroke="#ec8b68" stroke-width="4" d="M136 224H166M142 220V331M160 220V331"/>
+<text x="141" y="32">山寺</text><text x="119" y="95">候车室</text><text x="196" y="119">老樟树</text><text x="15" y="160">铁轨</text><text x="175" y="228">鸟居</text><text x="12" y="371">10 m</text><path d="M12 375v4h38v-4" fill="none" stroke="#91bfbf"/>
+<path id="route" stroke="#82aaa9" stroke-width="1.2" opacity=".45" fill="none"/><path id="shadow" stroke="#b5e2e1" stroke-width="1.5" stroke-dasharray="3 3" opacity=".75" fill="none"/><path id="line" fill="none" stroke="#ff865f" stroke-linejoin="round" stroke-width="2.5"/>
+<g id="pos"><circle r="10" fill="#010f15" opacity=".65"/><path fill="white" d="M9 0L-6-6-3 0-6 6Z"/></g>
+</svg>
+<div class="readout"><div><small>速度 km/h</small><b id="speed"></b></div><div><small>湖面以上 m</small><b id="alt"></b></div><div><small>俯仰 °</small><b id="pitch"></b></div><div><small>横滚 °</small><b id="bank"></b></div></div></aside></div>
+<p>橙线为已走过的轨迹，白色箭头指向镜头前方。飞行总速包含升降分量，机载仪表将两者分列。遥控器输入为脚本模拟。片尾读数对应独立摄影机。影片含快速翻滚和撞击镜头。</p>
+<section id="restored"><div><span class="meta">FRAME 1350　 /　00:22.50</span><h2>候车室的三幅画报</h2><p>拖动分界线，对照同一帧。钟左是「夏の旅」湖景海报，右边是花坛奖状和绣球花告示。</p><div id="review"><button id="print">回看进站</button><button id="watch">看 16 秒分解</button></div></div>
+<figure class="detail" id="wall"><img src="Before.jpg" alt="第二版的三块青绿色画框"><img src="Prints.jpg" alt="第三版画框里的旧海报、奖状和告示"><span class="old">V2</span><span class="new">V3</span><input type="range" id="slider" min="0" max="100" value="44" aria-label="拖动对比第二版和第三版的画报"></figure></section>
+<footer><a href="Minagi-FPV-V3.mp4">完整演示 MP4</a><a href="Minagi-Flight-V3.mp4">实飞原声 MP4</a><a href="Minagi-Breakdown.mp4">场景分解 MP4</a><a href="Credits.txt">音画署名</a><a href="README.md">回放说明</a><a href="Verification.json">核验记录</a><a href="../FilmV2/index.html">第二版存档</a></footer>
+</main>
+<script src="Route.js"></script><script>
+const el=id=>document.getElementById(id),v=el('screen'),fmt=t=>[Math.floor(t/60),Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':'),pt=r=>[151+3.8*r[0],139+3.8*r[1]].map(a=>a.toFixed(2)).join(' ');
+const shotNotes={
+ title:'Tripo 3D 建模　/　Blender 精修　/　UE 5.9 实时飞行',
+ rail:'在第三版文件夹双击 Play.command 启动，Space 从站台起飞。',
+ desk:'I 打开遥控器设置，Tab 返回飞行。',
+ platform:'从门内对准鸟居，沿钢轨压低机头，转入湖面。',
+ rain:'贴水穿过鸟居，在湖上爬升转向，对准车站俯冲。',
+ acro:'可用 0.25 倍速查看滚转时机和姿态变化。',
+ punch:'穿过鸟居后拔升，越过最高点，沿弧线切回站台。',
+ strike:'沿电线杆方向下切，碰撞后失去图传，复飞时开始第二趟。',
+ radio:'遥控器采用模拟输入，左右摇杆显示在画面左侧。',
+ cedar:'接近山寺后退出弯道，沿石阶转回站台。',
+ gold:'绕鸟居侧柱转弯，保持横向速度，让近处的柱子掠过镜头。',
+ moon:'掠过鸟居外侧仰看月亮，回转时带出整段站台。',
+ lamp:'跟随石阶抬升，到石灯旁放慢速度。'
+};
+const notes=[
+ '用场景深度和法线勾出檐下横梁、长椅和枝叶轮廓。',
+ '切换白模材质，观察门框的进深、屋檐和树根的接触阴影。',
+ '显示表面底色，保留木纹、墙上画报和绣球花色。',
+ '恢复晨光、树影、天空和湖面的反射。',
+ '在落日光线中穿过鸟居，回望候车室。'
+];
+let start=0,current=-1,prev=-1,active=-1,timeline=[],endTime=148,loading=false;
+const chapterAt=(rows,clock,key)=>rows.reduce((a,s,j)=>s[key]<=clock+1e-7?j:a,0);
+const framesFor=offset=>offset===132?stages:track.filter(s=>s.start>=offset&&(offset!==18||s.start<132)).map(s=>({...s,at:s.start-offset}));
+function toMaster(clock){return Math.min(endTime,Math.max(0,clock))+start}
+function toLocal(master,offset){
+ if(offset===18&&master>=132)return 0;
+ if(offset===0&&master>=147.97)return 0;
+ return Math.max(0,master-offset)
+}
+function go(i){v.currentTime=timeline[i].at;refresh()}
+function build(){
+ timeline=framesFor(start);endTime=timeline.at(-1).at+timeline.at(-1).length;
+ el('chap').replaceChildren();el('jump').replaceChildren();
+ timeline.forEach((s,i)=>{
+  const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0');b.title=fmt(s.at)+'  '+s.name;
+  b.setAttribute('aria-label',b.title);b.onclick=()=>go(i);el('chap').append(b);
+  el('jump').add(new Option(b.title,i));
+ });
+ current=active=prev=-1;refresh()
+}
+const weather=k=>['晴','雨','雪'][Math.floor(k/10)]+' · '+['早晨','黄昏','夜晚'][k%10];
+function refresh(){
+ if(loading)return;
+ const here=chapterAt(timeline,v.currentTime,'at');
+ const t=toMaster(v.currentTime),i=Math.min(start===18?12:13,chapterAt(track,t,'start')),s=track[i];
+ const j=Math.max(0,Math.min(s.data.length-1,Math.floor((t-s.start)*15+1e-7)));
+ if(i===current&&prev===j&&here===active&&v.currentTime!==endTime)return;
+ if(here!==active){
+  active=here;el('chapter').textContent=timeline[here].name;el('jump').value=here;
+  [...el('chap').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===here));
+ }
+ if(i!==current){
+  current=i;
+  const full=i<2?track.slice(0,2):i===2?[]:i<8?track.slice(3,8):i<13?track.slice(8,13):track.slice(13);
+  el('route').setAttribute('d',full.flatMap(z=>z.data).map((r,a)=>(a?'L':'M')+pt(r)).join(' '));
+  el('shadow').setAttribute('d',s.data.map((r,a)=>(a?'L':'M')+pt(r)).join(' '));
+ }
+ const r=s.data[j],k=r[7];prev=j;
+ const note=hints.find(([from,to])=>t>=from&&t<to);
+ const step=chapterAt(stages,t,'start');
+ const guide=i===13?notes[step]:(note?.[2]??shotNotes[s.id]);
+ if(el('cue').textContent!==guide)el('cue').textContent=guide;
+ el('clock').textContent=fmt(v.currentTime)+'   /   '+fmt(endTime)+(start===132?'   ·   正片 '+fmt(t):'');
+ el('line').setAttribute('d',s.data.slice(0,j+1).map((r,a)=>(a?'L':'M')+pt(r)).join(' '));
+ el('pos').setAttribute('transform','translate('+pt(r)+') rotate('+r[3]+')');
+ const match=lightChanges.find(([a,b])=>a<=t&&t<b);
+ el('sky').textContent=match?weather(match[2])+' → '+weather(match[3]):weather(k);
+ if(i===13){
+  const fade=sweeps.findIndex(([a,b])=>t>=132+a&&t<132+b);
+  el('sky').textContent=fade===-1?stages[step].name:stages[fade].name+' → '+stages[fade+1].name;
+ }
+ el('mode').textContent=i===13?'CAMERA  /  0'+(step+1):s.id==='desk'?'SETTINGS':r[8]?'IMPACT':r[10]?'MODE 2  /  SIM':r[9]?'SPORTS':'NORMAL';
+ ['speed','alt','pitch','bank'].forEach((key,l)=>el(key).textContent=r[[6,2,4,5][l]].toFixed(1));
+}
+function change(offset,target){
+ if(loading)return;
+ if(start===offset){if(target!==undefined){v.currentTime=target;refresh();v.play().catch(()=>{})}return}
+ const t=target??toLocal(toMaster(v.currentTime),offset),resume=!v.paused||target!==undefined;
+ v.pause();loading=true;start=offset;
+ for(const [id,key] of [['fly',18],['full',0],['making',132]])el(id).setAttribute('aria-pressed',key===offset);
+ v.onloadedmetadata=()=>{v.currentTime=t;v.playbackRate=+el('rate').value;loading=false;build();if(resume)v.play().catch(()=>{});};
+ v.removeAttribute('poster');v.src=start===132?'Minagi-Breakdown.mp4':start?'Minagi-Flight-V3.mp4':'Minagi-FPV-V3.mp4';
+}
+el('full').onclick=()=>change(0);el('fly').onclick=()=>change(18);el('making').onclick=()=>change(132,0);
+el('print').onclick=()=>{change(0,21.25);v.scrollIntoView({block:'center',behavior:'smooth'})};
+el('watch').onclick=()=>{change(132,0);v.scrollIntoView({block:'center',behavior:'smooth'})};
+el('slider').oninput=e=>el('wall').style.setProperty('--pos',e.target.value+'%');
+el('jump').onchange=e=>go(+e.target.value);el('rate').onchange=e=>v.playbackRate=+e.target.value;
+v.ontimeupdate=v.onseeked=refresh;v.addEventListener("seeking",refresh);function run(){refresh();if(!v.paused)requestAnimationFrame(run)}v.onplay=run;build();
+</script></html>

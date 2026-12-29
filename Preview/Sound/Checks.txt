@@ -1,0 +1,36 @@
+MINAGI STEREO bank 21427364 bytes 19 sources
+MINAGI AUDIO started 1 volume 1.000 focus 0.000
+MINAGI AUDIO creating 2 ch @ 48000.0 Hz
+MINAGI FRAME 08-Exit yaw 90.0 pitch -12.6 bank 0.0 pos X=0.000 Y=3715.785 Z=285.000 speed 73.8 hit 0
+MINAGI TEST completed 12.91s; path 60.70m, hits 0
+MINAGI KEY forward,ascend OK
+MINAGI KEY back,descend OK
+MINAGI KEY right,boost,bank OK
+MINAGI KEY left,pitch,yaw OK
+MINAGI KEY hud,link,spawn OK
+MINAGI KEY motors,dive,reset OK
+MINAGI KEY guide OK
+MINAGI KEY platform collision OK
+MINAGI KEY torii collision OK
+MINAGI KEY lake floor OK
+MINAGI KEY mouse yaw OK
+MINAGI KEY mute,grass launch,active bend OK
+MINAGI KEY volume down,unmute,stop jet OK
+MINAGI KEY volume up OK
+MINAGI KEY water launch,ripples,old field cleared OK
+MINAGI KEY reduced collective on sink OK
+MINAGI KEY powered recovery OK
+MINAGI KEY motor balance OK
+MINAGI KEY no high-altitude wake OK
+MINAGI KEY environment bank, mute and tree OK
+MINAGI KEY bed trim, music off OK
+MINAGI KEY bed restore and cue trim OK
+MINAGI KEY music restore and global mute OK
+MINAGI KEY unmute preserves buses OK
+MINAGI KEY camphor clearance OK
+MINAGI KEY forest viewpoint OK
+MINAGI KEY forest clearance OK
+MINAGI QA checks=28 failed=0 frames=735 duration=19.45
+MINAGI AUDIO generated 1862 hot 1817 playing 1 gamelevel 1.000 fader 0.018
+MINAGI HABITAT birds 4 cicadas 1 music 1 nature 0.04 score 0.02
+MINAGI MIXER hz 48000 channels 2 blocks 1005 audible 900 peak 0.006560 nonfinite 0

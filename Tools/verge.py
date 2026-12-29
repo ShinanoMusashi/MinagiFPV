@@ -40,6 +40,37 @@ def emit(key,pts,M,idx,hue,size,flags,blade=False,nfaces=2):
         nor=unit(up*.73+unit(slope)*rng.uniform(-.52,.59,(N,1)))
         v0,t=cards(sheet,ind,pts,u,v,hue*rng.uniform(.87,1.09,(N,1)),nor,.086,.17)
         pieces(scene,key+'~'+sheet,flags,v0,t,18)
+def on_stairs(x,y):
+    # The original frond geometry is reserved for the narrow walk from the room to the temple.
+    return (x>-12.38)&(x< -3.08)&(y>5.31)&(y<25.8)
+def understory():
+    total=0
+    for j in range(232,236):
+        fronds=instances([j])
+        mesh=data(j)
+        t,m,p=mesh['tri'],mesh['mm'],mesh['p']
+        base=np.array([materials[k][1][:3] for k in info[fronds[0][0]][4]])
+        col=np.zeros_like(p);col[t.ravel()]=base[m.repeat(3)]
+        col=col*mesh['col']*[1.37,1.55,1.72]
+        # Keep every original leaflet, flatten the pencil-thin stems into a strip.
+        faces=t[m>0]
+        starts=t[m==0].reshape(-1,12,3).min((1,2))
+        stem=(starts[:,None,None]+np.array([[0,2,4],[2,6,4]])).reshape(-1,3)
+        all_tr=np.vstack((faces,stem))
+        ix,q=selected(all_tr)
+        uv=np.zeros((len(p),2),'f')
+        leaves=faces.reshape(-1,4,3).min((1,2))
+        uv[leaves[:,None]+np.arange(5)]=[[.5,0],[.0,.49],[.50,.5],[1.,.49],[.5,1.]]
+        n=mesh['n'][ix]
+        n=unit(n*np.where(n[:,2:]>0.,1.,-1.)+.294*up)
+        for name,_,mat in fronds:
+            x,y,z=mat[:,3]
+            if not on_stairs(x,y):continue
+            total+=1
+            v=coords(xform(p[ix],mat),normal(n,mat),uv[ix],col[ix])
+            # The highest-frequency layer is backed by the existing bent clumps at distance.
+            scene.add('Fern~',4+(17<<8),int(y//4)*20+int(x//4),v,mirror(q,mat))
+    print('ground ferns',total,flush=True)
 def grass():
     loc=instances(range(110,139))+instances(range(198,211))+instances(range(232,236))
     ids=np.asarray([j for k,j,M in loc])
@@ -56,6 +87,7 @@ def grass():
     idx[ids==111]=2
     sz=np.where(other,1.23,1.12)*rng.uniform(.88,1.12,n)
     sz[ids==110]*=1.23
+    sz[(ids>=232)&on_stairs(p[:,0],p[:,1])]*=.58
     waterside=p[:,1]<-.55
     sz[waterside]*=np.where(other[waterside],.55,.846)
     sz[waterside]*=1.-.29*np.exp(-.7*p[waterside,0]**2)
@@ -158,5 +190,5 @@ def bush():
     v=rng.uniform(.29,1.29,n)*(.39+.61*sat((p[:,1]-3.8)/3.7))
     tone=rng.uniform([.26,.35,.24],[.71,.79,.59],(n,3))
     emit('Spray',p,M,rng.integers(24,28,n),tone,v,2+(48<<8),False,2)
-flowers();small();grass();bush()
+flowers();small();grass();bush();understory()
 scene.save(bake/'Verge.bin','verge.json')
