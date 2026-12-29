@@ -1,5 +1,11 @@
 # 水凪站 · FPV 02.6
 
+[使用与维护指南](AGENTS.md) · [第三版审片页](Preview/FilmV3/index.html) · [完整演示](Preview/FilmV3/Minagi-FPV-V3.mp4) · [飞行原声](Preview/FilmV3/Minagi-Flight-V3.mp4) · [五阶段分解](Preview/FilmV3/Minagi-Breakdown.mp4)
+
+![水凪駅 · 黄昏](Preview/FilmV3/Minagi-FPV-Cover.png)
+
+[带画报修复的自由试飞](Preview/FilmV3/Play.command) 和 [自动回放](Preview/FilmV3/Replay.command) 使用独立 V3 副本。只看影片可在 Git LFS 拉取完成后直接播放本地 MP4。
+
 [启动试飞](Start60.command)　·　[四个机位的九种天色](Preview/Weather/index.html)　·　[53 秒游戏内航线](Preview/Weather/Weather.mp4)　·　[天气说明、实拍与测试](WEATHER.md)
 
 - 默认停在候车室外的 **14 号站台路面起点**。按住 **Space** 离地，松开后照常飞行。**Home** 回路面，**R** 回当前起点，**L** 去湖上练习。启动时电机关闭，屏幕显示的 ALT 从湖面算起。
@@ -69,8 +75,8 @@
 git lfs install
 
 # 克隆（LFS 文件会随克隆一起拉取）
-git clone <本仓库地址>
-cd FPV02
+git clone https://github.com/ShinanoMusashi/MinagiFPV.git
+cd MinagiFPV
 
 # 若克隆时跳过了大文件，可手动补齐
 git lfs pull
@@ -163,7 +169,7 @@ git lfs pull
 - [`Tools/check.sh`](Tools/check.sh) 用引擎键鼠事件检查常用操作、穿门过鸟居、站台、横梁与水面最低高度。它会重新写入 `Preview/` 中的 11 张历史截图。本轮在独立副本运行，保留了[检查结果](Preview/Ground/Data/verification.txt)。
 - [`Tools/take.sh`](Tools/take.sh)：按固定步长用相同飞行计算录制帧，再用 ffmpeg 编码成 30 fps 视频（录制帧率不代表交互帧率）。
 
-> 注：验证产物目录 `Proof/`、源素材 `SourceArt/`、以及 `Bake/`、`Intermediate/` 等可重新生成/烘焙的内容未纳入本仓库，以控制体积。需要时可用 `Tools/` 下脚本重新生成。
+> 注：验证产物目录 `Proof/`、源素材 `SourceArt/`、以及 `Bake/`、`Intermediate/` 等可重新生成/烘焙的内容未纳入本仓库，以控制体积。重烘焙与直接复剪需另备本机源素材和母版，详见 [AGENTS.md](AGENTS.md)。
 
 ## 八、素材与授权
 
