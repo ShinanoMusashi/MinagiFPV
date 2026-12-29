@@ -43,9 +43,9 @@ struct FMinagiHull
             }
             const FVector3f Lo=A.ComponentMin(B).ComponentMin(C)-FVector3f(Radius+.2f);
             const FVector3f Hi=A.ComponentMax(B).ComponentMax(C)+FVector3f(Radius+.2f);
-            if(Hi.Z<18||Lo.Z>7100||Hi.X<-10500||Lo.X>10500||Hi.Y<-5200||Lo.Y>12300)continue;
+            if(Hi.Z<Radius||Lo.Z>7100||Hi.X<-10500||Lo.X>10500||Hi.Y<-5200||Lo.Y>12300)continue;
             if(FVector3f::CrossProduct(B-A,C-A).SizeSquared()<.000001f)continue;
-            auto Start=Cell(Lo.ComponentMax(FVector3f(-10500,-5200,18)));
+            auto Start=Cell(Lo.ComponentMax(FVector3f(-10500,-5200,0)));
             auto Stop=Cell(Hi.ComponentMin(FVector3f(10500,12300,7120)));
             const int32 Id=Tris.Add({A,B,C,Lo,Hi});
             Surfaces.Add(Face);
@@ -80,12 +80,30 @@ struct FMinagiHull
     {
         return DistanceDown(P,P.Z+1.f,true)<P.Z+1.f;
     }
-    bool Sweep(FHitResult& Hit,const FVector& Start,const FVector& End)const
+    // The lake spans the whole play area, at Z=0. Only the part of the
+    // sweep above first water contact may hit a solid (e.g. a shore rock).
+    // Checking the swept interval catches both skims and fast dives.
+    bool SweepToLake(FHitResult& Hit,const FVector& Start,const FVector& End,bool& Water,double R=Radius)const
+    {
+        Water=false;
+        if(End.Z>R&&Start.Z>R)return Sweep(Hit,Start,End,R);
+        const double Fraction=Start.Z<=R?0.:(Start.Z-R)/(Start.Z-End.Z);
+        const FVector Entry=Start+(End-Start)*Fraction;
+        if(Fraction>0&&Sweep(Hit,Start,Entry,R))
+        {
+            Hit.Time*=float(Fraction);
+            return true;
+        }
+        Water=true;
+        Hit.Location=Entry;Hit.Time=float(Fraction);Hit.Normal=FVector::UpVector;
+        return true;
+    }
+    bool Sweep(FHitResult& Hit,const FVector& Start,const FVector& End,double R=Radius)const
     {
         const FVector Move=End-Start;
         // No step is larger than one third of the radius. Test both sides of
         // each triangle, including the open door rebate and the torii crossbar.
-        const int Steps=FMath::Max(1,FMath::CeilToInt(Move.Size()/3.5));
+        const int Steps=FMath::Max(1,FMath::CeilToInt(Move.Size()/FMath::Min(3.5,R/3.)));
         // Find a bracket with cheap broad-phase samples. On a hit only,
         // bisect the interval, testing all nearby triangles at each candidate.
         // Choosing a normal from a point 3 cm inside a narrow post gave a
@@ -96,7 +114,7 @@ struct FMinagiHull
             const FVector3f Test(P);
             const auto* Bin=Bins.Find(Cell(Test));
             if(!Bin)return false;
-            double MinSq=Radius*Radius;
+            double MinSq=R*R;
             FVector N=FVector::ZeroVector;
             int32 Face=INDEX_NONE;
             for(int Id:*Bin)
@@ -113,8 +131,8 @@ struct FMinagiHull
             if(Face==INDEX_NONE)return false;
             Hit=FHitResult();
             Hit.bBlockingHit=true;Hit.FaceIndex=Face;Hit.Time=T;Hit.Normal=N;Hit.ImpactNormal=N;
-            Hit.Location=P+N*(Radius-FMath::Sqrt(MinSq));
-            Hit.ImpactPoint=Hit.Location-N*Radius;
+            Hit.Location=P+N*(R-FMath::Sqrt(MinSq));
+            Hit.ImpactPoint=Hit.Location-N*R;
             return true;
         };
         for(int i=0;i<=Steps;i++)

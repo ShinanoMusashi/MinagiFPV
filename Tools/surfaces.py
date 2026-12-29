@@ -98,7 +98,7 @@ float2 xy=Point.xy*.01;
 float wave=sin(12.3*xy.x+20.2*xy.y-Seconds*1.7)+.52*sin(14.1*xy.x-5.81*xy.y+Seconds*.923);
 float drift=sin(20.1*xy.x+4.12*xy.y+Seconds*.87);
 float useWarp=smoothstep(.0,38.,depth);
-return float3(float2(drift*.51,wave*.86)*useWarp,depth*(1.-ratio));
+return smoothstep(3.,23.,Camera.z)*float3(float2(drift*.51,wave*.86)*useWarp,depth*(1.-ratio));
 """.replace('Camera.xyz.xy','Camera.xy'),{'Point':p,'Camera':cam,'Seconds':expr('Time',-1230,1723)},3,-404,1370),'WORLD_POSITION_OFFSET')
 def slope(q,level):
  prop(shader('float2 xy=(Map.rg-.5)*'+str(level*2.)+';return normalize(float3(xy,sqrt(saturate(1.-dot(xy,xy)))));',{'Map':q},3,-570,750),'NORMAL')

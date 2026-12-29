@@ -1,8 +1,8 @@
 # 水凪駅 · FPV 02 试飞记录
 
-当前版本为 [02.1 雨后低飞](PAVING.md)。[同机位对照与实时帧率](Preview/Ground/index.html)包含本轮地面返修，以下数据保留 02 版原始记录。
+当前试飞见 [02.8 落水、四架固定翼与四轴对照](Preview/Flight28/README.md)。以下保留历史记录。原版为 [02.1 雨后低飞](PAVING.md)。[同机位对照与实时帧率](Preview/Ground/index.html)包含本轮地面返修，以下数据保留 02 版原始记录。
 
-[启动游戏](Start.command)　/　[对照页](Preview/index.html)　/　[同步对照](Preview/Compare.mp4)　/　[31 秒穿林](Preview/UnderLeaves.mp4)　/　[13 秒图传](Preview/Minagi.mp4)　/　[键位和环境要求](README.md)
+[启动游戏](Start.command)　/　[对照页](Preview/index.html)　/　[同步对照](Preview/Compare.mp4)　/　[31 秒穿林](Preview/UnderLeaves.mp4)　/　[13 秒图传](Preview/Minagi.mp4)　/　[键位和环境要求](GUIDE.md)
 
 ## 先飞一圈
 

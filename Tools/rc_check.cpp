@@ -130,22 +130,34 @@ int main()
     Rig RollFree;RollFree.U[Roll]=.52f;RollFree.Run(82);RollFree.U[Roll]=0;RollFree.Run(150);
     const double Tilt=RollFree.Up().Z;
     RollFree.Run(100);expect(RollFree.Up().Y>.3&&std::abs(RollFree.Up().Z-Tilt)<.022,"acro released stick");
-    Rig Level;Level.Acro=false;Level.U[Roll]=.75f;Level.Run(106);expect(Level.Up().Y>.21&&Level.V.Y>0,"bank right");
+    for(bool Fast:{false,true})for(int Axis:{Roll,Pitch})for(float Sign:{-1.f,1.f})
+    {
+        Rig R;R.M=FProfile::RadioMaster();R.Acro=Fast;
+        R.U[Axis]=Sign*.42f;R.Run(52);R.U[Axis]=0;R.Run(153);
+        const Vec Before=R.Up();
+        const double Held=(Axis==Roll?Before.Y:Before.X)*Sign;
+        R.Run(432);
+        const double Drift=(R.Up()-Before).Length()*Degrees;
+        expect(Held>.17&&Held<.65&&Drift<.08&&R.F.Omega.Length()<.0001,"rate release holds tilt on both axes");
+        expect(R.F.Requested.Length()<1.e-7&&R.V.Length()>2,"neutral asks for zero body rate, no position brake");
+        if(Sign>0)std::cout<<(Fast?"Fast":"Soft")<<(Axis==Roll?" roll ":" pitch ")<<std::asin(Held)*Degrees<<" deg | drift "<<Drift<<" deg\n";
+    }
+    Rig Level;Level.Acro=false;Level.M.SetNormalMode(1);Level.U[Roll]=.75f;Level.Run(106);expect(Level.Up().Y>.21&&Level.V.Y>0,"bank right");
     Level.U[Roll]=0;Level.Run(318);
     std::cout<<"Released stick | body up.z acro "<<Tilt<<" angle "<<Level.Up().Z<<'\n';
     expect(Level.Up().Z>.998,"angle recenter");
-    Rig Nose;Nose.Acro=false;Nose.U[Pitch]=.8f;Nose.Run(133);
+    Rig Nose;Nose.Acro=false;Nose.M.SetNormalMode(1);Nose.U[Pitch]=.8f;Nose.Run(133);
     expect(Nose.Up().X>.2&&Nose.V.X>0,"positive pitch travels forward");
     Rig Spin;Spin.U[Yaw]=.5f;Spin.Run(91);expect(Spin.F.Omega.Z>1.,"yaw right");
     Rig Inv;Inv.F.Q=Attitude::Arc({3.14159265,0,0});Inv.Run(6);
     expect(Inv.F.Acceleration.Z<-18.,"inverted thrust");
-    Inv.Acro=false;Inv.Run(570);expect(Inv.Up().Z>.99,"inverted recovery");
+    Inv.Acro=false;Inv.M.SetNormalMode(1);Inv.Run(570);expect(Inv.Up().Z>.99,"inverted recovery");
     {
         const auto Z=FProfile::RadioMaster();
         auto Soft=Z.Rates[2];
         Soft.Center=75;
         expect(Soft.AngleStick(.25f)<Z.Rates[2].AngleStick(.25f)&&std::abs(Soft.AngleStick(-1)+1)<1.e-6,"angle center sensitivity retains full authority");
-        expect(Z.Valid(8)&&!Z.Spring&&Z.Assisted(false)&&!Z.Assisted(true)&&Z.ModeLatch&&Z.Boost==5&&Z.Mode==7&&Z.Reset==8,"Zorro Mode 2 + measured switches");
+        expect(Z.Valid(8)&&!Z.Spring&&Z.BottomThrottle(false)&&Z.BottomThrottle(true)&&Z.ModeLatch&&Z.Boost==5&&Z.Mode==7&&Z.Reset==8,"Zorro Mode 2 + measured switches");
         FProfile Switches=Z;
         expect(!Switches.BindAux(1,2)&&Switches.Valid(8),"protect shared axes");
         expect(Switches.BindAux(0,8)&&Switches.Reset==5&&Switches.Boost==8&&Switches.Valid(8),"aux swap");
@@ -200,7 +212,30 @@ int main()
             Live.Buttons=1u<<(B-17);
             expect(Aux.Step(Live,B)&&!Aux.Step(Live,B),"momentary and held aux");
         }
-        Rig Hold;Hold.M=Z;Hold.U[0]=.5f;Hold.F.Input=Hold.U;Hold.S.Sag=true;Hold.Acro=false;
+        for(bool Acro : {false,true})
+        {
+            FSetup Setup;Setup.Weather(0);
+            FPlant Motors;Motors.Start({},0,25.16f,Setup);
+            double PrevRPM=0;
+            for(int Percent : {0,2,5,10,20,40,50,75,100,0})
+            {
+                Live.DecodeEdge(2,int(2047*Percent/100.));
+                Live.DecodeEdge(0,1024);Live.DecodeEdge(1,1024);
+                expect(Z.Read(Live,Out)&&std::abs(Out[Throttle]-Percent*.01)<.008,"CH3 full lever range");
+                for(int J=0;J<156;J++)
+                {
+                    Vec V{};
+                    Motors.Step(Setup,Z,Out,Acro,{0,0,1.66},V,1./240.,.11,0,false,true);
+                }
+                expect(!Motors.VerticalHold,"no implicit hold in Normal or Acro");
+                expect(Percent?Motors.Motor[0]>PrevRPM:Motors.Motor[0]==0&&Motors.Current==0,"monotone pad RPM and full cut");
+                expect((Motors.Support>1)==(Percent>=40),"low stick spools before weight clears pad");
+                PrevRPM=Motors.Motor[0];
+            }
+            Rig Drop;Drop.M=Z;Drop.Acro=Acro;Drop.U={};Drop.Run(155);
+            expect(Drop.V.Z<-4.3&&!Drop.F.VerticalHold,"stock Zorro falls on cut");
+        }
+        Rig Hold;Hold.M=Z;Hold.M.HoldHeight=true;Hold.U[0]=.5f;Hold.F.Input=Hold.U;Hold.S.Sag=true;Hold.Acro=false;
         Hold.S.Weather(2);Hold.Run(2400);
         std::cout<<"Zorro altitude hold 10s in crosswind, dZ "<<Hold.P.Z-12<<" m, dX "<<Hold.P.X<<" m\n";
         expect(std::abs(Hold.P.Z-12)<.09&&Hold.P.X<-.9,"hold preserves wind");
@@ -219,7 +254,7 @@ int main()
         expect(Faster.P.Z>Air.P.Z+.31,"boost above hover without cheating rated thrust");
         for(int J=0;J<3;J++)
         {
-            Rig A;A.S.Preset(J);A.Acro=false;A.S.Sag=true;A.M=Z;A.U[0]=.5;A.F.Start({},.5,24.9,A.S);
+            Rig A;A.S.Preset(J);A.Acro=false;A.S.Sag=true;A.M=Z;A.M.HoldHeight=true;A.U[0]=.5;A.F.Start({},.5,24.9,A.S);
             for(int K=0;K<2400;K++)
             {
                 const double H=K%2?1./301.:1./240.;

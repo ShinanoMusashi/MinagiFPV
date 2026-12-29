@@ -21,10 +21,10 @@ struct FMinagiThrottleGate
 {
     bool Open=false;
     void Close(){Open=false;}
-    // Normal: middle is hover, -1..1. Sports: bottom is no drive, 0..1.
-    float Pass(float Throttle,bool Sports)
+    // Direct lever: zero at the bottom. Height hold / spring stick: neutral at centre.
+    float Pass(float Throttle,bool Bottom)
     {
-        const float V=Sports?Throttle:MinagiRemoteMath::Centre(2*Throttle-1,.08f);
+        const float V=Bottom?Throttle:MinagiRemoteMath::Centre(2*Throttle-1,.08f);
         if(V==0)Open=true;
         return Open?V:0.f;
     }

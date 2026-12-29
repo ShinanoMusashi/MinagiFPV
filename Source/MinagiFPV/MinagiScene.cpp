@@ -1,5 +1,6 @@
 #include "MinagiPilot.h"
 #include "MinagiHull.h"
+#include "MinagiBasin.h"
 #include "MinagiWash.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
@@ -18,6 +19,7 @@
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Engine/GameViewportClient.h"
+#include "GameFramework/PlayerController.h"
 #include "UnrealClient.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialRenderProxy.h"
@@ -109,6 +111,7 @@ bool AMinagiPilot::BuildLake()
     using namespace MinagiScene;
     const double Start=FPlatformTime::Seconds();
     Hull=MakeShared<FMinagiHull>();
+    Basin=MakeShared<FMinagiBasin>();
     Wash=MakeShared<FMinagiWash>();
     UTexture2D* Grass=nullptr;
     UTexture2D* Patches=nullptr;
@@ -126,6 +129,8 @@ bool AMinagiPilot::BuildLake()
     auto* Dome=GetMat(TEXT("M_Sky"));
     auto* Water=GetMat(TEXT("M_Lake"));
     Link=GetMat(TEXT("M_Link"));
+    auto* Immersion=GetMat(TEXT("M_Submerge"));
+    if(Immersion)Submerge=UMaterialInstanceDynamic::Create(Immersion,this);
     WorldSky=MakeShared<FMinagiWeather>();
     if(Link) CameraGlass=UMaterialInstanceDynamic::Create(Link,this);
     TArray<uint8> Bytes;
@@ -144,6 +149,7 @@ bool AMinagiPilot::BuildLake()
     int64 SunCursor=12;
     TMap<FString,UMaterialInstanceDynamic*> Palette;
     TSet<UMaterialInterface*> Surfaces={Base,Grove,Dome,Water,Link.Get()};
+    if(Immersion)Surfaces.Add(Immersion);
     TArray<UPrimitiveComponent*> Hidden;
     for(uint32 I=0;I<Count;++I)
     {
@@ -215,6 +221,7 @@ bool AMinagiPilot::BuildLake()
         if(Key==TEXT("Ajisai~TP06")||Key==TEXT("Reef~TP09")||Key==TEXT("Lacquer~TP10")||Key==TEXT("Fern~"))
             ChartBasis(Section);
         if(bReed||bSward)Wash->IndexRoots(Section,bSward);
+        if((G.Flags&4)&&(Key==TEXT("Shale~Stone")||Key==TEXT("StoneBed~")))Basin->Survey(Section);
         Faces+=G.Indices/3;
         // The Tripo pole (07) is only one of the timber packets. The other
         // stems, braces and wires were previously exported as decoration.
@@ -282,7 +289,20 @@ bool AMinagiPilot::BuildLake()
     for(int j=0;j<=1;j++)for(int i=0;i<=1;i++)
         PutVertex(Sheet,FVector(87000*(2*i-1),87000*(2*j-1),0),FVector::UpVector,FVector2D(i,j));
     Sheet.ProcIndexBuffer.Append({0u,2u,1u,1u,2u,3u});
-    Hidden.Add(AddSurface(Station,Sheet,Lake,false));
+    LakePlane=AddSurface(Station,Sheet,Lake,false);
+    Hidden.Add(LakePlane.Get());
+    if(auto* FloorMaterial=GetMat(TEXT("M_Lakebed")))
+    {
+        Surfaces.Add(FloorMaterial);
+        auto* Bed=UMaterialInstanceDynamic::Create(FloorMaterial,Station);
+        WorldSky->Surfaces.Add(Bed);
+        FProcMeshSection Terrain;
+        Basin->Build(Terrain);
+        DeepBed=AddSurface(Station,Terrain,Bed,false);
+        Hidden.Add(DeepBed.Get());
+        LakeVisibility(false,false);
+    }
+    else {UE_LOG(LogTemp,Error,TEXT("MINAGI missing lakebed"));return false;}
     Mirror=NewObject<USceneCaptureComponent2D>(this);
     Mirror->TextureTarget=WaterRT;
     Mirror->FOVAngle=Cam->FieldOfView;
@@ -388,11 +408,32 @@ void AMinagiPilot::PrimeSkylights()
     ApplyWeather();
 }
 
+void AMinagiPilot::LakeVisibility(bool Wet,bool Below)
+{
+    if(LakeShader&&!Wet)LakeShader->SetVectorParameterValue(TEXT("SplashAt"),FLinearColor::Black);
+    // The two procedural meshes stay registered and resident. Toggling
+    // component visibility rebuilds the lakebed proxy (and its GPU buffers)
+    // right on impact. Filter this player's view only. The reflection
+    // capture already excludes both of these components independently.
+    auto* PC=Cast<APlayerController>(GetController());
+    if(!PC)PC=GetWorld()->GetFirstPlayerController();
+    auto View=[PC](TWeakObjectPtr<UPrimitiveComponent> Part,bool Hide)
+    {
+        if(!Part.IsValid())return;
+        if(!PC){Part->SetVisibility(!Hide);return;}
+        if(!Part->IsVisible())Part->SetVisibility(true);
+        if(Hide)PC->HiddenPrimitiveComponents.AddUnique(Part);
+        else PC->HiddenPrimitiveComponents.RemoveSingleSwap(Part);
+    };
+    View(DeepBed,!Wet);
+    View(LakePlane,Below);
+}
+
 void AMinagiPilot::UpdateMirror(float Dt,bool bForce)
 {
-    if(!Mirror)return;
-    const FVector Pos=GetActorLocation();
-    const FRotator R=Rx.Active()?Cam->GetComponentRotation():GetActorRotation();
+    if(!Mirror||(Fall.Wet()&&Cam->GetComponentLocation().Z<=0))return;
+    const FVector Pos=ViewWing()?Cam->GetComponentLocation():GetActorLocation();
+    const FRotator R=(Rx.Active()||bWing)?Cam->GetComponentRotation():GetActorRotation();
     MirrorDelay-=Dt;
     int32 W=864,H=486;
     if(auto* Client=GetWorld()->GetGameViewport(); Client&&Client->Viewport)
@@ -406,7 +447,7 @@ void AMinagiPilot::UpdateMirror(float Dt,bool bForce)
     }
     if(!bForce && MirrorDelay>0 && LastView.Rotator().Equals(R,5.0))return;
     if(!bForce && TimeAir>2 && LastView.GetLocation().Equals(Pos,.025)&&LastView.Rotator().Equals(R,.08))return;
-    LastView=GetActorTransform();
+    LastView=ViewWing()?Cam->GetComponentTransform():GetActorTransform();
     if(Rx.Active())LastView.SetRotation(R.Quaternion());
     MirrorDelay=1.f/32.f;
     const FVector Origin(Pos.X,Pos.Y,-Pos.Z);

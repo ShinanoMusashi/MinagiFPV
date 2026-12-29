@@ -16,8 +16,11 @@ namespace MinagiDeck
 constexpr float Width=1088,Height=652,Top=164,Gap=59,Left=37,Right=604;
 constexpr int TabBase=20,Play=30,RestartAction=31,Lake=32,Save=33,Exit=34;
 constexpr float Buttons[]={37,239,432,662,889,1061};
-constexpr int Rows[]={6,6,5,6};
+constexpr int Rows[]={7,6,5,6};
+constexpr float First(int Page){return Page==0?154.f:Top;}
+constexpr float PitchY(int Page){return Page==0?51.f:Gap;}
 constexpr int Practice[]={10,11,12,13,3,2};
+constexpr int WingPractice[]={10,11,12,13,3,6};
 constexpr int TabCount=7;
 constexpr float TabsAt=261,TabSpan=90;
 constexpr float SliderStart=344,SliderEnd=486;
@@ -29,12 +32,13 @@ struct FOption
     EAdjust Style=EAdjust::Switch;
     float Low=0, High=1, Step=1;
 };
-const FOption Options[][6]={
+const FOption Options[][7]={
     {
         {TEXT("飞行模式"),TEXT("P  随时切换，飞行位置和速度会保留"),EAdjust::Mode},
+        {TEXT("机型"),TEXT("F2  在四轴与上次选的固定翼间切换。换机后油门归零")},
         {TEXT("前进方向"),TEXT("M  跟随机头俯冲，或沿水平面前进")},
-        {TEXT("撞击处理"),TEXT("练习时可选滑行，保留碰撞并避免炸机")},
-        {TEXT("自动复飞"),TEXT("落稳 2.5 秒后返回上次起飞点")},
+        {TEXT("撞击处理"),TEXT("练习滑行仅对固体生效，碰到水面会沉没")},
+        {TEXT("自动复飞"),TEXT("落地 2.5 秒或落水 4.6 秒后返回起点")},
         {TEXT("滚转速率"),TEXT("Sports 手动滚转和特技的转动速度"),EAdjust::Scale,240,600,30},
         {TEXT("鼠标灵敏度"),TEXT("同时调整转向与俯仰的响应"),EAdjust::Scale,.5f,1.8f,.05f}
     },
@@ -63,10 +67,19 @@ const FOption Options[][6]={
         {TEXT("候车室正门"),TEXT("恢复最初的机位，穿过半开的门飞向鸟居")}
     }
 };
-int Hit(float X,float Y)
+const FOption WingViews[]={
+    {TEXT("湖上巡航"),TEXT("向东平飞，试试压坡度再轻拉升降舵")},
+    {TEXT("穿越鸟居"),TEXT("从岸边平飞穿门，注意翼尖和横梁")},
+    {TEXT("山寺上空"),TEXT("在林线上方观察风，越过寺庙飞向湖面")},
+    {TEXT("沿线西行"),TEXT("顺着铁轨飞，注意架空线和电杆")},
+    {TEXT("湖心回望"),TEXT("从湖心朝向车站与后山飞行")},
+    {TEXT("沿岸低飞"),TEXT("贴近湖岸向东飞，练习小幅修正")}
+};
+int Hit(float X,float Y,int Page=-1)
 {
     if(Y>=15&&Y<=92&&X>=TabsAt&&X<TabsAt+TabSpan*TabCount)return TabBase+int((X-TabsAt)/TabSpan);
-    if(Y>=Top-Gap*.5f&&Y<Top+5.5f*Gap&&X>=Left&&X<=Right)return int((Y-Top)/Gap+.5f);
+    const float Row=(Y-First(Page))/PitchY(Page)+.5f;
+    if(Row>=0&&Row<(Page==0?7:6)&&X>=Left&&X<=Right)return int(Row);
     if(Y>=561&&Y<=618)
         for(int I=0;I<5;++I)if(X>=Buttons[I]&&X<Buttons[I+1]-10)return Play+I;
     return -1;
@@ -82,6 +95,19 @@ bool AMinagiPilot::SavePreferences() const
 {
     FString Data=TEXT("[Minagi.24]\n");
     auto Store=[&](const TCHAR* Key,float V){Data+=FString::Printf(TEXT("%s=%.4f\n"),Key,V);};
+    Store(TEXT("FixedWing"),bWing);Store(TEXT("FollowWing"),bChase);Store(TEXT("InvertElevator"),bInvertElevator);
+    Store(TEXT("WingType"),WingType);
+    for(int I=0;I<MinagiRX::FleetSize;++I)
+    {
+        const auto& T=WingTune[I];
+        const auto& Switch=SurfacesInput[I];
+        Store(*FString::Printf(TEXT("Plane%dAux"),I),Switch.Channel);
+        Data+=FString::Printf(TEXT("Plane%dRadio=%llu\n"),I,static_cast<unsigned long long>(Switch.Receiver));
+        Store(*FString::Printf(TEXT("Plane%dMass"),I),T.Mass);
+        Store(*FString::Printf(TEXT("Plane%dPower"),I),T.Thrust);
+        Store(*FString::Printf(TEXT("Plane%dMotor"),I),T.Response);
+        Store(*FString::Printf(TEXT("Plane%dDrag"),I),T.Drag);
+    }
     Store(TEXT("Sports"),bSports);Store(TEXT("NormalDive"),bSports?bOtherCourse:bCourse);
     Store(TEXT("SportsDive"),bSports?bCourse:bOtherCourse);
     Store(TEXT("Crash"),bBreakOnHit);Store(TEXT("Restart"),bAutoReset);
@@ -115,6 +141,22 @@ void AMinagiPilot::ReadPreferences()
     Atmos.Glare=Read(TEXT("SunGlare="),1,0,1.5f);
     Atmos.Fireflies=Read(TEXT("Motes="),1,0,1.5f);
     Atmos.RainGain=Read(TEXT("RainVolume="),.74f);
+    bWing=Read(TEXT("FixedWing="),0)>.5f;bChase=Read(TEXT("FollowWing="),0)>.5f;
+    WingType=FMath::RoundToInt(Read(TEXT("WingType="),0,0,MinagiRX::FleetSize-1));
+    for(int I=0;I<MinagiRX::FleetSize;++I)
+    {
+        auto& T=WingTune[I];
+        auto& Switch=SurfacesInput[I];
+        Switch.Channel=FMath::RoundToInt(Read(*FString::Printf(TEXT("Plane%dAux="),I),0,-16,16));
+        uint64 DeviceId=0;
+        if(FParse::Value(*Data,*FString::Printf(TEXT("Plane%dRadio="),I),DeviceId))Switch.Receiver=DeviceId;
+        else Switch={};
+        T.Mass=Read(*FString::Printf(TEXT("Plane%dMass="),I),.68f,.32f,1.2f);
+        T.Thrust=Read(*FString::Printf(TEXT("Plane%dPower="),I),34,18,58);
+        T.Response=Read(*FString::Printf(TEXT("Plane%dMotor="),I),31,12,75);
+        T.Drag=Read(*FString::Printf(TEXT("Plane%dDrag="),I),1,.35f,2.2f);
+    }
+    bInvertElevator=Read(TEXT("InvertElevator="),0)>.5f;
     bSports=Read(TEXT("Sports="),bSports)>.5f;
     const bool LevelDive=Read(TEXT("NormalDive="),0.f)>.5f;
     const bool SportDive=Read(TEXT("SportsDive="),1.f)>.5f;
@@ -181,7 +223,7 @@ void AMinagiPilot::Command(APlayerController* PC,int Id,int Direction,float Mous
     if(Desk.Page==3)
     {
         ShowMenu(PC,false);
-        ResetFlight(Practice[Id]);
+        ResetFlight(bWing?WingPractice[Id]:Practice[Id]);
         return;
     }
     const auto& Entry=Options[Desk.Page][Id];
@@ -198,11 +240,17 @@ void AMinagiPilot::Command(APlayerController* PC,int Id,int Direction,float Mous
     switch(10*Desk.Page+Id)
     {
         case 0:SetSport(Mouse>=315?Mouse>=457:!bSports);break;
-        case 1:bCourse=!bCourse;break;
-        case 2:bBreakOnHit=!bBreakOnHit;break;
-        case 3:bAutoReset=!bAutoReset;break;
-        case 4:Slide(RollLimit);break;
-        case 5:Slide(StickScale);break;
+        case 1:
+        {
+            const int Pick=bWing?WingType+1:0;
+            SelectAircraft(Mouse>=220?FMath::Clamp(int((Mouse-220)/75),0,4):(Pick+(Direction<0?4:1))%5);
+            break;
+        }
+        case 2:if(bWing)bInvertElevator=!bInvertElevator;else bCourse=!bCourse;break;
+        case 3:bBreakOnHit=!bBreakOnHit;break;
+        case 4:bAutoReset=!bAutoReset;break;
+        case 5:Slide(RollLimit);break;
+        case 6:Slide(StickScale);break;
         case 10:Slide(ViewFov);if(Cam->FieldOfView!=ViewFov){Cam->SetFieldOfView(ViewFov);UpdateMirror(0,true);}break;
         case 11:bShowOSD=!bShowOSD;break;
         case 12:bFiltered=!bFiltered;ApplyLink();break;
@@ -234,6 +282,7 @@ void AMinagiPilot::ReadMenu(APlayerController* PC,float Dt)
         X=.5f*W+(TrialCursor.X-.5f*Width)*Scale;
         Y=.5f*H+(TrialCursor.Y-.5f*Height)*Scale;
     }
+    if(Tap(EKeys::F2)&&!Rx.Wizard()&&Rx.LearnSwitch<0){SelectWing(!bWing);RadioSelectPage(0);Desk.Row=1;return;}
     if(Desk.Page==6)
     {
         WeatherMenu(PC,Dt,(X-.5f*W)/FMath::Max(.001f,Scale)+.5f*Width,(Y-.5f*H)/FMath::Max(.001f,Scale)+.5f*Height,InView);return;
@@ -247,7 +296,7 @@ void AMinagiPilot::ReadMenu(APlayerController* PC,float Dt)
     {
         X=(X-.5f*W)/Scale+.5f*Width;
         Y=(Y-.5f*H)/Scale+.5f*Height;
-        int Id=Hit(X,Y);
+        int Id=Hit(X,Y,Desk.Page);
         if(Id>=Rows[Desk.Page]&&Id<TabBase)Id=-1;
         const FVector2D P(X,Y);
         if(!P.Equals(Desk.Cursor,.4))
@@ -360,6 +409,17 @@ void AMinagiOSD::DrawAlerts(const AMinagiPilot& D,float Unit,float W,float H)
     using namespace MinagiDeck;
     const FBrush B{*this,*Canvas,Sans.Get(),Mono.Get(),Unit,W*.5f,H*.5f};
     const auto& Crash=D.Fall;
+    if(Crash.Wet())
+    {
+        const float Fade=FMath::SmoothStep(2.7f,3.45f,Crash.Stationary);
+        const float Bottom=H*.5f-83;
+        FString Action=TEXT("R  复飞");
+        if(D.Rx.Active()&&D.Rx.Map.Reset>0&&D.Rx.Map.Reset<=16)
+            Action=FString::Printf(TEXT("R  /  CH%d   复飞"),D.Rx.Map.Reset);
+        if(D.bAutoReset)Action=FString::Printf(TEXT("%.1f s   自动复飞"),FMath::Max(0.f,Crash.ResetDelay()-Crash.Stationary));
+        B.Type(TEXT("落水     ·     ")+Action+TEXT("      TAB  设置"),0,Bottom,17,Paint(0xa8c4c8,.94f*Fade),false,true);
+        return;
+    }
     if(D.HitTime>0)
     {
         const float Fade=D.HitTime/.19f*D.HitSize;
@@ -405,17 +465,16 @@ void AMinagiOSD::DrawAlerts(const AMinagiPilot& D,float Unit,float W,float H)
         B.Type(Label,LeftEdge+Span+58,Mid,18,Paint(0xf0f3ee,A),false,true);
         return;
     }
-    const bool Wet=Crash.Phase==EMinagiPhase::Water;
-    const auto Accent=Paint(Wet?0x7dd9e5:0xffac80);
+    const auto Accent=Paint(0xffac80);
     const auto White=Paint(0xf0f3ee);
     const float Base=H*.5f-161;
     B.Box(-244,Base-35,488,70,Paint(0x09181d,.88f));
     B.Box(-244,Base-35,4,70,Accent);
-    B.Type(Wet?TEXT("落水"):Crash.Stopped()?TEXT("已坠机"):TEXT("失控"),-220,Base,21,Accent);
+    B.Type(Crash.SoftLanding?TEXT("已着陆"):Crash.Stopped()?TEXT("已坠机"):TEXT("失控"),-220,Base,21,Accent);
     B.Type(FString::Printf(TEXT("%s   /   %.1f km/h"),Object(Crash.Material),Crash.Speed),-136,Base-14,17,White);
     B.Type(TEXT("R  复飞      TAB  飞行设置"),-136,Base+13,15,Paint(0xc5d0cb));
     if(D.bAutoReset&&Crash.Stopped())
-        B.Type(FString::Printf(TEXT("%.1f s"),FMath::Max(.0f,2.5f-Crash.Stationary)),184,Base,20,Accent,true,true);
+        B.Type(FString::Printf(TEXT("%.1f s"),FMath::Max(.0f,Crash.ResetDelay()-Crash.Stationary)),184,Base,20,Accent,true,true);
     else
     {
         B.Ring(194,Base,16,1.5f,Accent);
@@ -429,7 +488,7 @@ void AMinagiOSD::DrawAlerts(const AMinagiPilot& D,float Unit,float W,float H)
 // separate from the moving horizon shown by the in-flight telemetry.
 namespace MinagiDeck
 {
-void Sketch(const FBrush& B,bool Sport,FLinearColor Accent)
+void Sketch(const FBrush& B,bool Sport,FLinearColor Accent,bool Wing=false,bool UnderHeader=false)
 {
     const auto Water=Paint(0x41595a),Fog=Paint(0x30484a),Trim=Paint(0x8eaba8);
     for(int I=0;I<2;++I)
@@ -461,7 +520,9 @@ void Sketch(const FBrush& B,bool Sport,FLinearColor Accent)
         const float T=J/112.f;
         const float A=T*2.f*PI;
         const float X=670+295*T+(Sport?75*FMath::Sin(A):0);
-        const float Y=165-19*T+(Sport?35*FMath::Cos(A):-10*FMath::Sin(A));
+        // The physics page reserves the first line for navigation shortcuts.
+        const float Y=UnderHeader?189-13*T+(Sport?24*FMath::Cos(A):-10*FMath::Sin(A))
+                                :165-19*T+(Sport?35*FMath::Cos(A):-10*FMath::Sin(A));
         if(J>0&&J%4!=0)B.Line(X0,Y0,X,Y,1.7f,Accent);
         X0=X;Y0=Y;
     }
@@ -470,6 +531,21 @@ void Sketch(const FBrush& B,bool Sport,FLinearColor Accent)
     {
         return FVector2D(989+X*FMath::Cos(Tilt)-Y*FMath::Sin(Tilt),Y0+X*FMath::Sin(Tilt)+Y*FMath::Cos(Tilt));
     };
+    if(Wing)
+    {
+        const auto Stroke=[&](float X,float Y,float X1,float Y1,float Thickness)
+        {
+            const auto P=Arm(X,Y),Q=Arm(X1,Y1);
+            B.Line(P.X,P.Y,Q.X,Q.Y,Thickness,Accent);
+        };
+        Stroke(-30,0,27,0,5);Stroke(-26,-12,-23,12,4);
+        Stroke(-26,-10,-17,0,3);Stroke(27,-11,27,11,2);
+        for(float S:{-1.f,1.f})
+        {
+            Stroke(8,0,-6,32*S,4);Stroke(-6,32*S,-11,32*S,3);Stroke(-11,32*S,-5,0,3);
+        }
+        return;
+    }
     for(float S:{-1.f,1.f})for(float T:{-1.f,1.f})
     {
         const FVector2D P=Arm(S*13,T*12);
@@ -521,28 +597,40 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
     B.Type(Menu.Page==3?TEXT("W / S   选择    ENTER   起飞"):TEXT("W / S   选择       A / D   调整"),380,114,14,Dim);
     for(int J=0;J<Rows[Menu.Page];++J)
     {
-        const float Y=Top+Gap*J;
+        const float Y=First(Menu.Page)+PitchY(Menu.Page)*J;
         const bool Active=Menu.Row==J;
-        const auto& Entry=Options[Menu.Page][J];
+        const auto& Entry=D.bWing&&Menu.Page==3?WingViews[J]:Options[Menu.Page][J];
         const int Index=10*Menu.Page+J;
         if(Active)
         {
-            B.Box(Left,Y-27,Right-Left,54,On);
-            B.Box(Left,Y-27,3,54,Accent);
+            const float Span=PitchY(Menu.Page)-5;
+            B.Box(Left,Y-Span*.5f,Right-Left,Span,On);
+            B.Box(Left,Y-Span*.5f,3,Span,Accent);
         }
-        else B.Box(Left,Y+29,Right-Left,1,Line);
+        else B.Box(Left,Y+PitchY(Menu.Page)*.5f,Right-Left,1,Line);
         if(Menu.Page==3)
         {
-            B.Type(FString::Printf(TEXT("%02d"),Practice[J]),Left+19,Y,16,Accent,true);
+            const int Start=D.bWing?WingPractice[J]:Practice[J];
+            B.Type(FString::Printf(TEXT("%02d"),Start),Left+19,Y,16,Accent,true);
             B.Type(Entry.Name,Left+67,Y,19,White);
-            if(Practice[J]==D.Spot)B.Type(TEXT("当前起点"),Right-168,Y,14,Dim);
+            if(Start==D.Spot)B.Type(TEXT("当前起点"),Right-168,Y,14,Dim);
             B.Type(TEXT("起飞"),Right-84,Y,16,Active?Accent:Dim);
             B.Line(Right-39,Y,Right-22,Y,1.5f,Dim);B.Line(Right-27,Y-5,Right-22,Y,1.5f,Dim);B.Line(Right-27,Y+5,Right-22,Y,1.5f,Dim);
             continue;
         }
-        const bool KBOnly=D.Rx.Active()&&(Index==1||Index==4||Index==5);
-        const FString Setting=KBOnly?FString(TEXT("键鼠   ·   "))+Entry.Name:FString(Entry.Name);
+        const bool KBOnly=D.Rx.Active()&&(Index==2||Index==5||Index==6);
+        const TCHAR* Name=D.bWing&&Index==2?TEXT("俯仰方向"):Entry.Name;
+        const FString Setting=KBOnly?FString(TEXT("键鼠   ·   "))+Name:FString(Name);
         B.Type(Setting,Left+19,Y,KBOnly?17:19,White);
+        if(Index==1)
+        {
+            const TCHAR* Fleet[]={TEXT("四轴"),TEXT("教练"),TEXT("短距"),TEXT("滑翔"),TEXT("三角翼")};
+            const int Pick=D.bWing?D.WingType+1:0;
+            B.Box(220,Y-19,375,38,Flat);
+            B.Box(222+75*Pick,Y-17,71,34,Accent);
+            for(int I=0;I<5;++I)B.Type(Fleet[I],257.5f+I*75,Y,17,I==Pick?Flat:Dim,false,true);
+            continue;
+        }
         if(Index==0)
         {
             B.Box(315,Y-19,280,38,Flat);
@@ -556,8 +644,8 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
             float V=0;bool Muted=false;
             switch(Index)
             {
-                case 4:V=D.RollLimit;break;
-                case 5:V=D.StickScale;break;
+                case 5:V=D.RollLimit;break;
+                case 6:V=D.StickScale;break;
                 case 10:V=D.ViewFov;break;
                 case 20:V=D.Master;break;
                 case 21:V=D.Level;Muted=D.bMuted;break;
@@ -570,7 +658,7 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
             B.Box(SliderStart,Y-1.5f,End-SliderStart,3,Tint);
             B.Box(End-2.5f,Y-7,5,14,Tint);
             const auto Value=Muted?FString(TEXT("静音")):
-                Index==4?FString::Printf(TEXT("%.0f°/s"),V):Index==5?FString::Printf(TEXT("%.2fx"),V):
+                Index==5?FString::Printf(TEXT("%.0f°/s"),D.bWing?V*D.Airplane().MaxRate(D.bSports)/420.f:V):Index==6?FString::Printf(TEXT("%.2fx"),V):
                 Index==10?FString::Printf(TEXT("%.0f°"),V):FString::Printf(TEXT("%.0f%%"),V*100);
             B.Type(Value,551,Y,17,Active?Accent:White,false,true);
         }
@@ -580,9 +668,9 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
             auto Toggle=[](bool bOn){return bOn?TEXT("开启"):TEXT("关闭");};
             switch(Index)
             {
-                case 1:Value=D.bCourse?TEXT("跟随机头"):TEXT("保持水平");break;
-                case 2:Value=D.bBreakOnHit?TEXT("炸机"):TEXT("练习滑行");break;
-                case 3:Value=Toggle(D.bAutoReset);break;
+                case 2:Value=D.bWing?(D.bInvertElevator?TEXT("W 抬头"):TEXT("W 低头")):D.bCourse?TEXT("跟随机头"):TEXT("保持水平");break;
+                case 3:Value=D.bBreakOnHit?TEXT("炸机"):TEXT("练习滑行");break;
+                case 4:Value=Toggle(D.bAutoReset);break;
                 case 11:Value=Toggle(D.bShowOSD);break;
                 case 12:Value=Toggle(D.bFiltered);break;
                 case 13:Value=Toggle(D.bMotors);break;
@@ -598,11 +686,28 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
             }
         }
     }
-    const bool RCHelp=D.Rx.Active()&&Menu.Page==0&&(Menu.Row==1||Menu.Row==4||Menu.Row==5);
-    B.Type(RCHelp?TEXT("本项仅影响键鼠。调杆量请去「遥控器」的「灵敏度」"):Options[Menu.Page][Menu.Row].Help,Left+5,512,16,Accent);
+    const bool RCHelp=D.Rx.Active()&&Menu.Page==0&&(Menu.Row==2||Menu.Row==5||Menu.Row==6);
+    const TCHAR* Help=Options[Menu.Page][Menu.Row].Help;
+    if(D.bWing)
+    {
+        if(Menu.Page==0&&Menu.Row==0)Help=TEXT("Sports 舵量更大。转弯先压坡度，再轻拉升降舵");
+        if(Menu.Page==0&&Menu.Row==1)
+        {
+            const TCHAR* Tips[]={TEXT("1080 mm  ·  教练机   /   副翼、升降舵与方向舵"),
+                TEXT("700 mm  ·  轻型高翼   /   G 切换收起、半襟翼与全襟翼"),
+                TEXT("1800 mm  ·  折叠桨   /   G 分两档升起副翼减速"),
+                TEXT("783 mm  ·  后推桨   /   双升降副翼混控，无方向舵")};
+            Help=Tips[D.WingType];
+        }
+        if(Menu.Page==0&&Menu.Row==2)Help=TEXT("只反转键鼠 W / S，遥控器仍可在通道映射中反向");
+        if(Menu.Page==0&&Menu.Row==5)Help=TEXT("标称空速下的键鼠满杆滚转速率，实际受空速影响");
+        if(Menu.Page==1&&Menu.Row==4)Help=TEXT("仅穿越机启用旋翼下洗，两种机型碰水都会沉没");
+        if(Menu.Page==3)Help=WingViews[Menu.Row].Help;
+    }
+    B.Type(RCHelp?TEXT("本项仅影响键鼠。调杆量请去「遥控器」的「灵敏度」"):Help,Left+5,512,16,Accent);
     B.Box(631,115,1,399,Line);
-    Sketch(B,D.bSports,Accent);
-    B.Type(D.Rx.Active()?D.bSports?TEXT("角速率飞行"):D.Rx.Map.HoldHeight?TEXT("自稳与定高"):TEXT("自稳飞行"):D.bSports?TEXT("特技操控"):TEXT("平稳飞行"),665,274,21,Accent);
+    Sketch(B,D.bSports,Accent,D.bWing);
+    B.Type(D.bWing?D.WingName():D.Rx.Active()?D.bSports?TEXT("全速角速率"):D.Rx.Map.BodyRates(false)?TEXT("柔和角速率"):D.Rx.Map.HoldHeight?TEXT("自稳与定高"):TEXT("自稳飞行"):D.bSports?TEXT("特技操控"):TEXT("平稳飞行"),665,274,21,Accent);
     B.Type(D.bSports?TEXT("SPORTS"):TEXT("NORMAL"),999,274,16,Accent,true,true);
     const TCHAR* SportKeys[]={TEXT("Q / E"),TEXT("Z / X"),TEXT("G"),TEXT("SHIFT + SPACE"),TEXT("C"),TEXT("P")};
     const TCHAR* SportLabels[]={TEXT("持续左滚 / 右滚"),TEXT("整圈滚转 / 半滚倒飞"),TEXT("后空翻"),TEXT("拔地拉升"),TEXT("回正并刹停"),TEXT("切换飞行模式")};
@@ -610,10 +715,33 @@ void AMinagiOSD::DrawPanel(const AMinagiPilot& D,float Unit,float W,float H)
     const TCHAR* FlyLabels[]={TEXT("前进、后退与横移"),TEXT("转向与俯仰"),TEXT("上升 / 下降"),TEXT("加速"),TEXT("切换起飞点"),TEXT("切换飞行模式")};
     for(int I=0;I<6;++I)
     {
+        if(D.bWing)
+        {
+            const TCHAR* Keys[]={TEXT("SPACE"),TEXT("W / S"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT / CTRL"),TEXT("C    /    F2")};
+            const TCHAR* NamesWing[]={TEXT("投掷 / 恢复巡航油门"),D.bInvertElevator?TEXT("拉起 / 低头"):TEXT("低头 / 拉起"),TEXT("向左 / 向右压坡度"),TEXT("左舵 / 右舵"),TEXT("增加 / 减少油门"),TEXT("切换视角 / 机型")};
+            const TCHAR* RemoteKeys[]={TEXT("左杆上下"),TEXT("左杆左右"),TEXT("右杆上下"),TEXT("右杆左右"),TEXT("P    /    R"),TEXT("C    /    F2")};
+            const TCHAR* RemoteLabels[]={TEXT("油门 · 56% 投掷"),TEXT("方向舵"),TEXT("前推低头 / 后拉抬头"),TEXT("副翼 · 左右滚转"),TEXT("切舵量 / 复飞"),TEXT("切换视角 / 机型")};
+            if(D.HasDevices()&&I==5)
+            {
+                const int Axis=D.DeviceStage()>=0?FMath::Abs(D.SurfacesInput[D.WingType].Channel):0;
+                B.Type(Axis?FString::Printf(TEXT("C / CH%d"),Axis):FString(TEXT("C    /    G")),666,317+I*37,16,Dim);
+                B.Type(D.WingType==MinagiRX::Bush?TEXT("换视角 / 三档襟翼"):TEXT("换视角 / 三档扰流"),841,317+I*37,17,White);
+                continue;
+            }
+            if(D.WingType==MinagiRX::Delta&&I==(D.Rx.Active()?1:3))
+            {
+                B.Type(TEXT("MIX"),666,317+I*37,16,Dim);
+                B.Type(TEXT("滚转加拉杆转弯"),841,317+I*37,17,White);
+                continue;
+            }
+            B.Type(D.Rx.Active()?RemoteKeys[I]:Keys[I],666,317+I*37,16,Dim);
+            B.Type(D.Rx.Active()?RemoteLabels[I]:NamesWing[I],841,317+I*37,17,White);
+            continue;
+        }
         if(D.Rx.Active())
         {
             const TCHAR* Stick[]={TEXT("左杆上下"),TEXT("左杆左右"),TEXT("右杆上下"),TEXT("右杆左右"),TEXT("I    /    U"),TEXT("P    /    R")};
-            const TCHAR* Meaning[]={D.Rx.Map.Assisted(D.bSports)?TEXT("升降 · 中位定高"):TEXT("油门 · 松油下坠"),TEXT("机头转向"),TEXT("前推低头 / 后拉抬头"),TEXT("横滚"),TEXT("调杆 / 交还键鼠"),TEXT("切换模式 / 复飞")};
+            const TCHAR* Meaning[]={D.Rx.Map.Assisted(D.bSports)?TEXT("升降 · 中位定高"):TEXT("油门 · 松油下坠"),TEXT("机头转向"),TEXT("前推低头 / 后拉抬头"),D.Rx.Map.BodyRates(D.bSports)?TEXT("横滚 · 松杆保留倾角"):TEXT("横滚 · 松杆回平"),TEXT("调杆 / 交还键鼠"),TEXT("切换模式 / 复飞")};
             B.Type(Stick[I],666,317+I*37,16,Dim);
             B.Type(Meaning[I],841,317+I*37,17,White);
             continue;

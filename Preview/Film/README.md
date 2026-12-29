@@ -26,7 +26,7 @@
 
 双击同目录的 `Replay.command`，用左右方向键切换十个航段，Esc 退出。回放使用独立的 `Proof/FilmPlayer026` 工程和本机 UE 5.9，首次缺少播放副本时会从 02.6 建立并编译，需要同一套 Xcode / Metal 环境。默认把模拟器设为每帧 1/60 秒，机器负载高时播放会变慢。游戏回放保留原生天气切换和声音，电影的天气叠化、字幕和独立混音只在 MP4 中。
 
-要自己飞，双击正式版 [Start60.command](../../Start60.command)。Space 起飞，WASD 移动，鼠标转向，Ctrl 下降，Shift 加速。P 切模式，Z 滚转，X 半滚，G 后空翻，Q / E 手动滚转，C 回正，R 复飞。H 和 F 分别切换仪表、图传滤镜，J 切换下洗。Tab 进菜单，Y 换天气，O 换时段，I 打开遥控器校准。Zorro 选 USB Joystick，CH5 加速、CH7 模式、CH8 复飞。详见[正式版操作说明](../../README.md)。
+要自己飞，双击正式版 [Start60.command](../../Start60.command)。Space 起飞，WASD 移动，鼠标转向，Ctrl 下降，Shift 加速。P 切模式，Z 滚转，X 半滚，G 后空翻，Q / E 手动滚转，C 回正，R 复飞。H 和 F 分别切换仪表、图传滤镜，J 切换下洗。Tab 进菜单，Y 换天气，O 换时段，I 打开遥控器校准。Zorro 选 USB Joystick，CH5 加速、CH7 模式、CH8 复飞。详见[正式版操作说明](../../GUIDE.md)。
 
 ## 如何拍摄
 

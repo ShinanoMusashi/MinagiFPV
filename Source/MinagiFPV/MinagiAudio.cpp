@@ -18,6 +18,8 @@ struct FMinagiAudioFeed
     std::atomic<float> Rain{0},Exposure{1},Wildlife{1},Forest{1};
     std::atomic<float> Spin{1},RX{0},RY{0},RZ{0};
     std::atomic<uint32> Impact{0};
+    std::atomic<float> WetAge{-1},LensDepth{0};
+    std::atomic<bool> MenuPause{false},SingleProp{false};
     std::atomic<int> Birds{0}, Insects{0}, Songs{0};
     FMinagiListener Listen() const
     {
@@ -26,9 +28,10 @@ struct FMinagiAudioFeed
     }
     void Mix(FMinagiRotorDSP& Voice,FMinagiFieldDSP& FieldVoice,float Rate,float* Out,int Frames)
     {
-        Voice.Render(Bank,Get(),Rate,Out,Frames);
-        if(!Field.Valid)return;
-        FieldVoice.Render(Field,Listen(),Rate,Out,Frames);
+        const FMinagiDrive State=Get();
+        Voice.Render(Bank,State,Rate,Out,Frames);
+        if(Field.Valid)FieldVoice.Render(Field,Listen(),Rate,Out,Frames);
+        FieldVoice.Immersion.Process(Field,State.WetAge,State.Impact,State.Gain,State.MenuPause,Rate,Out,Frames,State.LensDepth);
         // Only affect exceptional peaks at high user fader levels.
         for(int J=0;J<2*Frames;J++)
         {
@@ -53,7 +56,7 @@ struct FMinagiAudioFeed
         S.Sink=Sink.load(std::memory_order_relaxed);
         S.Surge=Surge.load(std::memory_order_relaxed);
         S.Gain=Gain.load(std::memory_order_relaxed);
-        S.Spin=Spin.load(); S.Impact=Impact.load();
+        S.Spin=Spin.load();S.WetAge=WetAge.load();S.LensDepth=LensDepth.load();S.Impact=Impact.load();S.MenuPause=MenuPause.load();S.SingleProp=SingleProp.load();
         return S;
     }
 };
@@ -129,6 +132,13 @@ bool UMinagiAudio::Arm(bool Measure,bool Recording)
         UE_LOG(LogTemp,Display,TEXT("MINAGI WEATHER stereo rain %u frames"),Feed->Field.Rain.Length);
     }
     else UE_LOG(LogTemp,Warning,TEXT("MINAGI WEATHER no stereo rain bank"));
+    Raw.Reset();
+    if(FFileHelper::LoadFileToArray(Raw,*(FPaths::ProjectContentDir()/TEXT("Flight/Plunge.bin"))) &&
+        Feed->Field.DecodePlunge(Raw.GetData(),Raw.Num()))
+    {
+        UE_LOG(LogTemp,Display,TEXT("MINAGI PLUNGE stereo %u frames"),Feed->Field.Plunge.Length);
+    }
+    else UE_LOG(LogTemp,Warning,TEXT("MINAGI PLUNGE missing one-shot, using impact only"));
     FMinagiListener StartListener;
     StartListener.Pause=true;
     SetFlight(FMinagiDrive{},StartListener);
@@ -157,7 +167,7 @@ void UMinagiAudio::SetFlight(const FMinagiDrive& S,const FMinagiListener& P)
     Feed->Sink.store(S.Sink,std::memory_order_relaxed);
     Feed->Surge.store(S.Surge,std::memory_order_relaxed);
     Feed->Gain.store(S.Gain,std::memory_order_relaxed);
-    Feed->Spin=S.Spin; Feed->Impact=S.Impact;
+    Feed->Spin=S.Spin;Feed->Impact=S.Impact;Feed->MenuPause=S.MenuPause;Feed->SingleProp=S.SingleProp;Feed->LensDepth=S.LensDepth;Feed->WetAge=S.WetAge;
     Feed->RX=P.RX; Feed->RY=P.RY; Feed->RZ=P.RZ;
     Feed->East=P.X; Feed->Lake=P.Y; Feed->Elevation=P.Z; Feed->Heading=P.Yaw;
     Feed->Rain=P.Rain;Feed->Exposure=P.Exposure;Feed->Wildlife=P.Wildlife;Feed->Forest=P.Forest;

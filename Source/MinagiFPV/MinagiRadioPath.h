@@ -6,6 +6,14 @@
 namespace MinagiDemo
 {
 using namespace MinagiRX;
+// Existing demo recordings were flown with optional altitude hold in
+// their first segment. Keep those inputs independent of new pilot defaults.
+inline FProfile FilmProfile()
+{
+    FProfile M=FProfile::RadioMaster();
+    M.SetNormalMode(2);
+    return M;
+}
 constexpr int Total=2520, Apply=646, Launch=1032, Free=1500, Wind=1908, End=2390;
 constexpr int Order[]={4,1,6,2}; // shuffled + inverted regression fixture
 constexpr int AETR[]={2,3,1,0}; // film uses the actual Zorro layout

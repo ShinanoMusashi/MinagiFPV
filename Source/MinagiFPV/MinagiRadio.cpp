@@ -88,6 +88,9 @@ struct FRecord
         Number(TEXT("Rearm"),M.Reset);Number(TEXT("Toggle"),M.Mode);
         Number(TEXT("SpeedSwitch"),M.Boost);Number(TEXT("TwoWay"),M.ModeLatch);
         Number(TEXT("HeightHold"),M.HoldHeight);
+        // Older pilots with height hold keep the paired self-level mode.
+        if(!Loading||Data.Contains(TEXT("SelfLevel=")))Number(TEXT("SelfLevel"),M.SelfLevel);
+        else M.SelfLevel=M.HoldHeight;
         if(!Loading||Data.Contains(TEXT("StickEnd=")))Number(TEXT("StickEnd"),M.EdgeGuard);
         Number(TEXT("Deadband"),M.Dead);Number(TEXT("FilterMs"),M.FilterMs);Number(TEXT("PowerExpo"),M.PowerExpo);
         for(int I=0;I<4;I++)
@@ -220,7 +223,7 @@ void AMinagiPilot::VirtualSticks(APlayerController* PC,float Dt)
         V[0]=FMath::FInterpConstantTo(V[0],.5f+.5f*Axis(EKeys::W,EKeys::S),Dt,1.55f);
     }
     else V[0]=MinagiRX::Unit(V[0]+Axis(EKeys::W,EKeys::S)*Speed*Dt);
-    if(PC->IsInputKeyDown(EKeys::SpaceBar))V[0]=.5f+.5f*Rx.Map.Source(0,Rx.Hover(Volts(),bSports));
+    if(PC->IsInputKeyDown(EKeys::SpaceBar))V[0]=.5f+.5f*Rx.Map.Source(0,bWing?.60f:Rx.Hover(Volts(),bSports));
     if(PC->IsInputKeyDown(EKeys::LeftControl))V[0]=0;
     const float Gain=PC->IsInputKeyDown(EKeys::LeftShift)?1.f:bSports?.58f:.62f;
     auto Ease=[Dt,Gain](float& S,float A){S=FMath::FInterpConstantTo(S,A*Gain,Dt,A?3.1f:6.f);};
@@ -362,14 +365,17 @@ void AMinagiPilot::RadioPoll(APlayerController* PC,float Dt)
     const bool Center=std::abs(Rx.Live[1])<.10f&&std::abs(Rx.Live[2])<.10f&&std::abs(Rx.Live[3])<.10f;
     if(Rx.Phase==ERadioPhase::Neutral)
     {
-        const bool Middle=Rx.Map.Spring||Rx.Map.Assisted(bSports);
-        Rx.Gate.Pass(Middle||Rx.Live[0]>.026f?Rx.Live[0]:0.f,!Middle);
-        const bool Safe=Rx.Gate.Open&&(Middle?std::abs(Rx.Live[0]-.5f)<.041f:Rx.Live[0]<.045f);
+        const bool Bottom=bWing?!Rx.Map.Spring:Rx.Map.BottomThrottle(bSports);
+        Rx.Gate.Pass(Bottom&&Rx.Live[0]<=.026f?0.f:Rx.Live[0],Bottom);
+        const bool Safe=Rx.Gate.Open&&(Bottom?Rx.Live[0]<.045f:std::abs(Rx.Live[0]-.5f)<.041f);
         Rx.Stable=Center&&Safe?Rx.Stable+Dt:0;
         if(Rx.Stable>=.24f)
         {
-            Rx.Phase=Middle?ERadioPhase::Air:ERadioPhase::Advance;
-            Rx.Plant.Input=Rx.Live;
+            // Air means input is live. Only mid-air starts need a second
+            // pickup near hover. On the ground the motors start from rest.
+            Rx.Phase=Bottom&&!bOnRoad?ERadioPhase::Advance:ERadioPhase::Air;
+            if(Bottom&&bOnRoad&&!bWing)Rx.Plant.Start(Rx.Plant.Q,0.f,Volts(),Rx.Setup);
+            else Rx.Plant.Input=Rx.Live;
             Rx.Stable=0;
         }
     }
@@ -402,9 +408,11 @@ void AMinagiPilot::RadioReset()
     Acro=FMinagiAcro{};
     bBoost=false;HintTime=0;ModeNotice=0;
     PitchAim=0;YawAim=Heading;
-    const FQuat Body=FRotator(0,Heading,0).Quaternion();
+    if(bWing){WingStart();Nose=PitchAim=Pitch;SetActorLocationAndRotation(Home,FRotator(Pitch,Heading,0));}
+    const FQuat Body=FRotator(bWing?Pitch:0,Heading,0).Quaternion();
     SetActorRotation(Body);
-    Cam->SetRelativeRotation(FRotator(Rx.Setup.Camera,0,0));
+    if(bWing)WingCamera(0,true);
+    else Cam->SetRelativeRotation(FRotator(Rx.Setup.Camera,0,0));
     Rx.Plant.Start({Body.X,Body.Y,Body.Z,Body.W},Rx.Hover(Volts(),bSports),Volts(),Rx.Setup);
     Rx.ResetEdge={};Rx.ModeEdge={};Rx.BoostEdge={};Rx.BoostEdge.Step(Rx.Packet,Rx.Map.Boost);
     Rx.ResetEdge.Step(Rx.Packet,Rx.Map.Reset);
@@ -418,7 +426,7 @@ void AMinagiPilot::RadioEnable(bool Enable)
     {
         if(!Rx.Connected()||!Rx.Good){Rx.Notify(TEXT("请先连接并检查四个通道"));return;}
         Rx.Phase=ERadioPhase::Neutral;
-        if(Fall.Active())ResetFlight(Spot);else RadioReset();
+        if(Fall.Active()||bWing)ResetFlight(Spot);else RadioReset();
         Rx.Loss=0;
         Rx.Notify(TEXT("已接管   ·   按 Tab 继续后检查油门"));
         return;
@@ -426,9 +434,9 @@ void AMinagiPilot::RadioEnable(bool Enable)
     Rx.Phase=ERadioPhase::Keyboard;
     bBoost=false;Rx.Gate.Close();
     Rx.Stable=0;Rx.DragStick=-1;Rx.Last={};
-    Cam->SetRelativeRotation(FRotator::ZeroRotator);
+    if(!bWing)Cam->SetRelativeRotation(FRotator::ZeroRotator);
     bSkipMouse=true;HintTime=0;ModeNotice=1.45f;
-    if(Fall.Active())return;
+    if(Fall.Active()||bWing)return;
     const FQuat Attitude=GetActorQuat();
     ReadAttitude(Attitude);
     Acro=FMinagiAcro{};Acro.Aim=Attitude;
@@ -446,12 +454,14 @@ void AMinagiPilot::RadioGuard()
     {
         Rx.Takeover=Rx.Last[0];Rx.Stable=0;Rx.Phase=ERadioPhase::Resume;
     }
-    Cam->SetRelativeRotation(FRotator(Rx.Setup.Camera,0,0));
+    if(bWing)WingCamera(0,true);
+    else Cam->SetRelativeRotation(FRotator(Rx.Setup.Camera,0,0));
 }
 
 float AMinagiPilot::RotorSpeed(int Index)const
 {
-    if(bOnRoad||Fall.Active())return 0;
+    if((bOnRoad&&!PadPowered())||Fall.Active())return 0;
+    if(bWing)return Index==0?float(Wing.RPM()):0.f;
     if(Rx.Active())return Rx.Flying()?float(26250.*Rx.Plant.Motor[Index]):0.f;
     return 7100.f*FMath::Sqrt(MotorAmps(Index));
 }
@@ -465,13 +475,25 @@ void AMinagiPilot::FlyRadio(float Dt)
     FVector Pos=GetActorLocation();
     FQuat Attitude=GetActorQuat();
     auto& Craft=Rx.Plant;
+    const FSticks RunUp{Rx.Last[Throttle],0,0,0};
     double Clearance=Pos.Z*.01;
     if(Rx.Setup.Ground&&Pos.Y<870&&Pos.Z<3100)
         Clearance=FMath::Min(Clearance,double(Hull->DistanceDown(FVector3f(Pos),94))*.01);
     for(int K=0;K<Steps;K++)
     {
         Vec V{Velocity.X*.01,Velocity.Y*.01,Velocity.Z*.01};
-        Craft.Step(Rx.Setup,Rx.Map,Rx.Last,bSports,{Pos.X*.01,Pos.Y*.01,Pos.Z*.01},V,H,Clearance,Used,bBoost);
+        // The pad supports the frame, not the rotors. Use the flight mixer
+        // and voltage sag below liftoff, without integrating drift or attitude.
+        Craft.Step(Rx.Setup,Rx.Map,bOnRoad?RunUp:Rx.Last,bSports,
+            {Pos.X*.01,Pos.Y*.01,Pos.Z*.01},V,H,Clearance,Used,bBoost,bOnRoad);
+        Current=float(Craft.Current);
+        Used+=float(Current*H/3.6);
+        if(bOnRoad)
+        {
+            if(Craft.Support<=1.||V.Z<=0.)continue;
+            bOnRoad=false;
+            TimeAir+=float((Steps-K)*H);
+        }
         Velocity=FVector(V.X,V.Y,V.Z)*100.;
         Attitude=FQuat(Craft.Q.X,Craft.Q.Y,Craft.Q.Z,Craft.Q.W);
         ReadAttitude(Attitude);
@@ -479,12 +501,10 @@ void AMinagiPilot::FlyRadio(float Dt)
         Acro.PitchRate=float(-Craft.Omega.Y*Degrees);
         Acro.YawRate=float(Craft.Omega.Z*Degrees);
         Acro.Aim=Attitude;
-        Current=float(Craft.Current);
         Load=float(Bound(Craft.Acceleration.Length()/43.,0.,1.));
         Turn=float(Bound(Craft.Omega.Z/4.,-1.,1.));
-        Used+=float(Current*H/3.6);
         if(Travel(Pos,float(H),Attitude))break;
     }
-    SyncBody(Pos,Attitude,Dt);
+    if(bOnRoad)DriveRotors();else SyncBody(Pos,Attitude,Dt);
 }
 

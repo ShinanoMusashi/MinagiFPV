@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水凪駅 · 02.8 试飞回看</title>
+<style>
+:root{color-scheme:dark;--ink:#f2efe8;--muted:#9caeaf;--line:#314245;--gold:#f7bc78;--wet:#7ddbcc;--panel:#122124;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#0b1518;font:15px/1.65 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+main{width:min(1480px,94vw);margin:auto;padding:25px 0 30px}
+header,nav,.row,.head,.transport,.buttons{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row,.head,.transport{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:13px}.brand{font-weight:600;letter-spacing:.085em;font-size:21px}
+small,.meta,.time,.num{font:12px/1.5 var(--mono);letter-spacing:.06em;color:var(--muted)}
+small{display:block;font-size:10px;letter-spacing:.16em}.time{color:var(--ink);font-size:14px}
+h1{font-size:clamp(23px,2.05vw,34px);font-weight:550;line-height:1.2;margin:0;letter-spacing:.025em}
+.head{margin:25px 0 20px}
+button,a{color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:7px 14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button:hover{background:#25383b}button:disabled{color:#6a7c7f;cursor:default}
+a{color:var(--wet);font-size:14px}a:hover{text-decoration:underline}
+nav{gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#142429}
+nav button{border:0;border-radius:0;color:#b0bebf;padding:8px 24px}
+nav button[aria-pressed=true]{background:var(--gold);color:#171e1c;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,25%);gap:20px;align-items:stretch}
+.monitor{min-width:0;align-self:start}video{display:block;aspect-ratio:16/9;width:100%;background:#03090b;border-radius:6px}
+.transport{padding-top:14px;gap:10px}.buttons{gap:6px;font-size:13px}.buttons button{padding:5px 12px}
+.buttons [aria-pressed=true]{background:#233f40;border-color:#60a99f;color:#91e6d8}
+#play{color:var(--gold);min-width:72px}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chapter{width:100%;display:flex;align-items:center;gap:12px;padding:10px;text-align:left;background:transparent;border:1px solid transparent;font-weight:500}
+.chapter img{width:32%;max-width:112px;border-radius:3px;aspect-ratio:16/9;object-fit:cover}
+.chapter .num{font-size:11px;display:block;margin-bottom:3px}
+.chapter[aria-current=true]{background:#1a3032;border-color:#405c5b}.chapter[aria-current=true] .num{color:var(--wet)}
+#list{display:grid;gap:5px;min-width:0}
+.section{font-size:12px;color:var(--muted);letter-spacing:.12em;font-weight:500}
+.note{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;color:#bfcbca;font-size:14px}
+#note{margin:7px 0}.note strong{font-weight:550;color:var(--gold)}
+.telemetry{margin-top:23px;padding:17px 23px 12px;background:var(--panel);border:1px solid #293d41;border-radius:7px}
+#readout{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-width:50%}
+#readout span{display:block;color:var(--muted);font-size:12px}#readout b{font:500 22px/1.5 var(--mono)}
+#events{display:flex;gap:6px;flex-wrap:wrap}#events button{font-size:12px;color:var(--ink);padding:5px 10px}
+.plot{display:flex;position:relative;width:100%;height:95px;margin:9px 0 8px}
+svg#chart{width:100%;height:100%;overflow:visible}
+input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:crosshair;opacity:0}
+.plot:focus-within{outline:1px solid var(--wet);outline-offset:4px}
+#status{color:var(--gold);font:13px/1.6 var(--mono)}
+.legend{font-size:12px;color:var(--muted)}.legend i{width:17px;height:2px;display:inline-block;vertical-align:middle;margin:0 5px 0 12px}.legend i:first-child{margin-left:0}
+footer{margin-top:19px;color:var(--muted);font-size:12px}
+footer a{font-size:13px}
+@media(max-width:1060px){.layout{grid-template-columns:minmax(0,1fr)}aside{gap:8px}#list{display:flex;overflow-x:auto}.chapter{min-width:190px;flex:1}.note{margin-top:3px}.section{margin-top:7px}.chapter img{width:30%}#events{width:100%}}
+@media(max-width:650px){main{padding-top:14px;width:92vw}header{padding-bottom:14px}.head{margin:19px 0 13px}nav{width:100%}nav button{flex:1;padding:8px}.meta{font-size:10px}.telemetry{padding:13px}#readout{grid-template-columns:repeat(2,1fr);gap:8px}.head a{font-size:13px}.buttons button{padding:5px 8px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chapter{min-width:0;font-size:13px;line-height:1.35}.chapter img{display:none}.time{font-size:12px}.layout{gap:12px}.plot{height:87px}.legend{font-size:11px}#events button{padding:4px 8px}.note{font-size:13px}}
+</style>
+<main>
+<header><div class="wordmark">
+<svg width="46" height="39" viewBox="0 0 48 40" fill="none" stroke="#f7bc78" stroke-linecap="round"><path d="M3 4 Q24 9 45 4 M6 12 Q24 13 42 12 M13 7 L11 30 M35 7 L37 30 M24 7V12" stroke-width="2.2"/><path d="M2 32 Q8 30 14 32 T26 32 T38 32 T46 32 M8 37 Q14 35 20 37 T32 37 T42 37" stroke-width="1.4"/></svg>
+<div class="brand">水凪駅<small>MINAGI &nbsp; / &nbsp; FPV 02.8</small></div></div>
+<nav aria-label="录像选择"><button data-tab="Water" aria-pressed="true">连续入水</button><button data-tab="Fleet" aria-pressed="false">固定翼试飞</button></nav>
+<span class="meta">UE 5.9 &nbsp; / &nbsp; 1440 × 810 &nbsp; / &nbsp; 60 FPS</span>
+</header>
+<div class="head"><h1 id="title">从水面到湖底</h1><a id="file" href="Minagi-Water-028.mp4">单独打开 MP4 ↗</a></div>
+<div class="layout">
+<div class="monitor">
+<video id="screen" controls playsinline preload="auto" poster="FirstWater.jpg" src="Minagi-Water-028.mp4" aria-label="UE 游戏内试飞画面"></video>
+<div class="transport">
+<div class="buttons"><button id="play">播放</button><button id="prev" title="逗号键">上一帧</button><button id="next" title="句号键">下一帧</button></div>
+<span class="time" id="clock">00:00.00</span>
+<div class="buttons" aria-label="播放速度"><button data-rate=".25" aria-pressed="false">0.25×</button><button data-rate=".5" aria-pressed="false">0.5×</button><button data-rate="1" aria-pressed="true">原速</button></div>
+</div></div>
+<aside><div class="section">选取航段</div><div id="list"></div><div class="note"><strong id="cue"></strong><p id="note"></p></div></aside>
+</div>
+<section class="telemetry" aria-label="同步飞行数据">
+<div class="row"><div id="readout"></div><div id="events"></div></div>
+<div class="plot">
+<svg id="chart" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input type="range" min="0" max="419" value="0" step="1" id="scrub" aria-label="拖动检查本段每一帧">
+</div><div class="row"><div class="legend" id="legend"></div><div id="status"></div></div>
+</section>
+<footer class="row"><span>游戏内模拟摇杆输入 · 每段内部连续原速录制 · 拖动曲线或按逗号、句号逐帧检查</span><a href="Optics/index.html">水下同帧对照 ↗</a><a href="README.md">操作、规格与验证记录 ↗</a></footer>
+</main>
+<script src="Telemetry.js"></script>
+<script src="review.js"></script>
+</html>

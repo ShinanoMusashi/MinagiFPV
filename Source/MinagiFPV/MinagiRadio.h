@@ -46,7 +46,7 @@ struct FMinagiRadio
         D.Raw[0]=S[3];D.Raw[1]=S[2];D.Raw[2]=2*S[0]-1;D.Raw[3]=S[1];
         return D;
     }
-    bool TestSignal()const{return Packet.Id==0x7400000000000025ull;}
+    bool TestSignal()const{return Packet.Id==0x7400000000000025ull||Packet.Id==0x7500000000000027ull;}
     float Hover(float V=24.9f,bool Sports=false)const{return Map.Spring||Map.Assisted(Sports)?.5f:Setup.Trim(V);}
     void Rearm()
     {

@@ -34,7 +34,7 @@
 
 双击 [Replay.command](Replay.command)。左右键切换两趟飞行，Esc 退出。回放仅在独立的 `Proof/FlightCut2` 运行。无需连接遥控器。飞行时每步按 1/60 秒计算，本机负载高时墙钟时间会变长。引擎会直接切换天气，电影中的同轨迹补拍、断讯处理、字幕与混音仅在 MP4 中。
 
-想自己飞，可用正式版 [Start60.command](../../Start60.command)。Space 起飞，WASD 移动，鼠标转向，Ctrl 下降，Shift 加速。P 切模式，Z 整滚，X 半滚，G 后空翻，Q / E 手动横滚，C 回正，R 复飞。H 切仪表，F 切图传效果，J 切下洗，Tab 进菜单，Y 换天气，O 换时段。I 打开遥控器校准。RadioMaster Zorro 采用美国手，CH5 加速、CH7 模式、CH8 复飞，详见[游戏操作说明](../../README.md)。
+想自己飞，可用正式版 [Start60.command](../../Start60.command)。Space 起飞，WASD 移动，鼠标转向，Ctrl 下降，Shift 加速。P 切模式，Z 整滚，X 半滚，G 后空翻，Q / E 手动横滚，C 回正，R 复飞。H 切仪表，F 切图传效果，J 切下洗，Tab 进菜单，Y 换天气，O 换时段。I 打开遥控器校准。RadioMaster Zorro 采用美国手，CH5 加速、CH7 模式、CH8 复飞，详见[游戏操作说明](../../GUIDE.md)。
 
 ## 制作资料
 

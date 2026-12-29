@@ -24,24 +24,32 @@ struct FMinagiFieldBank
     };
     static constexpr int Count=19, Rate=24000;
     std::array<FClip,Count> Takes;
-    FClip Rain;
+    FClip Rain,Plunge;
     bool DecodeRain(const uint8_t* Bytes,size_t Size)
     {
-        Rain.Length=0;
-        if(!Bytes||Size<12||Size>Rate*4*120+12||std::memcmp(Bytes,"RNS1",4))return false;
+        return Stereo(Rain,Bytes,Size,"RNS1",120,true);
+    }
+    bool DecodePlunge(const uint8_t* Bytes,size_t Size)
+    {
+        return Stereo(Plunge,Bytes,Size,"PLG1",6,false);
+    }
+    static bool Stereo(FClip& Clip,const uint8_t* Bytes,size_t Size,const char* Magic,uint32_t Seconds,bool Loop)
+    {
+        Clip.Length=0;
+        if(!Bytes||Size<12||Size>Rate*4*Seconds+12||std::memcmp(Bytes,Magic,4))return false;
         auto Word=[](const uint8_t* P){
             return uint32_t(P[0])|(uint32_t(P[1])<<8)|(uint32_t(P[2])<<16)|(uint32_t(P[3])<<24);
         };
         const uint32_t N=Word(Bytes+8);
-        if(Word(Bytes+4)!=Rate||N<Rate||N>Rate*120||Size!=12+4*N)return false;
-        Rain.Data.resize(2*N+2);
+        if(Word(Bytes+4)!=Rate||N<Rate||N>Rate*Seconds||Size!=12+4*N)return false;
+        Clip.Data.resize(2*N+2);
         for(uint32_t J=0;J<2*N;J++)
         {
             auto A=Bytes+12+2*J;
-            Rain.Data[J]=int16_t(uint16_t(A[0])|(uint16_t(A[1])<<8));
+            Clip.Data[J]=int16_t(uint16_t(A[0])|(uint16_t(A[1])<<8));
         }
-        Rain.Data[2*N]=Rain.Data[0];Rain.Data[2*N+1]=Rain.Data[1];
-        Rain.Length=N;return true;
+        Clip.Data[2*N]=Loop?Clip.Data[0]:0;Clip.Data[2*N+1]=Loop?Clip.Data[1]:0;
+        Clip.Length=N;return true;
     }
     bool Valid=false;
     bool Decode(const uint8_t* Bytes,size_t Size)
@@ -82,6 +90,51 @@ struct FMinagiListener
 
 struct FMinagiFieldDSP
 {
+    // A per-output cursor, shared by the live mixer and deterministic capture
+    // through the same render path. Time halts on pause, never on user mute.
+    struct FImmersion
+    {
+        float L=0,R=0,Mix=0,WetGain=0,LastL=0,LastR=0;
+        double Cursor=0;
+        uint32_t Event=0;
+        void Process(const FMinagiFieldBank& Bank,float Age,uint32_t Strike,float Gain,bool Paused,
+                     float Hz,float* Out,int Frames,float LensDepth=1.f)
+        {
+            const bool Wet=Age>=0;
+            if(!Wet&&Mix<.00001f&&WetGain<.00001f){Mix=WetGain=0;return;}
+            if(Wet&&Event!=Strike)
+            {
+                Event=Strike;Cursor=0;LastL=LastR=0;
+            }
+            const auto& Clip=Bank.Plunge;
+            const float Depth=std::clamp(Age/3.85f,0.f,1.f);
+            // Splash starts on first contact. Muffle the environment only
+            // when the listener actually passes the waterline, not a wingtip.
+            const float Cover=std::clamp((LensDepth+.035f)/.115f,0.f,1.f);
+            const float Attenuation=std::clamp(LensDepth*.4f,0.f,1.f);
+            const float Cut=12000.f*(1.f-Cover)+Cover*(650.f-412.f*Attenuation-120.f*Depth);
+            const float Low=1.f-std::exp(-6.283185f*Cut/Hz);
+            const float Ease=1.f-std::exp(-93.f/Hz);
+            const float Room=Wet?(1.f-Cover*(.52f+.18f*Attenuation))*(1.f-Depth)*(1.f-Depth):0.f;
+            const float Level=Wet&&!Paused?Gain*(float(Strike&255u)/255.f)*1.45f:0.f;
+            const double Step=double(Bank.Rate)/Hz;
+            for(int I=0;I<Frames;I++)
+            {
+                Mix+=Ease*(float(Wet)-Mix);
+                if(Wet&&Mix>.9999f)Mix=1;
+                WetGain+=Ease*(Level-WetGain);
+                L+=Low*(Out[2*I]-L);R+=Low*(Out[2*I+1]-R);
+                if(Wet&&!Paused)
+                {
+                    LastL=Cursor<Clip.Length?Clip.At(Cursor,2,0):0.f;
+                    LastR=Cursor<Clip.Length?Clip.At(Cursor,2,1):0.f;
+                    Cursor+=Step;
+                }
+                Out[2*I]+=(L*Room-Out[2*I])*Mix+LastL*WetGain;
+                Out[2*I+1]+=(R*Room-Out[2*I+1])*Mix+LastR*WetGain;
+            }
+        }
+    } Immersion;
     struct FPlace { float X,Y,Z; };
     // Shore samples match the exposed edges of Reef~TP09. Sound emitters
     // on the canopy sit in the lower and upper Spray~Sprig clusters.

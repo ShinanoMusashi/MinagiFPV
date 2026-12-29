@@ -66,6 +66,9 @@ Flight Path(int model,int fps)
 {
     Flight f(model,0);
     f.Acro=false;
+    // Keep the archived 8 s timestep comparison on its centre-hold input trace.
+    // Hover, drop and climb measurements below use direct thrust.
+    f.Profile.HoldHeight=true;
     f.Setup.Weather(2);
     f.Input[Throttle]=.5f;
     // All changes at whole seconds. This deliberately isolates the integrator

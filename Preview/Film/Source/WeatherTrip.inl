@@ -132,7 +132,8 @@ void AMinagiPilot::SkyTrip(APlayerController* PC,float Runtime)
         Rx.List.Count=1;Rx.List.Open=true;
         Rx.List.Device[0]=MinagiDemo::Sample(K,Rx.Map);
         RadioPoll(PC,Dt);
-        if(First){Rx.Map=MinagiRX::FProfile::RadioMaster();Rx.Map.Read(Rx.Packet,Rx.Live);Desk.Row=3;}
+        // The recorded Normal segment uses the optional centre-hold curve.
+        if(First){Rx.Map=MinagiRX::FProfile::RadioMaster();Rx.Map.HoldHeight=true;Rx.Map.Read(Rx.Packet,Rx.Live);Desk.Row=3;}
         if(Type==2){
             if(First){RadioEnable(true);ShowMenu(PC,false);}
             Fly({},Dt);

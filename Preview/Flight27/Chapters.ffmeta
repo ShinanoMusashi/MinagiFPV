@@ -1,0 +1,30 @@
+;FFMETADATA1
+title=水凪駅 · 保留倾角、落水与固定翼
+artist=Minagi FPV
+album=水凪駅 · 02.7
+comment=UE 5.9 engine capture with simulated RC sticks. Original plunge by OpenAI Sound. Credits and modifications in Preview/Flight27/README.md, Content/Flight/RotorCredits.txt and FieldCredits.txt.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=4200
+title=回中保留倾角 · 反打回平
+[CHAPTER]
+TIMEBASE=1/1000
+START=4200
+END=7350
+title=向鸟居轻降
+[CHAPTER]
+TIMEBASE=1/1000
+START=7350
+END=12000
+title=入水 · 下沉与复飞
+[CHAPTER]
+TIMEBASE=1/1000
+START=12000
+END=19883
+title=手掷固定翼 · 跟随视角
+[CHAPTER]
+TIMEBASE=1/1000
+START=19883
+END=28000
+title=机头视角 · 沿岸滑翔

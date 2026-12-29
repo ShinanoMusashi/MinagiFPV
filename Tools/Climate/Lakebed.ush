@@ -1,0 +1,14 @@
+// The lake has its own shaded bed. Positions are survey coordinates in metres.
+float3 p=Point.xyz*.01;
+float3 n=normalize(NormalWS.xyz);
+float2 v=p.xy+float2(.43,-.69)*p.z;
+float3 a=Texture2DSample(Gravel,GravelSampler,v*.53).rgb;
+float3 b=Texture2DSample(Gravel,GravelSampler,float2(v.y,-v.x)*2.61).rgb;
+float3 q=Texture2DSample(Mottle,MottleSampler,v*.217).rgb;
+float3 l=normalize(Solar.xyz);
+float shade=.52+.52*max(dot(l,n),0.);
+float3 tone=float3(1.,1.04,.93)*(1.-.44*Season.x-.24*Season.y);
+tone=lerp(tone,float3(.69,.43,.31),Hour.x);
+tone=lerp(tone,float3(.18,.245,.36),Hour.y);
+float3 pattern=clamp(.35+1.81*a+1.1*b+.28*q.b,.37,1.7);
+return Pigment.rgb*pattern*shade*tone*(.42+.32*saturate(1.+.2*p.z));

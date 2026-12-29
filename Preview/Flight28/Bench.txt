@@ -1,0 +1,33 @@
+quad trim 31.756% @ 24.9V, simulated 8.94 A 24.860 V, rate max error 0.00011907 deg/s
+quad low yaw target 305.5 actual 305.50 peak 323.80  10/90 33.3/141.7ms brake5% 233.3ms drift 0.000003 deg
+quad low pitch target 368.5 actual 368.49 peak 392.98  10/90 33.3/120.8ms brake5% 216.7ms drift 0.000005 deg
+quad low roll target 368.5 actual 368.49 peak 392.33  10/90 33.3/120.8ms brake5% 216.7ms drift 0.000005 deg
+quad high yaw target 470.0 actual 470.03 peak 488.59  10/90 41.7/187.5ms brake5% 183.3ms drift 0.000011 deg
+quad high pitch target 670.0 actual 669.99 peak 716.70  10/90 33.3/116.7ms brake5% 216.7ms drift 0.000010 deg
+quad high roll target 670.0 actual 669.99 peak 714.63  10/90 33.3/120.8ms brake5% 216.7ms drift 0.000007 deg
+quad punch 24.860 -> 22.836 V, 70.6 A 4.29g thrust, recover 25.055 V, idle support 0.019g
+quad influence 10cm 10.8%, straight descent -11.2%, diagonal 4.1%
+wing 0 680 g 28.3 g/dm2   trim 9.899 m/s @ 46.25% (vz +0.0046), Vs 6.001   glide 8.34:1   roll 122.90/242.85 deg/s  climb 2.95 m/2s   stall 4.57 at 1.07 s
+wing 1 121 g 15.7 g/dm2   trim 6.834 m/s @ 39.94% (vz +0.0060), Vs 4.210   glide 6.75:1   roll 106.33/200.41 deg/s  climb 5.16 m/2s   stall 3.31 at 0.83 s
+      devices 100%, speed 4.82, lift 0.913 g, dz 0.531, Vs 3.65
+wing 2 1100 g 27.5 g/dm2   trim 9.472 m/s @ 39.09% (vz +0.0023), Vs 5.821   glide 15.23:1   roll 56.54/102.65 deg/s  climb 2.28 m/2s   stall 4.25 at 1.23 s
+      devices 100%, speed 8.53, lift 0.811 g, dz -1.079, Vs 6.51
+wing 3 600 g 41.4 g/dm2   trim 18.312 m/s @ 42.74% (vz +0.0219), Vs 7.870   glide 6.16:1   roll 219.43/406.06 deg/s  climb 3.41 m/2s   stall 3.52 at 2.07 s
+Minagi airframe bench 37281 checks passed
+Wing trim 9.90 m/s @ 46.2%, stall reference 6.00, pull-up stall 3.70, glide 67.5 m / 8.1 m
+44100 Hz  splash 0.0392 / 0.0832, bubbles 0.0219, wind / cruise / max 0.0249 / 0.0505 / 0.1128
+48000 Hz  splash 0.0392 / 0.0832, bubbles 0.0221, wind / cruise / max 0.0247 / 0.0510 / 0.1164
+96000 Hz  splash 0.0389 / 0.0827, bubbles 0.0218, wind / cruise / max 0.0270 / 0.0507 / 0.1164
+Minagi flight / immersion 24053 checks passed
+Calibration: 768 full sweeps (24 permutations x 16 directions x 2 throttles)
+Trim 31.7561% | 10s altitude error (m) 0.0000
+Climb after 0.50s full (m/s) nominal 15.1984 loaded 10.4849 battery 12.7802
+West wind 5 m/s | 4s east drift 7.1284 m | exposed / room (m/s) 3.4688 / 0.2148
+Soft roll 13.8616 deg | drift 0.0001 deg
+Soft pitch 13.8615 deg | drift 0.0001 deg
+Fast roll 25.2025 deg | drift 0.0002 deg
+Fast pitch 25.2022 deg | drift 0.0002 deg
+Released stick | body up.z acro 0.5565 angle 1.0000
+Zorro altitude hold 10s in crosswind, dZ -0.0049 m, dX -24.5144 m
+Z before 14.6286 after 14.5229 target 14.5548 vz 0.0110
+PASS 40346 checks including 2400 simulated seconds of randomized inputs

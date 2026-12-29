@@ -1,0 +1,193 @@
+{
+  "engine": "UE 5.9 Mac / Metal / 1440 x 810 / simulated RC packets",
+  "hardware_flight": false,
+  "checks_passed": {
+    "bench": {
+      "airframes": 37281,
+      "flight_and_immersion": 24053,
+      "radio": 40346
+    },
+    "main": {
+      "flight": 65,
+      "controls": 76,
+      "stunt_and_impacts": 92,
+      "night_rain": 39,
+      "dusk_snow": 39,
+      "fleet": 65,
+      "bare_optics": 39
+    },
+    "film_v3": {
+      "flight": 65,
+      "controls": 76,
+      "fleet": 65
+    }
+  },
+  "same_simulation_both_projects": {
+    "frames": 2760,
+    "matching_state_columns": [
+      "frame",
+      "shot",
+      "local",
+      "type",
+      "phase",
+      "waterTime",
+      "grounded",
+      "x",
+      "y",
+      "z",
+      "cx",
+      "cy",
+      "cz",
+      "roll",
+      "pitch",
+      "yaw",
+      "angle",
+      "lensPitch",
+      "lensYaw",
+      "speed",
+      "air",
+      "bankRate",
+      "vz",
+      "volts",
+      "amps",
+      "rpm",
+      "throttle",
+      "aileron",
+      "elevator",
+      "rudder",
+      "left",
+      "right",
+      "elevDef",
+      "rudDef",
+      "device",
+      "fold",
+      "brake",
+      "contacts",
+      "strike",
+      "path",
+      "depth",
+      "stall",
+      "camcut",
+      "load"
+    ],
+    "stereo_pcm_sha256": "4fed4194500963d80c74fcd2f47e09f6b7ff933c85d646e5843fb838151977d2"
+  },
+  "entry_window_max_ms": {
+    "condition": "offscreen, no screenshots, 60 Hz fixed simulation, hull contact -2 frames through camera crossing +9 frames",
+    "before_resident_mesh": [
+      47.765,
+      19.389,
+      19.991
+    ],
+    "after_resident_mesh": [
+      20.409,
+      16.042,
+      9.795
+    ],
+    "first_new_shader": [
+      30.918,
+      16.118,
+      9.584
+    ],
+    "warm_repeats": [
+      [
+        9.123,
+        16.411,
+        9.937
+      ],
+      [
+        9.287,
+        15.746,
+        10.778
+      ],
+      [
+        9.211,
+        15.712,
+        9.615
+      ]
+    ]
+  },
+  "dives": [
+    {
+      "shot": 0,
+      "hull_contact_frame": 189,
+      "camera_crossing_frame": 202,
+      "ground_contact_frame": 400,
+      "camera_height_at_impact_m": 0.11,
+      "vertical_speed_before_contact_mps": -0.3025,
+      "body_rest_height_m": -3.2169,
+      "in_shot_camera_cuts": 0,
+      "unique_decoded_frames_near_waterline": 44
+    },
+    {
+      "shot": 1,
+      "hull_contact_frame": 187,
+      "camera_crossing_frame": 200,
+      "ground_contact_frame": 252,
+      "camera_height_at_impact_m": 0.11,
+      "vertical_speed_before_contact_mps": -0.3089,
+      "body_rest_height_m": -0.7928,
+      "in_shot_camera_cuts": 0,
+      "unique_decoded_frames_near_waterline": 44
+    },
+    {
+      "shot": 2,
+      "hull_contact_frame": 100,
+      "camera_crossing_frame": 121,
+      "ground_contact_frame": 347,
+      "camera_height_at_impact_m": 0.828761,
+      "vertical_speed_before_contact_mps": -4.5577,
+      "body_rest_height_m": -3.6763,
+      "in_shot_camera_cuts": 0,
+      "unique_decoded_frames_near_waterline": 52
+    }
+  ],
+  "media": {
+    "Water": {
+      "file": "Minagi-Water-028.mp4",
+      "sha256": "ae089c38a1529283e5b0a5a91160f964195e178bc4920c887668246a8910734d",
+      "length_s": 20.0,
+      "frames": 1200,
+      "rate": "60/1",
+      "audio_hz": "48000",
+      "channels": 2,
+      "chapters": [
+        "鸟居边轻触水面",
+        "近岸浅滩",
+        "尾随固定翼入水"
+      ]
+    },
+    "Fleet": {
+      "file": "Minagi-Fleet-028.mp4",
+      "sha256": "a7d75ec7cf24785385edf1505ee4cb4cd5d9b4d84afc648f460cc5a819567c67",
+      "length_s": 22.4,
+      "frames": 1344,
+      "rate": "60/1",
+      "audio_hz": "48000",
+      "channels": 2,
+      "chapters": [
+        "高翼教练机",
+        "短距机 · 三档襟翼",
+        "电动滑翔 · 收桨与扰流",
+        "后推三角翼"
+      ]
+    }
+  },
+  "local_review": "Desktop & narrow layouts, 29 event jumps per run, frame steps, playback rate, chapter and video metadata checks passed",
+  "optics": {
+    "same_state_fields_except_clock": true,
+    "frames_each": 1320,
+    "comparisons_at": [
+      202,
+      240,
+      667,
+      1095
+    ],
+    "views": [
+      "sun",
+      "no underwater or FPV post",
+      "night rain",
+      "dusk snow"
+    ]
+  }
+}

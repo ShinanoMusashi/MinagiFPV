@@ -45,6 +45,17 @@ struct FMinagiFall
     FVector Spin=FVector::ZeroVector, First=FVector::ZeroVector;
     float Seconds=0, Stationary=0, Speed=0, NormalSpeed=0, Revolutions=0;
     int Bounces=0;
+    bool SoftLanding=false;
+    // Wet contact is terminal even with the dry obstacle practice slide on.
+    // Stationary tracks elapsed time since the first water contact.
+    float Splash=0;
+    FVector ImpactVelocity=FVector::ZeroVector;
+    FVector Boom=FVector::ZeroVector;
+    FQuat EntryView=FQuat::Identity;
+    FVector EntryPoint=FVector::ZeroVector,EntryDirection=FVector::ForwardVector;
+    bool GroundedWet=false;
+    bool Wet() const {return Phase==EMinagiPhase::Water;}
+    float ResetDelay() const {return Wet()?4.6f:2.5f;}
     bool Active() const {return Phase!=EMinagiPhase::Fly;}
     bool Stopped() const {return Phase==EMinagiPhase::Landed||Phase==EMinagiPhase::Water;}
 };

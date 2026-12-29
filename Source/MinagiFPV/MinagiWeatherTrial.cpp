@@ -29,7 +29,7 @@ struct FMinagiClimateTest
     bool Close=false;
     FString Record,SwitchLog;
     double B0=0;
-    float Peak=0;
+    float LowRPM=0;
     int WarmCount=0;
     FVector Freeze=FVector::ZeroVector;
     void List(const FString& Where)
@@ -281,16 +281,41 @@ void AMinagiPilot::CheckSky(APlayerController* PC)
     if(N==254||N==370)
     {
         RadioEnable(false);SetSport(N==370);ResetFlight(14);
-        Rx.Virtual={};RadioDevice(FMinagiRadio::TrainerPacket(Rx.Virtual));
-        Rx.Map.HoldHeight=true;Rx.Good=true;RadioEnable(true);
+        MinagiRX::FPacket Z;
+        Z.Id=Z.Session=0x7500000000000026ull;Z.EdgeTX=true;Z.Count=8;Z.Good=255;
+        Z.Raw={0,0,1,0,-1,-1,-1,-1};
+        Rx.List.Count=1;Rx.List.Device[0]=Z;RadioDevice(Z);
+        Check(Rx.Map.BottomThrottle(bSports),TEXT("Zorro direct CH3 in both stock modes"));
+        RadioEnable(true);
     }
     if(N>=254&&N<485)
     {
         const int I=(N>=370)?N-370:N-254;
-        Rx.Virtual[0]=I<22?.974f:I<64?(bSports?0.f:.5f):bSports?.57f:.864f;
+        // High and middle must both stay locked. Then run the motors at
+        // low stick without lifting, take off below halfway and cut power.
+        const float Stick=I<12?1.f:I<30?.5f:I<48?0.f:I<58?.05f:I<68?.2f:I<88?.44f:0.f;
+        Rx.List.Device[0].DecodeEdge(2,FMath::RoundToInt(Stick*2047.f));
         RadioPoll(PC,Dt);
-        if(I==20)Check(!Rx.Flying()&&bOnRoad&&GetActorLocation().Equals(Home,.001),TEXT("high stick held on ground"));
-        if(I==58)Check(Rx.Active()&&bOnRoad&&!TimeAir&&!Current,TEXT("neutral cannot lift off by itself"));
+        if(I==28)Check(!Rx.Flying()&&bOnRoad&&!Current&&GetActorLocation().Equals(Home,.001),TEXT("high or mid cannot unlock"));
+        if(I==47)Check(PadPowered()&&!TimeAir&&!Current&&!RotorSpeed(0),TEXT("bottom unlocks at zero RPM"));
+        if(I==57||I==67)
+        {
+            UE_LOG(LogTemp,Display,TEXT("PAD RUNUP sports=%d ch3=%.3f rpm=%.0f amps=%.2f support=%.3f"),int(bSports),Rx.Live[0],RotorSpeed(0),Current,Rx.Plant.Support);
+            Check(PadPowered()&&!TimeAir&&Current>0&&MotorAmps(0)>0&&RotorSpeed(0)>0&&
+                GetActorLocation().Equals(Home,.001)&&!Contacts,TEXT("sub-hover motors live without motion"));
+            if(I==57)ClimateTest->LowRPM=RotorSpeed(0);
+            else
+            {
+                Check(RotorSpeed(0)>ClimateTest->LowRPM,TEXT("RPM increases between 5 and 20 percent"));
+                Photo(bSports?TEXT("AcroRunUp"):TEXT("AngleRunUp"));
+            }
+        }
+        if(I==94||I==111)
+        {
+            UE_LOG(LogTemp,Display,TEXT("PAD CUT sports=%d dt=%.3f support=%.3f vz=%.3f m/s"),int(bSports),(I-88)/60.,Rx.Plant.Support,Velocity.Z*.01);
+            if(I==94)Check(Velocity.Z>0&&Rx.Plant.Acceleration.Z<-6.,TEXT("cut decelerates without cancelling upward momentum"));
+            else Check(!Rx.Plant.VerticalHold&&Rx.Plant.Support<.1&&Velocity.Z<0,TEXT("cut throttle loses height in both modes"));
+        }
         if(I==87)
         {
             UE_LOG(LogTemp,Display,TEXT("WEATHER STICKS mode=%d state=%d z=%.2f speed=%.2f throttle=%.2f contacts=%d"),int(bSports),int(Rx.Phase),GetActorLocation().Z,Velocity.Z,Rx.Live[0],Contacts);
@@ -298,7 +323,7 @@ void AMinagiPilot::CheckSky(APlayerController* PC)
             Photo(bSports?TEXT("AcroPad"):TEXT("AnglePad"));
         }
     }
-    if(N==485){RadioEnable(false);SetSport(false);ResetFlight(14);Atmos.Weather=1;ApplyWeather();}
+    if(N==485){RadioEnable(false);Rx.List={};RadioDevice({});SetSport(false);ResetFlight(14);Atmos.Weather=1;ApplyWeather();}
     if(N==538){Check(WorldSky->WetLens>.91f,TEXT("lens wet in open"));ResetFlight(2);}
     if(N==738)
     {

@@ -39,6 +39,8 @@ struct FMinagiDrive
     float Gain=0;      // user fader
     float Spin=1;
     uint32_t Impact=0;
+    float WetAge=-1,LensDepth=0;
+    bool MenuPause=false,SingleProp=false;
 };
 
 struct FMinagiRotorDSP
@@ -64,6 +66,7 @@ struct FMinagiRotorDSP
                         {47,0,.85f},{1955,0,.85f},{1673,0,.60f}};
     float Fader=0, L=0,R=0, DriftA=0,DriftB=1.81f;
     float Motor=1, KnockTime=1, NoiseLow=0, Grain=0;
+    float PropRps=0,PropPhase=0,PropMix=0;
     uint32_t Hit=0, Rand=0x96cd33b8u;
     // Excite the frame once per impact. A motor bell rings against hard
     // surfaces. Wood has a shorter, lower resonance and water a filtered tail.
@@ -142,8 +145,25 @@ struct FMinagiRotorDSP
                 // Soft headroom for sudden full-stick climbs. Silence runs the
                 // cursors too, so unmuting never restarts the take.
                 Motor+=Fade*(S.Spin-Motor);
-                const float Pulse=Knock(Rate);
-                const float Left=(L*Motor+Pulse)*Fader, Right=(R*Motor+.97f*Pulse)*Fader;
+                const float Pulse=Knock(Rate)*(S.WetAge>=0?.26f:1.f);
+                float LMotor=L,RMotor=R;
+                if(S.SingleProp||PropMix>.00001f)
+                {
+                    // Two blades pass the microphone per revolution. Unlike
+                    // a quad, glide wind remains audible after the prop stops.
+                    PropMix+=Fade*(float(S.SingleProp)-PropMix);
+                    PropRps+=Slew*((S.SingleProp?S.RPM[0]/60.f:0.f)-PropRps);
+                    PropPhase+=6.2831853f*PropRps/Rate;
+                    if(PropPhase>6.2831853f)PropPhase-=6.2831853f;
+                    const float Throttle=Unit(PropRps/268.f);
+                    const float P=PropPhase+.018f*D2;
+                    const float F=std::sin(2*P)+.38f*std::sin(4*P+.47f)+.24f*std::sin(6*P+.2f)
+                        +.13f*std::sin(P)+.081f*std::sin(14*P+.33f*D1);
+                    const float Blade=Throttle*(.106f+.097f*Throttle)*F*(1+.042f*D1);
+                    LMotor+=PropMix*(Blade+1.48f*W1+.54f*W2-L);
+                    RMotor+=PropMix*(.966f*Blade+1.51f*W2+.55f*W1-R);
+                }
+                const float Left=(LMotor*Motor+Pulse)*Fader, Right=(RMotor*Motor+.97f*Pulse)*Fader;
                 Out[I*2]=Left/(1.f+.42f*Left*Left);
                 Out[I*2+1]=Right/(1.f+.42f*Right*Right);
             }

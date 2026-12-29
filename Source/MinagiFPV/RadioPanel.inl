@@ -18,21 +18,21 @@ constexpr FEntry Entries[7][6]={
  {
     {TEXT("输入设备"),TEXT("选择接收器、USB 摇杆或键盘试杆")},
     {TEXT("飞行输入"),TEXT("先检查四轴方向，再切到遥控器。U 随时交还键鼠")},
-    {TEXT("油门类型"),TEXT("Zorro 选不回中。Normal 的定高辅助在「通道映射」")},
+    {TEXT("油门类型"),TEXT("Zorro 选不回中。在「通道映射」可选自稳")},
     {TEXT("摇杆校准"),TEXT("先放低油门，其他轴回中。Enter 开始逐轴识别"),EKind::Action},
-    {TEXT("模拟双杆"),TEXT("按 Enter 试飞。W / S 调油门，空格给悬停油门"),EKind::Action},
+    {TEXT("模拟双杆"),TEXT("W / S 调油门。空格给悬停油门，固定翼为 60%"),EKind::Action},
     {TEXT("飞行时显示双杆"),TEXT("显示实时摇杆、油门和相对机头的风向")}
  },{
     {TEXT("油门    左杆上下"),TEXT("上推增大推力。A / D 换轴，空格或点右侧反向"),EKind::Bind},
     {TEXT("偏航    左杆左右"),TEXT("向右转头。选择已有通道会与原通道互换"),EKind::Bind},
     {TEXT("俯仰    右杆上下"),TEXT("向上推杆，机头向下。空格切换反向"),EKind::Bind},
     {TEXT("横滚    右杆左右"),TEXT("向右打杆，机身向右倾斜。空格切换反向"),EKind::Bind},
-    {TEXT("Normal 油门"),TEXT("定高辅助用中位悬停。直控收油会下坠，Acro 始终直控")},
+    {TEXT("穿越机 Normal"),TEXT("柔和角速率松杆保留倾角。自稳回平，定高另需中位油门")},
     {TEXT("满杆防串轴"),TEXT("右杆接近端点时抑制另一轴的微动。设为 0 即关闭"),EKind::Slider,0,.05f,.005f}
  },{
     {TEXT("调节轴"),TEXT("在横滚、俯仰、偏航曲线之间切换")},
     {TEXT("中心灵敏度"),TEXT("减小可细调中心附近的方向，也影响自稳的倾角响应"),EKind::Slider,20,300,5},
-    {TEXT("最大角速率"),TEXT("Acro 满杆速率。自稳下俯仰与横滚受倾角限制"),EKind::Slider,200,1250,10},
+    {TEXT("最大角速率"),TEXT("Sports 满杆速率。Normal 角速率为横滚俯仰 55%，偏航 65%"),EKind::Slider,200,1250,10},
     {TEXT("曲线  Expo"),TEXT("数值越高，靠近中心的输入越柔和"),EKind::Slider,0,1,.01f},
     {TEXT("摇杆死区"),TEXT("四轴共用。调到刚好消除中点抖动即可"),EKind::Slider,0,.20f,.005f},
     {TEXT("输入平滑"),TEXT("降低可减少延迟，升高可滤掉遥控器抖动"),EKind::Slider,0,80,1}
@@ -51,7 +51,7 @@ constexpr FEntry Entries[7][6]={
     {TEXT("键鼠也受风影响"),TEXT("原键鼠默认保持 02.4 手感。遥控飞行始终使用风场")},
     {TEXT("近地效应"),TEXT("接近地面或湖水时产生轻微升力增益")}
  },{
-    {TEXT("操控模式"),TEXT("P 切换。自稳会回平，Acro 松杆后保留倾角")},
+    {TEXT("操控模式"),TEXT("P 切换快慢。遥控器 → 通道映射可另选自稳")},
     {TEXT("镜头上仰"),TEXT("独立调整 FPV 镜头。高速前飞可增加上仰角"),EKind::Slider,0,55,1},
     {TEXT("自稳最大倾角"),TEXT("仅限制自稳的横滚与俯仰，Acro 可连续翻转"),EKind::Slider,15,68,1},
     {TEXT("电压下垂"),TEXT("大电流与剩余电量会限制最高转速和升力")},
@@ -59,7 +59,7 @@ constexpr FEntry Entries[7][6]={
     {TEXT("恢复物理默认值"),TEXT("还原机体、风场、飞控参数。保留校准与通道"),EKind::Action}
  },{
     {TEXT("加速"),TEXT("高位加速。点「识别」或按空格后拨动要绑定的开关"),EKind::Bind},
-    {TEXT("飞行模式"),TEXT("双向开关高位进 Acro，回到中低位进 Normal"),EKind::Bind},
+    {TEXT("飞行模式"),TEXT("双向开关高位进 Sports，回到中低位进 Normal"),EKind::Bind},
     {TEXT("原点复飞"),TEXT("拨到高位复飞一次。保持高位不会连续重置"),EKind::Bind},
     {TEXT("模式开关类型"),TEXT("拨杆建议用双向，瞬时按键建议用单次切换")},
     {TEXT("恢复拨杆默认值"),TEXT("Zorro 采用实测 CH5 / 7 / 8。其他设备清空绑定"),EKind::Action},
@@ -67,6 +67,38 @@ constexpr FEntry Entries[7][6]={
  }
 };
 const TCHAR* Lanes[]={TEXT("油门"),TEXT("偏航"),TEXT("俯仰"),TEXT("横滚")};
+// Fixed wings retain their own four relative adjustments. Convert them
+// to physical units when drawing controls. Wind and gravity are shared.
+FEntry DisplayEntry(const AMinagiPilot& D,int Slot)
+{
+    FEntry Item=Entries[Slot/10][Slot%10];
+    if(!D.bWing)return Item;
+    if(Slot==14&&D.HasDevices())
+    {
+        Item.Title=D.WingType==MinagiRX::Bush?TEXT("三档襟翼"):TEXT("三档扰流");
+        Item.Tip=TEXT("可选空闲三段通道或反向。未接管或通道冲突时用 G");
+        return Item;
+    }
+    switch(Slot)
+    {
+        case 14:Item.Tip=TEXT("仅影响穿越机。固定翼用副翼和升降舵，松杆不会回平");break;
+        case 21:Item.Tip=TEXT("调节中间杆位的舵量。也影响穿越机的角速率");break;
+        case 22:Item.Title=TEXT("穿越机最大角速率");Item.Tip=TEXT("固定翼仅横滚轴参照此上限缩放，俯仰和偏航使用舵量");break;
+        case 30:Item.Title=TEXT("固定翼机型");Item.Tip=TEXT("换机回到站台。四架飞机分别保存重量、推力、响应和阻力");break;
+        case 31:Item.Tip=TEXT("同样的机翼下，载重越大，维持平飞需要的空速越高");break;
+        case 32:Item.Title=TEXT("单桨静推力");Item.Tip=TEXT("标称满油静推力。实际推力随空速和电压变化");break;
+        case 33:Item.Title=TEXT("螺旋桨响应时间");Item.Tip=TEXT("该机螺旋桨的响应时间，值越大，转速变化越慢");break;
+        case 34:Item.Tip=TEXT("阻力越大，收油后滑翔距离越短");break;
+        case 44:Item.Title=TEXT("穿越机键鼠风场");Item.Tip=TEXT("仅影响穿越机键鼠操控。固定翼始终使用当前风场");break;
+        case 45:Item.Title=TEXT("穿越机近地效应");Item.Tip=TEXT("仅影响穿越机。固定翼低空没有额外升力增益");break;
+        case 50:Item.Tip=TEXT("P 切换固定翼的小舵量和大舵量");break;
+        case 51:Item.Title=TEXT("穿越机镜头上仰");Item.Tip=TEXT("固定翼机头镜头与机身对齐。按 C 切换跟随视角");break;
+        case 52:Item.Title=TEXT("穿越机自稳倾角");Item.Tip=TEXT("仅影响穿越机自稳档。固定翼可连续滚转");break;
+        case 55:Item.Title=TEXT("重置这架固定翼");Item.Tip=TEXT("只还原本机的重量、推力、响应和阻力");break;
+        case 54:Item.Title=TEXT("穿越机油门柔化");Item.Tip=TEXT("固定翼使用直接油门。收到底后螺旋桨逐渐停转");break;
+    }
+    return Item;
+}
 const TCHAR* Models[]={TEXT("轻巡航"),TEXT("五寸自由飞"),TEXT("竞速"),TEXT("自定义")};
 const TCHAR* Sky[]={TEXT("静风"),TEXT("湖风"),TEXT("横风"),TEXT("阵风"),TEXT("自定义")};
 const TCHAR* Subnames[]={TEXT("设备与校准"),TEXT("通道映射"),TEXT("灵敏度"),TEXT("机体"),TEXT("风场"),TEXT("飞控与镜头"),TEXT("拨杆")};
@@ -83,7 +115,7 @@ FString DeviceTitle(const FMinagiRadio& R)
 FString Channel(int C){return C<=0?TEXT("不绑定"):C<=MinagiRX::Capacity?FString::Printf(TEXT("CH %02d"),C):FString::Printf(TEXT("按键 %02d"),C-MinagiRX::Capacity);}
 float Level(const AMinagiPilot& D,int I)
 {
-    const auto& S=D.Rx.Setup;
+    const auto S=D.bWing?D.WingSettings():D.Rx.Setup;
     const auto& M=D.Rx.Map;
     const auto& R=M.Rates[D.Rx.RateAxis];
     switch(I)
@@ -102,7 +134,7 @@ FString Value(const AMinagiPilot& D,int I)
 {
     auto Toggle=[](bool On){return On?TEXT("开启"):TEXT("关闭");};
     const auto& R=D.Rx;
-    const auto& M=R.Map;const auto& S=R.Setup;
+    const auto& M=R.Map;const auto S=D.bWing?D.WingSettings():R.Setup;
     const float V=Level(D,I);
     switch(I)
     {
@@ -113,7 +145,16 @@ FString Value(const AMinagiPilot& D,int I)
         case 4:return R.VirtualInput()?TEXT("切回接收器"):TEXT("开启键盘试杆");
         case 5:return Toggle(S.Overlay);
         case 10:case 11:case 12:case 13:return Channel(M.Axes[I-10].Channel+1);
-        case 14:return M.HoldHeight?TEXT("中位定高"):TEXT("直接推力");
+        case 14:
+            if(D.HasDevices())
+            {
+                const auto& Switch=D.SurfacesInput[D.WingType];
+                if(!Switch.Channel||Switch.Receiver!=R.Packet.Id)return TEXT("键盘 G");
+                const int Axis=FMath::Abs(Switch.Channel);
+                if(!Switch.Free(M,R.Packet,Axis))return TEXT("已占用 / G");
+                return FString::Printf(TEXT("CH %02d    %s"),Axis,Switch.Channel<0?TEXT("反向"):TEXT("正向"));
+            }
+            return M.HoldHeight?TEXT("自稳 + 定高"):M.SelfLevel?TEXT("自稳 + 直推"):TEXT("柔和角速率");
         case 15:return FString::Printf(TEXT("%.1f%%"),100*V);
         case 60:case 61:case 62:
         {
@@ -127,17 +168,18 @@ FString Value(const AMinagiPilot& D,int I)
         case 21:case 22:return FString::Printf(TEXT("%.0f°/s"),V);
         case 23:case 54:return FString::Printf(TEXT("%.2f"),V);
         case 24:return FString::Printf(TEXT("%.1f%%"),V*100);
-        case 25:case 33:return FString::Printf(TEXT("%.0f ms"),V);
-        case 30:return Models[R.Airframe];
-        case 31:return FString::Printf(TEXT("%.0f g"),V*1000);
-        case 32:return FString::Printf(TEXT("%.1f N"),V);
+        case 25:return FString::Printf(TEXT("%.0f ms"),V);
+        case 33:return FString::Printf(TEXT("%.0f ms"),D.bWing?D.Airplane().Response(S):V);
+        case 30:return D.bWing?D.WingName():Models[R.Airframe];
+        case 31:return FString::Printf(TEXT("%.0f g"),(D.bWing?D.Airplane().Mass(S):V)*1000);
+        case 32:return D.bWing?FString::Printf(TEXT("%.2f N"),D.Airplane().Thrust(S)):FString::Printf(TEXT("%.1f N"),V);
         case 34:return FString::Printf(TEXT("%.2f ×"),V);
         case 35:return FString::Printf(TEXT("%.2f m/s²"),V);
         case 40:return Sky[R.Climate];
         case 41:case 43:return FString::Printf(TEXT("%.2f m/s"),V);
         case 42:case 51:case 52:return FString::Printf(TEXT("%.0f°"),V);
         case 44:return Toggle(S.KeysWind);case 45:return Toggle(S.Ground);
-        case 50:return D.bSports?TEXT("Sports  /  Acro"):TEXT("Normal  /  自稳");
+        case 50:return D.bWing?(D.bSports?TEXT("固定翼  /  大舵量"):TEXT("固定翼  /  小舵量")):D.bSports?TEXT("Sports  /  Acro"):M.BodyRates(false)?TEXT("Normal  /  Rate"):TEXT("Normal  /  自稳");
         case 53:return Toggle(S.Sag);
         case 55:return TEXT("恢复默认");
         default:return {};
@@ -176,7 +218,26 @@ void AMinagiPilot::RadioEvent(int Action,int Direction,float Slider)
     {
         Rx.Notify(TEXT("请连接设备，或选择「开启键盘试杆」"));return;
     }
+    if(Action==14&&HasDevices())
+    {
+        SurfacesInput[WingType].Cycle(M,Rx.Packet,D);
+        return;
+    }
     if(Action==2||Action==3||(Action>=10&&Action<15)||Action==65)RadioEnable(false);
+    if(bWing&&((Action>=30&&Action<=34)||Action==55))
+    {
+        auto& T=WingTune[WingType];
+        switch(Action)
+        {
+            case 30:SelectAircraft(1+Cycle(WingType,D,MinagiRX::FleetSize));break;
+            case 31:T.Mass=Target;break;
+            case 32:T.Thrust=Target;break;
+            case 33:T.Response=Target;break;
+            case 34:T.Drag=Target;break;
+            case 55:T={};Rx.Notify(TEXT("已恢复当前固定翼参数"));break;
+        }
+        return;
+    }
     if(Action>=31&&Action<=35)Rx.Airframe=3;
     if(Action>=41&&Action<=43)Rx.Climate=4;
     const auto Old=S;
@@ -213,7 +274,7 @@ void AMinagiPilot::RadioEvent(int Action,int Direction,float Slider)
             else
             {
                 Rx.Virtual={};RadioDevice(FMinagiRadio::TrainerPacket(Rx.Virtual));
-                RadioEnable(true);Rx.Notify(TEXT("模拟双杆   ·   Tab 返回后按空格给悬停油门"),5);
+                RadioEnable(true);Rx.Notify(bWing?TEXT("模拟双杆   ·   油门归零后按空格投掷"):TEXT("模拟双杆   ·   Tab 返回后按空格给悬停油门"),5);
             }
             break;
         case 5:S.Overlay=!S.Overlay;break;
@@ -223,7 +284,9 @@ void AMinagiPilot::RadioEvent(int Action,int Direction,float Slider)
             if(!Direction){M.Axes[I].Reverse=!M.Axes[I].Reverse;break;}
             M.Assign(I,Cycle(M.Axes[I].Channel,D,Rx.Packet.Count));break;
         }
-        case 14:M.HoldHeight=!M.HoldHeight;Rx.Notify(TEXT("已更新 Normal 油门，请回「设备与校准」重新接管"));break;
+        case 14:
+            M.SetNormalMode(Cycle(M.NormalMode(),D,3));
+            Rx.Notify(TEXT("已更新 Normal，请回「设备与校准」重新接管"));break;
         case 15:M.EdgeGuard=Target;break;
         case 65:
         {
@@ -284,7 +347,7 @@ void AMinagiPilot::RadioEvent(int Action,int Direction,float Slider)
         case 55:S=MinagiRX::FSetup{};Rx.Airframe=Rx.Climate=1;M.PowerExpo=.15f;Rx.Notify(TEXT("已恢复默认物理参数"));break;
     }
     if(!S.Valid()){S=Old;Rx.Notify(TEXT("推力余量不足，请先降低重量或增大推力"));}
-    if(Rx.Active()&&S.Camera!=Old.Camera)
+    if(!bWing&&Rx.Active()&&S.Camera!=Old.Camera)
     {
         Cam->SetRelativeRotation(FRotator(S.Camera,0,0));UpdateMirror(0,true);
     }
@@ -457,7 +520,7 @@ void Pair(const FBrush& B,const FMinagiRadio& R,FLinearColor Hue)
         const float D=I?38.f:76.f;
         B.Box(X+(I?42:4)+FMath::Min(0.f,V[I])*D,444,FMath::Abs(V[I])*D,3,Ink);
     }
-    B.Type(Drag?TEXT("模拟输入  /  可用鼠标拖动双杆"):R.Map.Learned&&!R.Wizard()?TEXT("已校准  /  上推右杆，机头向下"):R.Wizard()?TEXT("按左侧提示逐轴操作"):R.Packet.EdgeTX?TEXT("已识别 AETR    ·    选「飞行输入」接管"):TEXT("请先确认四个方向，再接管"),850,480,16,Mist,false,true);
+    B.Type(Drag?TEXT("模拟输入  /  可用鼠标拖动双杆"):R.Wizard()?TEXT("按左侧提示逐轴操作"):R.Active()?TEXT("已选遥控器    ·    U 交还键鼠"):R.Map.Learned?TEXT("已校准  /  上推右杆，机头向下"):R.Packet.EdgeTX?TEXT("已识别 AETR    ·    选「飞行输入」接管"):TEXT("请先确认四个方向，再接管"),850,480,16,Mist,false,true);
     if(!Drag)
         B.Type(FString::Printf(TEXT("%d AXES    /    %d BUTTONS"),R.Packet.Count,R.Packet.ButtonCount),850,507,13,Mist,true,true);
     else B.Type(TEXT("W S  油门     A D  偏航     方向键  右杆"),850,508,14,Mist,false,true);
@@ -522,12 +585,19 @@ void SwitchScope(const FBrush& B,const FMinagiRadio& R,FLinearColor Ink)
     }
     B.Type(TEXT("菜单中只看读数，开关不会触发飞行动作"),850,504,15,Mist,false,true);
 }
-void RateGraph(const FBrush& B,const FMinagiRadio& R,FLinearColor Hue)
+void RateGraph(const FBrush& B,const AMinagiPilot& D,FLinearColor Hue)
 {
+    const auto& R=D.Rx;
     const auto& Rate=R.Map.Rates[R.RateAxis];
-    const float Input=R.Live[R.RateAxis+1];
-    B.Type(FString::Printf(TEXT("%s  /  Acro 角速率"),Lanes[R.RateAxis+1]),657,182,18,Paper);
-    B.Type(FString::Printf(TEXT("%+.0f°/s"),Rate.Evaluate(Input)),985,182,20,Hue,false,true);
+    const int Axis=R.RateAxis+1;
+    const float Input=R.Live[Axis];
+    const bool BodyRate=R.Map.BodyRates(D.bSports);
+    const bool Surface=D.bWing||(!BodyRate&&Axis!=MinagiRX::Yaw);
+    const double Scale=BodyRate?R.Map.RateScale(D.bSports,Axis):1.;
+    const TCHAR* Curve=D.bWing?TEXT("固定翼舵量"):Surface?TEXT("自稳杆量"):D.bSports?TEXT("Sports 角速率"):TEXT("Normal 角速率");
+    B.Type(FString::Printf(TEXT("%s  /  %s"),Lanes[Axis],Curve),657,182,18,Paper);
+    B.Type(Surface?FString::Printf(TEXT("%+.0f%%"),Rate.AngleStick(Input)*100.f):
+           FString::Printf(TEXT("%+.0f°/s"),Rate.Evaluate(Input)*Scale),985,182,20,Hue,false,true);
     B.Box(654,208,390,238,Lake);
     constexpr float X=849,Y=327,DX=180,DY=105;
     for(int J=-4;J<=4;J++)
@@ -537,7 +607,7 @@ void RateGraph(const FBrush& B,const FMinagiRadio& R,FLinearColor Hue)
         B.Line(X+V*DX,Y-DY,X+V*DX,Y+DY,1,J==0?Mist:Grid);
     }
     B.Line(X-DX,Y+DY,X+DX,Y-DY,1,Grid);
-    auto F=[&](float T){return Y-Rate.Evaluate(T)/Rate.MaxRate*DY;};
+    auto F=[&](float T){return Y-(Surface?Rate.AngleStick(T):Rate.Evaluate(T)/Rate.MaxRate)*DY;};
     for(int J=0;J<96;J++)
     {
         const float A=J/48.f-1.f,C=(J+1)/48.f-1.f;
@@ -546,13 +616,14 @@ void RateGraph(const FBrush& B,const FMinagiRadio& R,FLinearColor Hue)
     const float PX=X+DX*Input,PY=F(Input);
     B.Line(PX,Y,PX,PY,1.7f,Paper);Dot(B,PX,PY,5,Paper);
     B.Type(TEXT("−100%"),665,464,13,Mist);B.Type(TEXT("0"),X,464,13,Mist,true,true);B.Type(TEXT("100%"),996,464,13,Mist,true);
-    B.Type(FString::Printf(TEXT("半杆 %.0f°/s    ·    满杆一圈 %.2f s"),Rate.Evaluate(.5f),360.f/Rate.MaxRate),850,508,16,Paper,false,true);
+    B.Type(Surface?FString::Printf(TEXT("半杆 %.0f%%    ·    满杆 100%%"),Rate.AngleStick(.5f)*100.f):
+           FString::Printf(TEXT("半杆 %.0f°/s    ·    满杆 %.0f°/s"),Rate.Evaluate(.5f)*Scale,Rate.MaxRate*Scale),850,508,16,Paper,false,true);
 }
 void Weather(const FBrush& B,const AMinagiPilot& D,FLinearColor Hue)
 {
     const auto& S=D.Rx.Setup;
     const auto Pos=D.GetActorLocation()*.01;
-    const auto Wind=MinagiRX::WindAt(S,{Pos.X,Pos.Y,Pos.Z},D.Rx.Active()?D.Rx.Plant.Time:D.TimeAir);
+    const auto Wind=MinagiRX::WindAt(S,{Pos.X,Pos.Y,Pos.Z},D.Rx.Active()&&!D.bWing?D.Rx.Plant.Time:D.TimeAir);
     const float X=845,Y=309;
     for(int J=0;J<3;J++)B.Ring(X,Y,35.f*(J+1),1.35f,Grid,56);
     for(int I=0;I<32;I++)
@@ -581,8 +652,27 @@ void Weather(const FBrush& B,const AMinagiPilot& D,FLinearColor Hue)
 }
 void MotorScope(const FBrush& B,const AMinagiPilot& D,FLinearColor Ink,bool Lens)
 {
-    const auto& R=D.Rx;const auto& S=R.Setup;
+    const auto& R=D.Rx;const auto S=D.bWing?D.WingSettings():R.Setup;
     const float X=842,Y=293;
+    if(D.bWing)
+    {
+        MinagiDeck::Sketch(B,D.bSports,Ink,true,true);
+        B.Type(FString::Printf(TEXT("%s   /   %.0f mm"),D.WingName(),D.Airplane().Span*1000.),850,276,19,Ink,false,true);
+        using Aircraft=MinagiRX::FWing;
+        const TCHAR* Names[]={TEXT("估计平飞空速"),TEXT("平飞失速参考"),TEXT("标称巡航油门"),TEXT("静推重比")};
+        const FString Values[]={
+            FString::Printf(TEXT("%.1f km/h"),Aircraft::TrimSpeed(S,D.WingType)*3.6),
+            FString::Printf(TEXT("%.1f km/h"),Aircraft::StallSpeed(S,D.WingType)*3.6),
+            FString::Printf(TEXT("%.0f%%"),Aircraft::Cruise(S,D.WingType)*100.),
+            FString::Printf(TEXT("%.2f"),D.Airplane().Thrust(S)/(D.Airplane().Mass(S)*S.Gravity))};
+        for(int I=0;I<4;I++)
+        {
+            B.Type(Names[I],672,325+I*36,16,Mist);B.Type(Values[I],954,325+I*36,17,Paper,true,true);
+        }
+        B.Type(FString::Printf(TEXT("%dS    %.0f mAh     %.1f g/dm²"),D.CellCount(),D.Airplane().CapacityMah,10.*D.Airplane().Mass(S)/D.Airplane().Area),850,482,16,Paper,false,true);
+        B.Type(TEXT("各机独立调参  ·  共用风场与重力"),850,509,15,Mist,false,true);
+        return;
+    }
     if(!Lens)
     {
         for(int I=0;I<4;I++)
@@ -616,7 +706,7 @@ void MotorScope(const FBrush& B,const AMinagiPilot& D,FLinearColor Ink,bool Lens
             B.Line(767+112*FMath::Cos(A*I/36),340+112*FMath::Sin(A*I/36),
                 767+112*FMath::Cos(A*(I+1)/36),340+112*FMath::Sin(A*(I+1)/36),1.6f,Ink);
         B.Type(FString::Printf(TEXT("%.0f°"),S.Camera),974,378,22,Ink,false,true);
-        B.Type(R.Map.Assisted(D.bSports)?TEXT("Normal 定高    ·    油门中位保持高度"):R.Map.Spring?TEXT("回中杆    ·    中位对应估计悬停推力"):TEXT("底部零油    ·    收杆后自然下坠"),850,447,16,Paper,false,true);
+        B.Type(D.bWing?TEXT("固定翼  ·  直控油门，收油滑翔"):R.Map.Assisted(D.bSports)?TEXT("Normal 定高    ·    油门中位保持高度"):R.Map.Spring?TEXT("回中杆    ·    中位对应估计悬停推力"):TEXT("底部零油    ·    推杆加油，收油掉高"),850,447,16,Paper,false,true);
         B.Type(TEXT("倒飞时推力随桨盘翻转"),850,487,16,Mist,false,true);
     }
 }
@@ -690,7 +780,7 @@ void AMinagiOSD::DrawRadioMenu(const AMinagiPilot& D,float Unit,float W,float H)
         }
         for(int J=0;J<6;J++)
         {
-            const auto& Field=Entries[Action][J];
+            const auto Field=DisplayEntry(D,10*Action+J);
             const int Slot=10*Action+J;
             const auto Y=Start+J*RowH;
             const bool Select=Menu.Row==J;
@@ -741,7 +831,7 @@ void AMinagiOSD::DrawRadioMenu(const AMinagiPilot& D,float Unit,float W,float H)
         }
         if(R.LearnSwitch>=0)
             B.Type(FString::Printf(TEXT("请拨动开关    ·    %.0f 秒后取消"),R.LearnTime),43,509,16,Orange);
-        else B.Type(R.Notice>0?R.Message:FString(Entries[Action][Menu.Row].Tip),43,509,16,R.Notice>0?Orange:Accent);
+        else B.Type(R.Notice>0?R.Message:FString(DisplayEntry(D,10*Action+Menu.Row).Tip),43,509,16,R.Notice>0?Orange:Accent);
     }
     B.Box(629,111,1,414,Grid);
     if(Action<3||Action==6)
@@ -750,7 +840,7 @@ void AMinagiOSD::DrawRadioMenu(const AMinagiPilot& D,float Unit,float W,float H)
         B.Type(DeviceTitle(R),681,127,DeviceTitle(R).Len()>14?14:17,Paper);
         B.Type(R.VirtualInput()?TEXT("SIM"):!R.Connected()?TEXT("OFFLINE"):R.Active()?TEXT("RC   ON"):TEXT("MONITOR"),988,127,15,Show,true,true);
         if(Action==6)SwitchScope(B,R,Accent);
-        else if(Action==2)RateGraph(B,R,Accent);
+        else if(Action==2)RateGraph(B,D,Accent);
         else Pair(B,R,Accent);
     }
     else
@@ -777,8 +867,8 @@ void AMinagiOSD::DrawTransmitter(const AMinagiPilot& D,float Unit,float W,float 
             (D.bOnRoad?FString::Printf(TEXT("平稳推油门至 %.0f%% 起飞"),FMath::CeilToFloat(D.LiftAt()*100)):
                 FString::Printf(TEXT("推油门至 %.0f%% 接管"),R.Hover(D.Volts(),D.bSports)*100)):
             Resume?FString::Printf(TEXT("请将油门对回 %.0f%%，其他轴回中"),R.Takeover*100):
-            R.Map.Assisted(D.bSports)?FString(TEXT("油门推到 50%，其他轴回中")):
-            R.Map.Spring?FString(TEXT("双杆回中，准备接管")):FString(TEXT("油门降到底，其他摇杆回中"));
+            !D.bWing&&R.Map.Assisted(D.bSports)?FString(TEXT("油门推到 50%，其他轴回中")):
+            R.Map.Spring?FString(TEXT("双杆回中，准备接管")):FString(TEXT("油门收至底部 0%，其他轴回中"));
         B.Type(Prompt,X-284,Y-17,20,Paper);
         B.Type(FString::Printf(TEXT("THR  %03d%%"),FMath::RoundToInt(R.Live[0]*100)),X+206,Y-17,18,C,true,true);
         B.Type(R.VirtualInput()?(Raise?(D.bOnRoad?TEXT("按 W 增加油门起飞    ·    U 交还键鼠"):TEXT("按空格给悬停油门    ·    U 返回原版键鼠")):TEXT("Ctrl 降到底    ·    W / S 调节油门    ·    U 交还键鼠")):
@@ -791,7 +881,7 @@ void AMinagiOSD::DrawTransmitter(const AMinagiPilot& D,float Unit,float W,float 
     Stick(B,X-50,Y-9,32,R.Live[1],R.Live[0]*2-1,C,true);
     Stick(B,X+52,Y-9,32,R.Live[3],R.Live[2],C,true);
     B.Type(FString::Printf(TEXT("%s   THR  %03d%%"),R.VirtualInput()?TEXT("SIM"):R.TestSignal()?TEXT("TEST"):TEXT("RC2"),FMath::RoundToInt(R.Live[0]*100)),X,Y+39,15,Paper,true,true);
-    const auto A=R.Plant.AirWind;
+    const auto A=D.bWing?D.Wing.AirWind:R.Plant.AirWind;
     if(R.Flying()&&A.Length()>.015)
     {
         const float DX=W-181,DY=H-163;

@@ -4,7 +4,7 @@
 using namespace MinagiDemo;
 int main()
 {
-    FTeach W;FProfile M=FProfile::RadioMaster();
+    FTeach W;FProfile M=FilmProfile();
     FSetup Config;
     FSticks S{};FPlant F;
     Vec P{},V{};

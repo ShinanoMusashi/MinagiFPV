@@ -313,14 +313,16 @@ void AMinagiPilot::UpdateWeather(float Dt)
     const float Speed=FMath::Min(1.f,float(Velocity.Size())/1730);
     W.WetLens=FMath::Lerp(W.WetLens,Rain,1.f-FMath::Exp(-Dt*(Rain>.04f?2.381f:.426f)));
     const float AmountEdge=FMath::SmoothStep(0.f,.29f,Atmos.Amount);
-    const float Wet=AmountEdge*W.WetLens*Atmos.Glass*FMath::Clamp(.61f*Atmos.Amount+.24f+.19f*Speed+.14f*float(F.Z),.0f,1.35f);
+    const float DryLens=Fall.Wet()?FMath::SmoothStep(-5.f,4.f,float(Cam->GetComponentLocation().Z)):1.f;
+    Sun.B*=DryLens;
+    const float Wet=DryLens*AmountEdge*W.WetLens*Atmos.Glass*FMath::Clamp(.61f*Atmos.Amount+.24f+.19f*Speed+.14f*float(F.Z),.0f,1.35f);
     if(Wet>.001f)
     {
         W.StepGlass(Dt,FVector2D(-R.Z,U.Z),Speed);
         CameraGlass->SetVectorParameterValue(TEXT("BeadTravel"),FLinearColor(W.LensTravel.X,W.LensTravel.Y,0));
     }
     CameraGlass->SetVectorParameterValue(TEXT("SunUV"),Sun);
-    CameraGlass->SetVectorParameterValue(TEXT("LinkMode"),FLinearColor(bFiltered?1.f:0.f,Aspect,Wet));
+    CameraGlass->SetVectorParameterValue(TEXT("LinkMode"),FLinearColor(bFiltered?(Fall.Wet()?1.f-FMath::SmoothStep(2.5f,3.85f,Fall.Stationary):1.f):0.f,Aspect,Wet));
     CameraGlass->SetVectorParameterValue(TEXT("Gravity"),FLinearColor(-R.Z,U.Z,Speed));
     W.Draw(*this,Dt);
 }

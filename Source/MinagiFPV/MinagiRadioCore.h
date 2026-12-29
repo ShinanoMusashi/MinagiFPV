@@ -99,6 +99,11 @@ struct FProfile
     FRate Rates[3]={{110,470,.32f},{140,670,.37f},{140,670,.37f}}; // yaw, pitch, roll
     float Dead=.025f,FilterMs=9,PowerExpo=.15f,EdgeGuard=0;
     bool Spring=false,Learned=false,HoldHeight=false,ModeLatch=false;
+    bool SelfLevel=false;
+    static constexpr double RateScale(bool Sports,int Stick){return Sports?1.:Stick==Yaw?.65:.55;}
+    bool BodyRates(bool Sports)const{return Sports||(!SelfLevel&&!HoldHeight);}
+    int NormalMode()const{return HoldHeight?2:SelfLevel?1:0;}
+    void SetNormalMode(int Option){SelfLevel=Option!=0;HoldHeight=Option==2;}
     int Reset=0,Mode=0,Boost=0; // 0 = unbound, 1..16 = axis, 17..48 = button
     static FProfile Standard(bool Pad=false)
     {
@@ -112,10 +117,13 @@ struct FProfile
         return M;
     }
     bool Assisted(bool Sports)const{return HoldHeight&&!Sports;}
+    bool BottomThrottle(bool Sports)const{return !Spring&&!Assisted(Sports);}
     static FProfile RadioMaster()
     {
         auto M=Standard();
-        M.HoldHeight=true;M.ModeLatch=true;
+        // Non-spring throttle has full travel in both rate profiles.
+        // Height hold is an explicit alternative in the mapping menu.
+        M.ModeLatch=true;
         M.Boost=5;M.Mode=7;M.Reset=8;
         M.Dead=.02f;M.EdgeGuard=.025f;
         return M;

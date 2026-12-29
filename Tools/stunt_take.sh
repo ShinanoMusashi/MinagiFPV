@@ -28,7 +28,7 @@ if grep -aEq 'Fatal error|Failed to compile Material|Log(Temp|Material|ShaderCom
     exit 1
 fi
 if [[ "$kind" == check ]];then
-    grep -aq 'MINAGI TRIAL sports launcher actual defaults OK' "$p.log"
+    grep -aq 'MINAGI TRIAL sports launcher actual ground defaults OK' "$p.log"
     grep -aEq 'MINAGI QA checks=[0-9]+ failed=0' "$p.log"
     exit
 fi

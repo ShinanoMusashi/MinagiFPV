@@ -11,6 +11,7 @@
 #include "UnrealClient.h"
 #include "DynamicRHI.h"
 #include "Camera/CameraComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 struct FMinagiSportTrial
 {
@@ -209,6 +210,12 @@ void AMinagiPilot::SportTest(APlayerController* PC)
                 int(Fall.Phase),int(Fall.Material),Fall.Speed,Fall.Revolutions,Fall.Bounces,*GetActorLocation().ToString());
             ResetFlight(3);Key(EKeys::LeftControl);bAutoReset=true;
         }
+        if(N>=717&&N<=891&&(N%30==0||N==730||N==736))
+        {
+            UE_LOG(LogTemp,Display,TEXT("MINAGI DIVE n=%d wet=%d t=%.3f z=%.2f vz=%.2f material=%d passes=%d"),
+                N,int(Fall.Wet()),Fall.Stationary,GetActorLocation().Z,Velocity.Z,int(Submerge!=nullptr),Cam->PostProcessSettings.WeightedBlendables.Array.Num());
+            if(N!=730)Photo(FString::Printf(TEXT("Under%03d"),N));
+        }
         if(N==730)
         {
             Check(Fall.Phase==EMinagiPhase::Water&&Current==0,TEXT("high speed water strike"));
@@ -216,6 +223,8 @@ void AMinagiPilot::SportTest(APlayerController* PC)
         }
         if(N==891)
         {
+            Check(Fall.Wet()&&GetActorLocation().Z<-160,TEXT("camera sinks through lake during fade"));
+            for(int K=0;K<160&&Fall.Wet();K++)Drift(1.f/60.f);
             Check(!Fall.Active()&&Spot==3&&GetActorLocation().Equals(Home,1),TEXT("delayed automatic reset"));
             bAutoReset=false;
         }
@@ -319,7 +328,7 @@ void AMinagiPilot::SportTest(APlayerController* PC)
             for(int I=0;I<Hz&&!Fall.Active();++I)Travel(P,StepTime,Acro.Aim);
             SetActorLocation(P);
             for(int I=0;I<5*Hz&&Fall.Active()&&!Fall.Stopped();++I)Drift(StepTime);
-            const bool Hit=Fall.Stopped()&&Fall.Material==Want&&Fall.Revolutions>.20f&&Current==0&&Velocity.IsZero()&&
+            const bool Hit=Fall.Stopped()&&Fall.Material==Want&&Fall.Revolutions>.20f&&Current==0&&(Fall.Wet()?Velocity.Z<0:Velocity.IsZero())&&
                  GetActorQuat().IsNormalized()&&!GetActorLocation().ContainsNaN();
             UE_LOG(LogTemp,Display,TEXT("MINAGI IMPACT case=%d hz=%d material=%d phase=%d seconds=%.3f turns=%.2f pose=%s"),
                Case,Hz,int(Fall.Material),int(Fall.Phase),Fall.Seconds,Fall.Revolutions,*GetActorLocation().ToString());

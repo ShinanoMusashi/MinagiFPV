@@ -50,7 +50,11 @@ void AMinagiPilot::BeginPlay()
     bRadioFilm=FParse::Param(FCommandLine::Get(),TEXT("RadioFilm"));
     bRadioTiming=FParse::Param(FCommandLine::Get(),TEXT("RadioTiming"));
     bRadioLive=FParse::Param(FCommandLine::Get(),TEXT("RadioHardware"));
-    bRadioCheck=bRadioFilm||bRadioTiming||bRadioLive||FParse::Param(FCommandLine::Get(),TEXT("RadioCheck"));
+    bFlightCapture=FParse::Param(FCommandLine::Get(),TEXT("FlightCapture"));
+    bFleetCapture=FParse::Param(FCommandLine::Get(),TEXT("FleetCapture"));
+    bFleetCheck=bFleetCapture||FParse::Param(FCommandLine::Get(),TEXT("FleetCheck"));
+    bFlightCheck=bFleetCheck||bFlightCapture||FParse::Param(FCommandLine::Get(),TEXT("FlightCheck"));
+    bRadioCheck=bFlightCheck||bRadioFilm||bRadioTiming||bRadioLive||FParse::Param(FCommandLine::Get(),TEXT("RadioCheck"));
     bSportTest=FParse::Param(FCommandLine::Get(),TEXT("MinagiTrials"));
     bSportFilm=FParse::Param(FCommandLine::Get(),TEXT("MinagiStuntFilm"));
     bSportSample=FParse::Param(FCommandLine::Get(),TEXT("MinagiStuntPreview"));
@@ -85,6 +89,12 @@ void AMinagiPilot::BeginPlay()
     if(FParse::Param(FCommandLine::Get(),TEXT("Sports")))SetSport(true);
     if(FParse::Param(FCommandLine::Get(),TEXT("Normal")))SetSport(false);
     const bool Training=FParse::Param(FCommandLine::Get(),TEXT("SportPractice"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("Wing")))bWing=true;
+    int FleetIndex=0;
+    if(FParse::Value(FCommandLine::Get(),TEXT("WingType="),FleetIndex)&&
+       FleetIndex>=0&&FleetIndex<MinagiRX::FleetSize){WingType=FleetIndex;bWing=true;}
+    if(Training||FParse::Param(FCommandLine::Get(),TEXT("Quad")))bWing=false;
+    if(FParse::Param(FCommandLine::Get(),TEXT("Chase")))bChase=true;
     if(Training)
     {
         SetSport(true);
@@ -108,7 +118,7 @@ void AMinagiPilot::BeginPlay()
     }
     const bool bMotorTest=bProfile&&FParse::Param(FCommandLine::Get(),TEXT("MinagiMotorOnly"));
     bFieldPrint=!bMotorTest&&(bListeningRun||!bAirRun||bProfile||FParse::Param(FCommandLine::Get(),TEXT("MinagiListen")));
-    bAudible=RotorSound->Arm(FParse::Param(FCommandLine::Get(),TEXT("MinagiMeter")),(bAirRun&&!bProfile)||bSportFilm||bSportSample||bClimateFilm||bClimateTest||(bRadioFilm&&!FParse::Param(FCommandLine::Get(),TEXT("RadioFramesOnly"))));
+    bAudible=RotorSound->Arm(FParse::Param(FCommandLine::Get(),TEXT("MinagiMeter")),bFlightCheck||(bAirRun&&!bProfile)||bSportFilm||bSportSample||bClimateFilm||bClimateTest||(bRadioFilm&&!FParse::Param(FCommandLine::Get(),TEXT("RadioFramesOnly"))));
     bFieldAvailable=RotorSound->HasField();
     // Practice and its automated startup check use the same grounded launch.
     // Keep the old, airborne starting views for the legacy capture scripts.
@@ -155,12 +165,21 @@ void AMinagiPilot::ApplyLink()
     V.LensFlareIntensity=.0f; // use the occluded solar glare, never a duplicate ghost from lights
     V.WeightedBlendables.Array.Reset();
     if(CameraGlass)V.WeightedBlendables.Array.Emplace(1.f,CameraGlass.Get());
+    if(Submerge&&(Fall.Wet()||LensWarmup))
+    {
+        // Compile/bind this view's post pass before a first splash. A dry
+        // lens returns the original image and incurs no pass once warmed.
+        if(!Fall.Wet())Submerge->SetVectorParameterValue(TEXT("Dive"),FLinearColor(-1.f,0,0));
+        V.WeightedBlendables.Array.Emplace(1.f,Submerge.Get());
+    }
 }
 
 void AMinagiPilot::ResetFlight(int Index)
 {
     Spot=Index;bOnRoad=(Spot==14);
+    const bool RecoverLens=Fall.Wet();
     Fall=FMinagiFall{};
+    if(RecoverLens){LakeVisibility(false,false);ApplyLink();}
     Acro=FMinagiAcro{};
     bBoost=false;
     HitTime=HitSize=ModeNotice=LabelTime=HintTime=0;Hint=EMinagiHint::None;
@@ -190,6 +209,9 @@ void AMinagiPilot::ResetFlight(int Index)
         case 13:Home=FVector(1530,690,421);Heading=-90;Pitch=0;break;
         default:Home=FVector(-2783,-329,286);Heading=22;Pitch=-3;break;
     }
+    FieldNotice=0;
+    Wing=MinagiRX::FWing{};Wing.Kind=WingType;
+    if(bWing)WingStart();
     Velocity=FVector::ZeroVector;
     Bank=Nose=Turn=Tip=Path=TimeAir=Used=Load=0;
     Contacts=0;
@@ -205,6 +227,7 @@ void AMinagiPilot::ResetFlight(int Index)
         if(PC->PlayerCameraManager)PC->PlayerCameraManager->SetGameCameraCutThisFrame();
     }
     if(bOnRoad)CaptureGuard=.175f;
+    if(bWing||WingRig)WingCamera(0,true);
     if(Rx.Active())RadioReset();else UpdateMirror(0,true);
 }
 
@@ -242,9 +265,15 @@ FMinagiSticks AMinagiPilot::ReadSticks(APlayerController* PC,float Dt)
     if(PC->WasInputKeyJustPressed(EKeys::Y)){Atmos.Weather=(Atmos.Weather+1)%3;ApplyWeather(true);}
     if(PC->WasInputKeyJustPressed(EKeys::O)){Atmos.Hour=(Atmos.Hour+1)%3;ApplyWeather(true);}
     if(PC->WasInputKeyJustPressed(EKeys::Backslash)){ShowMenu(PC,true);RadioSelectPage(6);return S;}
+    if(PC->WasInputKeyJustPressed(EKeys::F2)){SelectWing(!bWing);return S;}
     if(PC->WasInputKeyJustPressed(EKeys::Home))ResetFlight(14);
     if(PC->WasInputKeyJustPressed(EKeys::P))SetSport(!bSports);
-    if(PC->WasInputKeyJustPressed(EKeys::L)){ResetFlight(10);Hint=EMinagiHint::Practice;HintTime=1.15f;}
+    if(PC->WasInputKeyJustPressed(EKeys::L))
+    {
+        ResetFlight(10);
+        // Only the assisted keyboard quad runs the stunt hint timer.
+        if(!bWing&&!Rx.Active()&&bHints){Hint=EMinagiHint::Practice;HintTime=1.15f;}
+    }
     if(PC->WasInputKeyJustPressed(EKeys::R))ResetFlight(Spot);
     if(PC->WasInputKeyJustPressed(EKeys::One))ResetFlight(1);
     if(PC->WasInputKeyJustPressed(EKeys::Two))ResetFlight(2);
@@ -277,7 +306,31 @@ FMinagiSticks AMinagiPilot::ReadSticks(APlayerController* PC,float Dt)
     MixerKeys(EKeys::N,EKeys::LeftBracket,EKeys::RightBracket,Ambience,bNoNature);
     MixerKeys(EKeys::B,EKeys::Comma,EKeys::Period,Music,bNoMusic);
     if(PC->WasInputKeyJustPressed(EKeys::Zero)){bHush=!bHush;LabelTime=2.2f;}
+    if(bWing&&!Fall.Active()&&PC->WasInputKeyJustPressed(EKeys::C))
+    {
+        bChase=!bChase;WingCamera(0,true);UpdateMirror(0,true);
+    }
+    if(HasDevices()&&DeviceStage()<0&&!Fall.Active()&&PC->WasInputKeyJustPressed(EKeys::G))
+    {
+        Wing.LandingStep=(Wing.LandingStep+1)%3;
+        if(bOnRoad)Wing.Devices=Wing.LandingStep*.5;
+    }
     if(Fall.Active()||Rx.Active())return S;
+    if(bWing)
+    {
+        float DX=0,DY=0;
+        PC->GetInputMouseDelta(DX,DY);
+        if(bSkipMouse||CaptureGuard>0){DX=DY=0;bSkipMouse=false;}
+        CaptureGuard=FMath::Max(0.f,CaptureGuard-Dt);
+        const float K=.00085f*StickScale/FMath::Max(.003f,Dt);
+        S.Roll=FMath::Clamp(Key(EKeys::D)-Key(EKeys::A)+DX*K,-1.f,1.f);
+        S.Tilt=FMath::Clamp((Key(EKeys::W)-Key(EKeys::S))*(bInvertElevator?-1.f:1.f)
+                  +Key(EKeys::Down)-Key(EKeys::Up)-DY*K,-1.f,1.f);
+        S.Yaw=Key(EKeys::E)-Key(EKeys::Q);
+        S.Climb=FMath::Max(Key(EKeys::LeftShift),Key(EKeys::RightShift))-FMath::Max(Key(EKeys::LeftControl),Key(EKeys::RightControl));
+        S.Forward=Key(EKeys::SpaceBar);
+        return S;
+    }
     if(bSports)
     {
         S.Roll=Key(EKeys::E)-Key(EKeys::Q);
@@ -312,6 +365,14 @@ void AMinagiPilot::Fly(const FMinagiSticks& S,float Dt)
     HitTime=FMath::Max(0.f,HitTime-Dt);
     ModeNotice=FMath::Max(0.f,ModeNotice-Dt);
     if(Rx.Active()&&!Fall.Active()&&(!Rx.Flying()||!Rx.Good)){DriveRotors();return;}
+    if(bWing)
+    {
+        FieldNotice=FMath::Max(0.f,FieldNotice-Dt);
+        if(Fall.Active()){TimeAir+=Dt;Drift(Dt);}
+        else FlyWing(S,Dt);
+        return;
+    }
+    if(PadPowered()){FlyRadio(Dt);return;}
     if(bOnRoad)
     {
         const bool Raise=Rx.Active()?Rx.Live[0]>LiftAt():S.Climb>.1f;
@@ -378,7 +439,8 @@ void AMinagiPilot::FlyNormal(const FMinagiSticks& S,float Dt)
 
 float AMinagiPilot::MotorAmps(int J) const
 {
-    if(bOnRoad||Fall.Active())return 0;
+    if((bOnRoad&&!PadPowered())||Fall.Active())return 0;
+    if(bWing)return J==0?Current:0;
     if(Rx.Active())return Rx.Flying()?float(Rx.Plant.Amps[J]):0.f;
     const float Roll=bSports?FMath::Clamp(Acro.RollRate*.00047f+Acro.Lean*.004f,-.36f,.36f):FMath::Clamp(Bank*.010f,-.36f,.36f);
     const float Lean=bSports?FMath::Clamp(Tip*.01f+Acro.PitchRate*.00048f,-.31f,.31f):Tip*.015f;
@@ -392,18 +454,19 @@ void AMinagiPilot::DriveRotors()
     FMinagiDrive S;
     for(int J=0;J<4;J++)S.RPM[J]=RotorSpeed(J);
     S.AirSpeed=float(Velocity.Size())*.01f;
-    if(Rx.Flying()&&!Fall.Active())
+    if(bWing&&!Fall.Active())S.AirSpeed=float(Wing.Speed);
+    else if(Rx.Flying()&&!Fall.Active())
     {
         const auto& Env=Rx.Plant.AirWind;
         S.AirSpeed=float((Velocity*.01-FVector(Env.X,Env.Y,Env.Z)).Size());
     }
     S.Sink=FMath::Max(0.f,float(-Velocity.Z)*.01f);
     S.Surge=Load;
-    S.Gain=bMuted||bGuide||bHush||bOnRoad?0.f:Level*Master;
+    S.Gain=bMuted||bGuide||bHush||(bOnRoad&&!PadPowered())?0.f:Level*Master;
     const FVector P=GetActorLocation()*.01;
     FMinagiListener Ear;
     Ear.X=P.X;Ear.Y=P.Y;Ear.Z=P.Z;Ear.Yaw=Heading;
-    if(bSports||Rx.Active()||Fall.Active()||Acro.Release>0)
+    if(bWing||bSports||Rx.Active()||Fall.Active()||Acro.Release>0)
     {
         const FVector Right=GetActorRightVector();
         Ear.RX=Right.X;Ear.RY=Right.Y;Ear.RZ=Right.Z;
@@ -416,7 +479,10 @@ void AMinagiPilot::DriveRotors()
     Ear.Music=bNoMusic?0.f:Music*Master;
     Ear.Pause=bGuide||bHush||!bFieldPrint;
     S.Impact=Strike;
-    S.Spin=bOnRoad?0.f:Fall.Active()?FMath::Clamp(1.f-Fall.Seconds*3.65f,0.f,1.f):Rx.Active()&&!Rx.Flying()?0.f:1.f;
+    S.LensDepth=Fall.Wet()?-float(Cam->GetComponentLocation().Z)*.01f:0.f;
+    S.WetAge=Fall.Wet()?Fall.Stationary:-1.f;
+    S.MenuPause=bGuide;S.SingleProp=bWing;
+    S.Spin=Fall.Wet()?0.f:bOnRoad?FMath::Clamp(S.RPM[0]/8000.f,0.f,1.f):Fall.Active()?FMath::Clamp(1.f-Fall.Seconds*3.65f,0.f,1.f):Rx.Active()&&!Rx.Flying()?0.f:1.f;
     RotorSound->SetFlight(S,Ear);
 }
 
@@ -427,7 +493,10 @@ void AMinagiPilot::Tick(float DeltaSeconds)
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC)return;
     if(!WorldSky->Fill.IsValid())PrimeSkylights();
+    if(LensWarmup&&--LensWarmup==0&&!Fall.Wet())ApplyLink();
     if(bClimateTest){WeatherTrial(PC,DeltaSeconds);return;}
+    if(bFleetCheck){FleetTrial(PC);return;}
+    if(bFlightCheck){FlightTrial(PC);return;}
     if(bRadioCheck){RadioTrial(PC);return;}
     if(bSportTest){SportTest(PC);return;}
     if(bProfile){Benchmark();return;}
@@ -543,7 +612,7 @@ void AMinagiPilot::CheckInput(APlayerController* PC,float Dt)
             break;
         }
         case 11:
-            Check(GetActorLocation().Z>=22.99&&GetActorLocation().Z<24.,TEXT("lake floor"));
+            Check(Fall.Wet()&&GetActorLocation().Z<=FMinagiHull::Radius&&Current==0,TEXT("water contact cuts the motors"));
             ResetFlight(2);
             PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::MouseX,IE_Axis,38.f,false,FPlatformTime::Cycles64()));
             break;

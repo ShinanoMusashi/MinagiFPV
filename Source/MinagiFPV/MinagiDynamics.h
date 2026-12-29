@@ -126,22 +126,27 @@ struct FPlant
         *this=FPlant{};
         Q=Body;Q.Normalize();
         Input[0]=Command;Volts=Voltage;
+        if(Command==0)return; // Cold start on the pad. Air starts are pre-spun.
         const double Hover=S.Trim(Voltage);
         Power=Hover;
         const double HoverSpeed=std::sqrt(S.Mass*S.Gravity/S.Thrust);
         for(double& R:Motor)R=HoverSpeed;
     }
-    void Step(const FSetup& S,const FProfile& M,const FSticks& Signal,bool Acro,
-              Vec P,Vec& V,double Dt,double Height,double Used,bool Boost=false)
+    void Step(const FSetup& S,const FProfile& M,const FSticks& Signal,bool Sports,
+              Vec P,Vec& V,double Dt,double Height,double Used,bool Boost=false,bool OnPad=false)
     {
         Time+=Dt;
         const double Smooth=M.FilterMs<.01f?1.:1.-std::exp(-Dt*1000./M.FilterMs);
         for(int I=0;I<4;I++)Input[I]+=float(Smooth*(Signal[I]-Input[I]));
         const double Horizon=std::min(70.,S.Angle*(Boost?1.30:1.))*Radians;
         const double Turn=Radians*M.Rates[0].Evaluate(Input[Yaw]);
-        if(Acro)
+        if(M.BodyRates(Sports))
         {
-            Requested={-Radians*M.Rates[2].Evaluate(Input[Roll]),Radians*M.Rates[1].Evaluate(Input[Pitch]),Turn};
+            // Both rate profiles stop rotation on release. The rate loop
+            // never asks for level flight or brakes horizontal velocity.
+            const double StickRate=Radians*M.RateScale(Sports,Roll);
+            Requested={-StickRate*M.Rates[2].Evaluate(Input[Roll]),
+                         StickRate*M.Rates[1].Evaluate(Input[Pitch]),Turn*M.RateScale(Sports,Yaw)};
         }
         else
         {
@@ -179,13 +184,13 @@ struct FPlant
             Diff[J]=(MX[J]*Cmd.X/Arm+MY[J]*Cmd.Y/Arm+MZ[J]*Cmd.Z/Reaction)/Den;
             Min=std::min(Min,Diff[J]);Max=std::max(Max,Diff[J]);
         }
-        constexpr double Idle=.0036;
+        const double Idle=OnPad?0.:.0036;
         const double Scale=std::min(1.,(1.-Idle)/std::max(.001,Max-Min));
         // Center-spring gamepads map mid travel to nominal hover. A transmitter
         // retains absolute throttle and therefore needs trim as the pack sags.
         Power=M.Collective(Input[Throttle],S.Trim(M.Spring?float(Volts):24.9f));
         double Target=Power*(.44+.56*Power);
-        if(M.Assisted(Acro))
+        if(M.Assisted(Sports))
         {
             // The Zorro's physical throttle stays put. In assisted Normal its
             // midpoint requests zero climb. Steer the actual rotors, never
@@ -234,9 +239,10 @@ struct FPlant
             const double Drive=std::sqrt(Bound(Collective+Diff[J]*Scale,Idle,1.))*Volt;
             const double Tau=Rise*(Drive>=Motor[J]?1.:1.22);
             Motor[J]+=(Drive-Motor[J])*(1.-std::exp(-Dt/Tau));
+            if(OnPad&&Signal[Throttle]==0&&Motor[J]<.001)Motor[J]=0;
             const double RPM=Motor[J];
             const double Thrust=S.Thrust*.25*RPM*RPM;
-            Amps[J]=.29+22.5*RPM*RPM*RPM*(S.Thrust/34.);
+            Amps[J]=.29*(OnPad?Bound(RPM/.06,0.,1.):1.)+22.5*RPM*RPM*RPM*(S.Thrust/34.);
             Current+=Amps[J];Force+=Thrust;
             Torque=Torque+Vec{Arm*MX[J],Arm*MY[J],Reaction*MZ[J]}*Thrust;
         }

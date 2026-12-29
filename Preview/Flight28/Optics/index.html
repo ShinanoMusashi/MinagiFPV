@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水凪駅 · 水下同帧对照</title>
+<style>
+body{color-scheme:dark;background:#0b1518;color:#f3efe5;font:16px/1.7 system-ui,"PingFang SC",sans-serif;margin:0}*{box-sizing:border-box}
+main{width:min(1180px,92%);margin:22px auto 36px}a{color:#7ddbcc;text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header,.row{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid #314245}header strong{font-size:19px;letter-spacing:.12em}
+small{color:#a1b6b4;font:12px ui-monospace,Menlo,monospace;letter-spacing:.05em}h1{font-size:clamp(23px,2.3vw,30px);margin:19px 0 14px;font-weight:550}
+nav{gap:5px}button{background:#122124;color:#d6dfdd;line-height:1.55;font-family:inherit;font-size:14px;padding:9px 16px;border:1px solid #304247;border-radius:5px;cursor:pointer}
+button:hover{background:#234043}button[aria-pressed=true]{color:#102021;background:#f7bc78;border-color:#f7bc78}
+#weather [aria-pressed=true]{background:#7ddbcc;border-color:#7ddbcc}
+figure{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:6px;margin:18px 0 14px;background:#101d21;--cut:46%}
+img{position:absolute;width:100%;height:100%;display:block;color:transparent;object-fit:contain}
+#raw{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}.tag{position:absolute;top:14px;left:14px;background:#041114d6;padding:4px 12px;border-radius:3px;font-size:13px}
+#state{right:14px;left:auto;color:#90edd7}#line{position:absolute;left:var(--cut);width:2px;transform:translateX(-1px);height:100%;background:#f7bc78}
+#line:after{content:'‹   ›';white-space:pre;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f7bc78;color:#112220;font:700 19px/34px system-ui;width:34px;height:34px;text-align:center;border-radius:50%;box-shadow:0 1px 7px #0004}
+#cut{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #7ddbcc}#point{color:#f7bc78;font:14px ui-monospace,Menlo,monospace}
+p{color:#b7c6c6;font-size:14px;max-width:920px;margin:14px 0 0}strong{color:#f2eee5;font-weight:550}button:focus-visible{outline:2px solid #7ddbcc;outline-offset:3px}
+@media (max-width:670px){button{padding:7px 10px;font-size:13px}header small{display:none}.tag{top:7px;left:7px;font-size:10px;padding:3px 7px}#state{right:7px}p{font-size:13px}#point{font-size:12px}nav{margin:3px 0}}
+</style>
+<main>
+<header><strong>水凪駅　<small>MINAGI / 02.8</small></strong><a href="../index.html">返回试飞录像 ↗</a></header>
+<h1>水下同帧对照</h1>
+<div class="row"><nav id="shots" aria-label="机位"></nav><nav id="weather" aria-label="右侧天气"></nav></div>
+<figure>
+<img id="effect" src="sun202.jpg" alt="游戏画面">
+<img id="raw" src="base202.jpg" alt="关闭水下后处理的晴晨场景">
+<span class="tag">晴晨 · 水下后处理关闭</span><span id="state" class="tag">晴晨 · 游戏画面</span>
+<div id="line"></div><input id="cut" type="range" min="0" max="100" step=".25" value="46" aria-label="移动对比分界线">
+</figure>
+<div class="row"><span id="point"></span><small>左右拖动分界线　/　方向键微调</small></div>
+<p id="hint"></p>
+<p>左侧始终为晴晨，关闭水下与图传材质，露出湖床几何，远处可看到地形边界。右侧可以切换天气。两边是独立运行、同一仿真帧的截图，机体和相机位置、角度一致。折射和镜头畸变会使轮廓有局部偏差。</p>
+</main>
+<script>
+const shots=[
+ [202,'水线',.0043,'机体触水后第 13 帧。水线经过镜头，左边可以沿柱身一直看到湖床。'],
+ [240,'鸟居柱脚',.5624,'继续下沉约半米，看柱脚与碎石的相对位置如何变化。水色随光程加深。'],
+ [667,'车站浅滩',.2350,'同样轻降，岸边石床要近得多。留意沉积物、石块和稀疏水草。'],
+ [1095,'尾随短距机',1.6303,'尾随镜头已经下沉，机体还在继续运动。对照机翼轮廓和正下方的碎石。']
+];
+const sky=[['sun','晴晨'],['rain','雨夜'],['snow','暮雪']];
+let i=0,j=0;
+const $=s=>document.getElementById(s);
+function render(){
+ const [n,,depth,hint]=shots[i], [name,text]=sky[j];
+ $('raw').src='base'+n+'.jpg';$('effect').src=name+n+'.jpg';
+ $('state').textContent=text+' · 游戏画面';
+ $('point').textContent='帧 '+String(n).padStart(4,'0')+'　/　镜头深度 '+(depth<.1?(depth*1000).toFixed(1)+' mm':depth.toFixed(2)+' m');
+ $('hint').textContent=hint;
+ for(const [id,value] of [['shots',i],['weather',j]]){
+   [...$(id).children].forEach((button,k)=>button.setAttribute('aria-pressed',value===k));
+ }
+}
+for(const [id,list] of [['shots',shots],['weather',sky]]){
+ list.forEach(([,title],n)=>{
+  const b=document.createElement('button'); b.textContent=title;
+  b.onclick=()=>{if(id==='shots')i=n;else j=n;render();};$(id).appendChild(b);
+ });
+}
+$('cut').oninput=()=>document.querySelector('figure').style.setProperty('--cut',$('cut').value+'%');
+render();
+</script>
+</html>

@@ -18,7 +18,7 @@ int main()
     assert(A.Live&&A.RightX==1&&A.RightY==-1&&A.Throttle==1&&A.LeftX==0);
     assert(A.Switch[0]&&!A.Switch[1]&&!A.Switch[2]&&!A.Switch[3]&&R.Buttons()==1u<<23);
     FMinagiThrottleGate G;
-    assert(G.Pass(0,false)==0&&G.Pass(.3f,false)==0);         // low at start: no plunge
+    assert(G.Pass(0,false)==0&&G.Pass(.3f,false)==0);         // optional centre hold: no plunge
     assert(G.Pass(.5f,false)==0&&G.Pass(1,false)==1&&G.Pass(0,false)==-1);
     G.Close();
     assert(G.Pass(.7f,true)==0&&G.Pass(0,true)==0&&G.Pass(.7f,true)==.7f);

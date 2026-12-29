@@ -74,6 +74,8 @@ eye=expr('CameraVectorWS',-1180,410)
 pos=expr('WorldPosition',-1180,262)
 params={name:expr('VectorParameter',-1550,100+idx*205,parameter_name='Ref'+name)for idx,name in enumerate(['Centre','Forward','Across','Down'])}
 params['RotorMap']=expr('TextureObjectParameter',-1710,-431,parameter_name='RotorMap',texture=white)
+params['SplashAt']=expr('VectorParameter',-2160,620,parameter_name='SplashAt',default_value=u.LinearColor(0,0,0,0))
+params['DiveFlow']=expr('VectorParameter',-2160,898,parameter_name='DiveFlow',default_value=u.LinearColor(0,0,0,0))
 params['Jet']=expr('VectorParameter',-1710,-838,parameter_name='RotorAxis',default_value=u.LinearColor(0,0,0,0))
 params['AirGrid']=expr('VectorParameter',-1710,-643,parameter_name='WakeFrame',default_value=u.LinearColor(0,0,0,0))
 water=shader("""
@@ -87,6 +89,23 @@ float3 m=Texture2DSample(Slope,SlopeSampler,p/35.+Seconds*float2(.007,-.002)).rg
 // fine crosswind. Project angular offsets with the capture's true lens and roll.
 float2 fine=Texture2DSample(Slope,SlopeSampler,p/2.815+Seconds*float2(.028,-.031)).rg-.5;
 float2 g=w.rg+.54*float2(.82*l.r+.573*l.g,-.573*l.r+.82*l.g)+.24*m.rg+.41*fine;
+// Water impact, radial ring with a short wake along the incident path.
+float foamA=0.;
+if(SplashAt.z>.0)
+{
+    float age=SplashAt.z;
+    float2 trail=DiveFlow.xy*(1.-exp(-3.5*age))*.25;
+    float2 rd=p-SplashAt.xy;
+    float2 trailD=rd-trail;
+    float forceA=.28+.72*sqrt(DiveFlow.z);
+    float radiusA=length(rd)+.043*g.y;
+    float distA=radiusA-age*(.86+.72*forceA);
+    float ringA=sin(distA*46.)*exp(-abs(distA)*7.4-1.8*age);
+    g+=forceA*ringA*rd/max(.033,radiusA)*.84;
+    float wakeA=exp(-length(trailD)*3.8-2.4*age);
+    foamA=forceA*(.22*abs(ringA)+.57*wakeA)*saturate(.55+3.4*fine.r+1.1*m.g);
+    g+=wakeA*(l.rg+w.rg)*2.1;
+}
 // Small circular interference at the surveyed feet. The disturbance
 // travels a short distance and does not interfere with the far bank.
 float2 local=p-float2(p.x<0.?-1.832:1.829,22.005);
@@ -195,7 +214,7 @@ wetBase+=float3(.044,.058,.069)*meniscus*(.53+.46*ring);
  float sparkle=smoothstep(.161,.66,crestLight)*smoothstep(.01,.12,rough);
  litWake+=float3(.094,.111,.105)*sparkle*sparkle;
  wetBase*=1.-saturate(-crestLight*.79+churn*.094);
- return wetBase+litWake*absorb+glint*saturate(co*5.);
+ return wetBase+litWake*absorb+glint*saturate(co*5.)+foamA*float3(.41,.49,.49)*absorb;
 """.replace('near','shoreline'),{'LakeView':rt,'Slope':wind,'Seconds':time,'Point':pos,'Eye':eye,**params,**wx_orbit()})
 prop(water,'EMISSIVE_COLOR')
 ground=expr('SceneDepth',-982,695)
@@ -215,8 +234,22 @@ float coast=(1.-smoothstep(5.04,9.93,tide))*smoothstep(1.08,2.26,xy.y)*(1.-smoot
 // Attenuate the lower shelf in deep overhead views. Low level views retain the water clarity.
 coast*=1.-.23*smoothstep(1450.,5280.,Surface)*smoothstep(.22,.75,q);
 float trans=exp(-ray*.195-.095*ray*ray)*coast*(.974-.969*f)*smoothstep(.051,.21,q);
+// See the sinking wing through water before the chase camera reaches
+// the interface. No special pass is active during regular flight.
+if(SplashAt.z>0.)
+{
+    float radiusA=length(xy-SplashAt.xy-DiveFlow.xy*(1.-exp(-3.5*SplashAt.z))*.21);
+    float localA=1.-smoothstep(.75,2.6,radiusA);
+    float visibilityA=exp(-1.6*ray)*(.45+.47*smoothstep(.025,.26,q));
+    trans=max(trans,visibilityA*localA);
+    // The reflection fades out continuously in front of the near clip.
+    // Rays farther than the spray still see the normal lake.
+    float lensA=5.2+5.5*sqrt(DiveFlow.z);
+    float through=1.-smoothstep(.78*lensA,1.65*lensA,Surface);
+    trans=max(trans,through);
+}
 return saturate(1.-trans);
-""",{'Point':pos,'Eye':eye,'SeaBed':ground,'Surface':dist,'Slope':wind},1,-435,480),'OPACITY')
+""",{'Point':pos,'Eye':eye,'SeaBed':ground,'Surface':dist,'Slope':wind,'SplashAt':params['SplashAt'],'DiveFlow':params['DiveFlow']},1,-435,480),'OPACITY')
 finish()
 material('M_Link',pp=True)
 sc=expr('SceneTexture',-1000,0,scene_texture_id=u.SceneTextureId.PPI_POST_PROCESS_INPUT0)

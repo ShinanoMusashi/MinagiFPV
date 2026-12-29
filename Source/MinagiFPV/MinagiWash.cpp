@@ -455,9 +455,9 @@ void AMinagiPilot::StepAir(float Dt)
     R.Location=FVector3f(GetActorLocation());
     if(Wash->bValid && (R.Location-Wash->Last).SizeSquared()>240.f*240.f)
         Wash->Reset(StemField,WakeField);
-    R.Power=bWash&&!bOnRoad&&!Fall.Active()?FMath::Clamp(FMath::Sqrt(Current/6.6f),.55f,1.78f):0.f;
+    R.Power=bWash&&!bWing&&!bOnRoad&&!Fall.Active()?FMath::Clamp(FMath::Sqrt(Current/6.6f),.55f,1.78f):0.f;
     if(bWash&&Fall.Phase==EMinagiPhase::Water&&Fall.Stationary<.112f)
-        R.Splash=FMath::Clamp(Fall.Speed/44.f,.55f,1.2f)*(1.f-Fall.Stationary/.112f);
+        R.Splash=(.38f+.82f*Fall.Splash)*(1.f-Fall.Stationary/.112f);
     if(Rx.Active())R.Power*=Rx.Flying()?float(FMath::Max(0.,GetActorUpVector().Z)):0.f;
     else if(bSports)R.Power*=FMath::Abs(float(GetActorUpVector().Z));
     const float Yaw=FMath::DegreesToRadians(Heading);

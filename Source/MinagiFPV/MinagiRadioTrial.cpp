@@ -232,7 +232,7 @@ void AMinagiPilot::RadioTrial(APlayerController* PC)
         }
         if(N==976)
         {
-            Check(!Rx.Active()&&Rx.Packet.EdgeTX&&!Rx.Map.Spring&&Rx.Map.HoldHeight&&Rx.Live[0]==0,TEXT("Zorro profile automatic, inactive, zero"));
+            Check(!Rx.Active()&&Rx.Packet.EdgeTX&&!Rx.Map.Spring&&Rx.Map.BottomThrottle(false)&&Rx.Live[0]==0,TEXT("Zorro defaults to bottom throttle, inactive, zero"));
             Click(532,126);
         }
         if(N==979){Key(EKeys::LeftMouseButton,false);Check(Rx.RadioPage==3,TEXT("switch subpage pointer"));Click(538,189);}
@@ -263,6 +263,11 @@ void AMinagiPilot::RadioTrial(APlayerController* PC)
         }
         if(N==1012)
         {
+            Check(Rx.Map.BodyRates(false)&&Rx.Map.BodyRates(true),TEXT("default Zorro dual rate"));
+            RadioEvent(14,1);
+            Check(!Rx.Map.BodyRates(false)&&Rx.Map.BodyRates(true)&&Rx.Map.BottomThrottle(false),TEXT("optional Angle with direct throttle"));
+            RadioEvent(14,1);
+            Check(Rx.Map.Assisted(false)&&!Rx.Map.Assisted(true),TEXT("optional Normal height hold"));
             RadioSelectPage(4);Rx.RadioPage=0;
             RadioEvent(1,1);ResetFlight(10);Key(EKeys::Tab);
         }
@@ -326,7 +331,7 @@ void AMinagiPilot::RadioTrial(APlayerController* PC)
         if(N>=Length+2)FPlatformMisc::RequestExitWithStatus(false,Failures?2:0);
         return;
     }
-    if(N==0){Rx.Setup=FSetup{};Rx.Map=FProfile::RadioMaster();Rx.Loss=Rx.Notice=0;}
+    if(N==0){Rx.Setup=FSetup{};Rx.Map=MinagiDemo::FilmProfile();Rx.Loss=Rx.Notice=0;}
     if(N<MinagiDemo::End)
     {
         Rx.List.Count=1;Rx.List.Open=true;
@@ -337,7 +342,7 @@ void AMinagiPilot::RadioTrial(APlayerController* PC)
     if(N==MinagiDemo::Wind){Rx.Map.HoldHeight=false;Rx.Climate=2;Rx.Setup.Weather(2);ResetFlight(10);}
     // The CH8 pulse at frame 2304 requests the actual in-game reflight.
     RadioPoll(PC,Dt);
-    if(N==0){Rx.Map=FProfile::RadioMaster();Rx.Map.Read(Rx.Packet,Rx.Live);Desk.Row=3;}
+    if(N==0){Rx.Map=MinagiDemo::FilmProfile();Rx.Map.Read(Rx.Packet,Rx.Live);Desk.Row=3;}
     if(N==60)RadioEvent(3,1);
     if(N==MinagiDemo::Apply)
     {

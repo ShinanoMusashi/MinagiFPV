@@ -1,6 +1,12 @@
 #include "MinagiPilot.h"
 #include "MinagiHull.h"
+#include "MinagiBasin.h"
 #include "MinagiWash.h"
+#include "Camera/CameraComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "UnrealClient.h"
 
 namespace MinagiMotion
 {
@@ -38,12 +44,16 @@ void AMinagiPilot::SetSport(bool Enabled)
     Swap(bCourse,bOtherCourse);
     ModeNotice=1.65f;HintTime=0;
     LabelTime=0;
-    if(Fall.Active())return;
+    if(Fall.Active()||bWing)return;
     if(Rx.Active())
     {
         // A centre-hold lever must never suddenly mean 50% direct thrust.
         // Hold the frame until the new neutral point has been acquired.
-        if(Rx.Packet.EdgeTX||Rx.Map.HoldHeight)Rx.Rearm();
+        if(Rx.Map.HoldHeight)
+        {
+            Rx.Rearm();
+            if(bOnRoad)Current=0;
+        }
         return;
     }
     const FQuat Present=GetActorQuat();
@@ -80,6 +90,8 @@ void AMinagiPilot::SyncBody(const FVector& Position,const FQuat& Attitude,float 
         Q=Q*FRotator(Small*FMath::Sin(TimeAir*47),0,Small*FMath::Sin(TimeAir*33)).Quaternion();
     }
     SetActorLocationAndRotation(Position,Q);
+    if(bWing)WingCamera(Dt);
+    if(Fall.Wet())UpdateDiveLens();
     DriveRotors();
     StepAir(Dt);
 }
@@ -217,25 +229,35 @@ void AMinagiPilot::FlySport(const FMinagiSticks& S,float Dt)
 bool AMinagiPilot::Travel(FVector& Pos,float Dt,const FQuat& Attitude)
 {
     const FVector Start=Pos;
-    if(!Rx.Active()&&Rx.Setup.KeysWind)
+    if(!bWing&&!Rx.Active()&&Rx.Setup.KeysWind)
     {
         const auto Wind=MinagiRX::WindAt(Rx.Setup,{Pos.X*.01,Pos.Y*.01,Pos.Z*.01},TimeAir);
         const auto Drift=MinagiRX::DragForce(Rx.Setup,Wind*(-1.),{},.45);
         Velocity+=FVector(Drift.X,Drift.Y,Drift.Z)*(Dt*100./Rx.Setup.Mass);
     }
+    if(Pos.Z<=(bWing?0.:FMinagiHull::Radius)){EnterWater(Pos,Attitude);return true;}
     float Remain=Dt;
     for(int J=0;J<3&&Remain>.00001f&&!Velocity.IsNearlyZero();++J)
     {
         FHitResult Hit;
         const FVector Goal=Pos+Velocity*Remain;
-        if(!Hull->Sweep(Hit,Pos,Goal)){Pos=Goal;break;}
+        bool Water=false;
+        if(!SweepCraft(Hit,Pos,Goal,Attitude,Water)){Pos=Goal;break;}
+        if(Water){Pos=Hit.Location;EnterWater(Pos,Attitude);break;}
         ++Contacts;
         const FVector N=Hit.Normal;
         Pos=Hit.Location+N*.54;
         const float Into=float(FMath::Max(0.,-(Velocity|N)));
         const auto Surface=Hull->Material(Hit);
         const float Limit=N.Z>.68?540.f:Surface==EMinagiSurface::Line?350.f:430.f;
-        if(bBreakOnHit&&Into>=Limit)
+        if(bWing&&bBreakOnHit&&N.Z>.88&&Into<185.f&&FMath::Abs(Bank)<14.f&&Pitch>-9.f&&Pitch<22.f)
+        {
+            Fall.First=Pos;Fall.Material=Surface;Fall.Attitude=Attitude;
+            Fall.Speed=float(Velocity.Size())*.036f;Fall.SoftLanding=true;
+            Current=Load=0;bBoost=false;Land(N);Impact(Surface,.16f);
+            break;
+        }
+        if(bBreakOnHit&&Into>=(bWing?FMath::Min(175.f,Limit):Limit))
         {
             LoseControl(Pos,N,Attitude,Surface,Into);
             break;
@@ -245,13 +267,7 @@ bool AMinagiPilot::Travel(FVector& Pos,float Dt,const FQuat& Attitude)
         Remain*=1.f-Hit.Time;
     }
     MinagiMotion::Confine(Pos,Velocity);
-    if(Pos.Z<23.&&!Fall.Active())
-    {
-        Pos.Z=23.;
-        if(bBreakOnHit&&Velocity.Z<=-660.)
-            LoseControl(Pos,FVector::UpVector,Attitude,EMinagiSurface::Lake,float(-Velocity.Z));
-        else Velocity.Z=0;
-    }
+    if(Pos.Z<=(bWing?0.:FMinagiHull::Radius)&&!Fall.Wet())EnterWater(Pos,Attitude);
     Path+=float(FVector::Dist(Start,Pos))*.01f;
     return Fall.Active();
 }
@@ -298,13 +314,77 @@ void AMinagiPilot::LoseControl(FVector& Pos,const FVector& N,const FQuat& Q,EMin
     Current=Load=Tip=Turn=0;
     bBoost=false;
     Acro=FMinagiAcro{};
-    if(Kind==EMinagiSurface::Lake)Land(Z,true);
 }
 
-void AMinagiPilot::Land(const FVector& N,bool bWet)
+void AMinagiPilot::EnterWater(const FVector& Pos,const FQuat& Q)
+{
+    if(Fall.Wet())return;
+    // Capture incoming momentum before cutting thrust. A secondary splash
+    // after a tree strike keeps the original cause in the crash log.
+    if(!Fall.Active())
+    {
+        Fall=FMinagiFall{};
+        Fall.Material=EMinagiSurface::Lake;Fall.First=Pos;
+        Fall.Speed=float(Velocity.Size())*.036f;
+        Fall.NormalSpeed=float(FMath::Max(0.,-Velocity.Z))*.036f;
+    }
+    ++Contacts;
+    Fall.Phase=EMinagiPhase::Water;
+    Fall.Stationary=0;
+    Fall.EntryPoint=Pos;
+    Fall.ImpactVelocity=Velocity*.01;
+    Fall.Boom=Cam->GetComponentLocation()-GetActorLocation();
+    Fall.EntryView=Cam->GetComponentQuat();
+    Fall.EntryDirection=Cam->GetForwardVector().GetSafeNormal2D();
+    if(Fall.EntryDirection.IsNearlyZero())Fall.EntryDirection=FVector::ForwardVector;
+    Fall.Splash=FMath::Clamp(float((FMath::Max(0.,-Velocity.Z)+Velocity.Size2D()*.24)/1250.),0.f,1.f);
+    Impact(EMinagiSurface::Lake,.46f+.54f*FMath::Sqrt(Fall.Splash));
+    Fall.Attitude=Fall.RestFrom=Q;
+    // Carry the entry vector into the first wet step, including a sliding
+    // impact or a one-tip strike. Drag acts continuously from this instant.
+    const double Side=FMath::Clamp(Q.GetAxisY().Z*-2.4+(Velocity|Q.GetAxisY())*.001
+                      +.34*FMath::Sin(Pos.X*.061+Pos.Y*.027),-1.,1.);
+    const double DivePitch=-(bWing?11.:15.)-12.*Fall.Splash;
+    Fall.RestTo=Q*FRotator(DivePitch,7.*Side,Side*(20.+30.*Fall.Splash)).Quaternion();
+    Fall.Spin=Fall.Spin.GetClampedToMaxSize(3.2);
+    Velocity.Z=FMath::Min(-5.,Velocity.Z);
+    Velocity=Velocity.GetClampedToMaxSize(1120.);
+    Current=Load=Turn=Tip=0;HintTime=LabelTime=ModeNotice=0;
+    bBoost=false;Acro=FMinagiAcro{};
+    ApplyLink();
+}
+
+void AMinagiPilot::UpdateDiveLens()
+{
+    const auto Lens=Cam->GetComponentLocation();
+    LakeVisibility(true,Lens.Z<=0.);
+    if(LakeShader&&Lens.Z>0.)
+    {
+        LakeShader->SetVectorParameterValue(TEXT("SplashAt"),FLinearColor(Fall.EntryPoint.X*.01,Fall.EntryPoint.Y*.01,FMath::Max(.001f,Fall.Stationary)));
+        LakeShader->SetVectorParameterValue(TEXT("DiveFlow"),FLinearColor(Fall.ImpactVelocity.X,Fall.ImpactVelocity.Y,Fall.Splash));
+    }
+    if(!Submerge)return;
+    const FQuat Q=Cam->GetComponentQuat();
+    float Ratio=16.f/9;
+    if(auto* Client=GetWorld()->GetGameViewport(); Client&&Client->Viewport)
+    {
+        const auto D=Client->Viewport->GetSizeXY();
+        if(D.Y>0&&D.X>0)Ratio=float(D.X)/D.Y;
+    }
+    const float Sky=(Atmos.Night()?.37f:Atmos.Dusk()?.70f:1.f)*(Atmos.Rain()?.84f:1.f);
+    auto Set=[&](const TCHAR* Name,FVector V){
+        Submerge->SetVectorParameterValue(Name,FLinearColor(float(V.X),float(V.Y),float(V.Z)));};
+    Set(TEXT("Dive"),{Fall.Stationary,Sky,Fall.Splash});
+    Set(TEXT("Pool"),{FMath::Tan(FMath::DegreesToRadians(Cam->FieldOfView*.5)),Ratio,GNearClippingPlane*.01});
+    Set(TEXT("LensMetres"),Lens*.01);
+    Set(TEXT("LookDir"),Q.GetAxisX());Set(TEXT("RightDir"),Q.GetAxisY());Set(TEXT("UpDir"),Q.GetAxisZ());
+    Set(TEXT("Entry"),Fall.EntryPoint*.01);Set(TEXT("TrailAxis"),Fall.EntryDirection);
+}
+
+void AMinagiPilot::Land(const FVector& N)
 {
     using namespace MinagiMotion;
-    Fall.Phase=bWet?EMinagiPhase::Water:EMinagiPhase::Landed;
+    Fall.Phase=EMinagiPhase::Landed;
     Fall.RestFrom=Fall.Attitude;
     FVector Front=FVector::VectorPlaneProject(Fall.Attitude.GetAxisX(),N).GetSafeNormal();
     if(Front.IsNearlyZero())Front=FVector::VectorPlaneProject(X,N).GetSafeNormal();
@@ -312,8 +392,9 @@ void AMinagiPilot::Land(const FVector& N,bool bWet)
     // Rest on a prop guard, with the lens clear of the floor. Resolve the
     // nearest side using the actual attitude at touchdown.
     const double Edge=(Fall.Attitude.GetAxisY()|N)<0.?1.:-1.;
-    const double Roll=bWet?Edge*28.:Edge*((Fall.Attitude.GetAxisZ()|N)<.16?81.:19.);
-    Fall.RestTo=Base*FRotator(bWet?4.:8.,0,Roll).Quaternion();
+    const double Roll=Edge*((Fall.Attitude.GetAxisZ()|N)<.16?81.:19.);
+    // A belly landing should leave the trainer level on the platform.
+    Fall.RestTo=Base*(bWing?FRotator(1.8,0.,Fall.SoftLanding?0.:Edge*8.):FRotator(8.,0,Roll)).Quaternion();
     Velocity=Fall.Spin=FVector::ZeroVector;
     Fall.Stationary=0;
 }
@@ -331,9 +412,38 @@ void AMinagiPilot::Drift(float Dt)
         if(Fall.Stopped())
         {
             Fall.Stationary+=H;
-            const bool Wet=Fall.Phase==EMinagiPhase::Water;
-            Fall.Attitude=FQuat::Slerp(Fall.RestFrom,Fall.RestTo,Smooth(Fall.Stationary/(Wet?.42f:.32f)));
-            if(Wet)Pos.Z=FMath::Lerp(23.,12.,double(Smooth(Fall.Stationary/.38f)));
+            if(Fall.Wet())
+            {
+                const double T=Fall.Stationary;
+                if(T<4.5&&!Fall.GroundedWet)
+                {
+                    const double Lateral=FMath::Exp(-H*(bWing?3.2:3.95));
+                    Velocity.X*=Lateral;Velocity.Y*=Lateral;
+                    const double Sink=bWing?80.:100.;
+                    // Quadratic resistance at high entry speeds. A slow
+                    // descent still accelerates smoothly to the terminal rate.
+                    const double Relative=Velocity.Z+Sink;
+                    const double Decay=FMath::Exp(-3.7*H);
+                    const double Drag=Relative<0.?(bWing?.022:.043):0.;
+                    const double OldZ=Pos.Z;
+                    Velocity.Z=-Sink+Relative*Decay/(1.+Drag*FMath::Abs(Relative)*(1.-Decay)/3.7);
+                    Pos+=Velocity*H;
+                    Basin->SlidePastPiles(Pos,Velocity,bWing?6.:9.);
+                    const double Floor=FMath::Min(-4.,Basin->Bottom(Pos.X,Pos.Y)+(bWing?15.:9.));
+                    if(Pos.Z<=Floor)
+                    {
+                        Pos.Z=FMath::Min(OldZ,Floor);Velocity=FVector::ZeroVector;
+                        Fall.GroundedWet=true;
+                    }
+                    Fall.Attitude=FQuat::Slerp(Fall.RestFrom,Fall.RestTo,Smooth(T/1.24))*
+                        FRotator(-3.4*T,0,4.*FMath::Sin(2.7*T)).Quaternion();
+                    const double Rate=Fall.Spin.Size();
+                    if(Rate>.001)Fall.Attitude=FQuat(Fall.Spin/Rate,Rate*(1.-FMath::Exp(-3.*T))/3.)*Fall.Attitude;
+                    Fall.Attitude.Normalize();
+                }
+                else Velocity=FVector::ZeroVector;
+            }
+            else Fall.Attitude=FQuat::Slerp(Fall.RestFrom,Fall.RestTo,Smooth(Fall.Stationary/.32f));
             continue;
         }
         const double Rate=Fall.Spin.Size();
@@ -345,7 +455,7 @@ void AMinagiPilot::Drift(float Dt)
         }
         Fall.Spin*=FMath::Exp(-.89*H);
         Velocity.Z-=100.*Rx.Setup.Gravity*H;
-        if(Rx.Active()||Rx.Setup.KeysWind)
+        if(bWing||Rx.Active()||Rx.Setup.KeysWind)
         {
             const auto Wind=MinagiRX::WindAt(Rx.Setup,{Pos.X*.01,Pos.Y*.01,Pos.Z*.01},TimeAir);
             Velocity+=FVector(Wind.X,Wind.Y,Wind.Z)*(H*28.5);
@@ -356,7 +466,9 @@ void AMinagiPilot::Drift(float Dt)
         {
             FHitResult Hit;
             const FVector Goal=Pos+Velocity*Remaining;
-            if(!Hull->Sweep(Hit,Pos,Goal)){Pos=Goal;break;}
+            bool Water=false;
+            if(!SweepCraft(Hit,Pos,Goal,Fall.Attitude,Water)){Pos=Goal;break;}
+            if(Water){Pos=Hit.Location;EnterWater(Pos,Fall.Attitude);break;}
             const FVector N=Hit.Normal;
             Pos=Hit.Location+N*.37;
             const double Into=FMath::Max(0.,-(Velocity|N));
@@ -369,7 +481,7 @@ void AMinagiPilot::Drift(float Dt)
             ++Contacts;
             if(N.Z>.43 && Into<148. && Slide.Size()<132.)
             {
-                Land(N,false);
+                Land(N);
                 break;
             }
             Velocity=Slide*(N.Z>.43?.56:.73)+N*(Into*.246);
@@ -378,14 +490,9 @@ void AMinagiPilot::Drift(float Dt)
             Remaining*=1.f-Hit.Time;
         }
         Confine(Pos,Velocity);
-        if(!Fall.Stopped()&&Pos.Z<23.)
-        {
-            Pos.Z=23.;
-            Impact(EMinagiSurface::Lake,.62f);
-            Land(Z,true);
-        }
+        if(!Fall.Wet()&&Pos.Z<=(bWing?0.:FMinagiHull::Radius))EnterWater(Pos,Fall.Attitude);
     }
-    if(bAutoReset&&Fall.Stopped()&&Fall.Stationary>=2.5f){ResetFlight(Spot);DriveRotors();return;}
+    if(bAutoReset&&Fall.Stopped()&&Fall.Stationary>=Fall.ResetDelay()){ResetFlight(Spot);DriveRotors();return;}
     Path+=float(FVector::Dist(Pos,Start))*.01f;
     ReadAttitude(Fall.Attitude);
     SyncBody(Pos,Fall.Attitude,Dt);
